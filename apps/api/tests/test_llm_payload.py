@@ -13,7 +13,7 @@ ignores it (probed live 2026-12-02). These tests lock in that the builder only
 ever emits `thinkingLevel`.
 """
 
-from src.core.llm_provider import _build_gemini_payload
+from src.core.llm_provider import _build_gemini_payload, _gemini_headers, _gemini_url
 from src.utils.config import config
 
 
@@ -67,3 +67,12 @@ def test_default_config_pins_distinct_roles():
         assert level in {"", "minimal", "low", "medium", "high", "xhigh"}
     assert config.JUDGE_MODEL  # never falls back to LLM_MODEL implicitly
 
+
+def test_api_key_never_in_url(monkeypatch):
+    """The key must ride in a header: httpx logs request URLs at INFO level."""
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "SECRET-KEY-123")
+    for stream in (False, True):
+        url = _gemini_url(stream=stream, model="gemini-4-hydrogen")
+        assert "SECRET-KEY-123" not in url
+        assert "key=" not in url
+    assert _gemini_headers()["x-goog-api-key"] == "SECRET-KEY-123"

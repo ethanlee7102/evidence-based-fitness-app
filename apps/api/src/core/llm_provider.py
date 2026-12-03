@@ -16,17 +16,24 @@ client = httpx.AsyncClient(timeout=60.0)
 
 
 def _gemini_url(stream: bool = False, model: str | None = None) -> str:
-    """Build the Gemini endpoint URL with API key."""
+    """Build the Gemini endpoint URL. The API key is NOT in the URL.
+
+    It travels in the `x-goog-api-key` header (`_gemini_headers`) instead. A
+    `?key=` query param leaks the key into any log that records request URLs —
+    httpx logs every URL at INFO, so every script that sets INFO logging was
+    printing the key in plain text.
+    """
     model = model or config.LLM_MODEL
     if stream:
-        return (
-            f"{GEMINI_BASE_URL}/{model}:streamGenerateContent"
-            f"?alt=sse&key={config.GOOGLE_API_KEY}"
-        )
-    return (
-        f"{GEMINI_BASE_URL}/{model}:generateContent"
-        f"?key={config.GOOGLE_API_KEY}"
-    )
+        return f"{GEMINI_BASE_URL}/{model}:streamGenerateContent?alt=sse"
+    return f"{GEMINI_BASE_URL}/{model}:generateContent"
+
+
+def _gemini_headers() -> dict:
+    return {
+        "Content-Type": "application/json",
+        "x-goog-api-key": config.GOOGLE_API_KEY,
+    }
 
 
 def _build_gemini_payload(
@@ -130,7 +137,7 @@ async def generate(
 
     response = await client.post(
         _gemini_url(stream=False, model=model),
-        headers={"Content-Type": "application/json"},
+        headers=_gemini_headers(),
         json=_build_gemini_payload(
             prompt, system, temperature, max_tokens, messages, thinking_level
         ),
@@ -188,7 +195,7 @@ async def generate_stream(
     async with client.stream(
         "POST",
         _gemini_url(stream=True, model=model),
-        headers={"Content-Type": "application/json"},
+        headers=_gemini_headers(),
         json=_build_gemini_payload(
             prompt, system, temperature, max_tokens, messages, thinking_level
         ),
