@@ -101,12 +101,13 @@ async def _rewrite_query(
     rewritten = await generate(
         prompt=REWRITE_PROMPT.format(history=history_text, query=query),
         temperature=0.0,  # Deterministic rewrite
-        # Query rewriting is mechanical, not a reasoning task. Disable Gemini 2.5
-        # thinking (which would otherwise spend most of max_tokens on hidden
-        # thinking tokens and truncate the rewrite mid-sentence — dropping terms
-        # like "sleep" and silently corrupting retrieval on multi-turn follow-ups).
+        # Query rewriting is mechanical, not a reasoning task: run it on the fast
+        # model with thinking off. Left on, hidden thinking tokens spend most of
+        # max_tokens and truncate the rewrite mid-sentence — dropping terms like
+        # "sleep" and silently corrupting retrieval on multi-turn follow-ups.
         max_tokens=512,
-        thinking_budget=0,
+        model=config.LLM_FAST_MODEL,
+        thinking_level=config.LLM_FAST_THINKING_LEVEL,
     )
     rewritten = rewritten.strip()
 
@@ -211,6 +212,7 @@ async def rag_query(
         temperature=_RAG_TEMPERATURE,
         max_tokens=_RAG_MAX_TOKENS,
         messages=history,
+        thinking_level=config.LLM_THINKING_LEVEL,
     )
     gen_time_ms = (time.perf_counter() - gen_start) * 1000
 
@@ -285,6 +287,7 @@ async def rag_query_stream(
         temperature=_RAG_TEMPERATURE,
         max_tokens=_RAG_MAX_TOKENS,
         messages=history,
+        thinking_level=config.LLM_THINKING_LEVEL,
     )
 
     logger.info(

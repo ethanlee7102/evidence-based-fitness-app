@@ -107,7 +107,7 @@ def _extract_json_block(text: str) -> str:
 
 # Judge output-token ceiling. Higher than the old 8192 because the binary judge's
 # DECOMPOSED responses are large — faithfulness alone can emit 40+ atomic claims
-# (~4.5k output tokens), and Gemini 2.5 thinking tokens (~4.8k) count against the
+# (~4.5k output tokens), and Gemini thinking tokens (~4.8k on 2.5) count against the
 # same budget, so 8192 truncated the JSON mid-array. This is a ceiling, not a
 # target: billing is per token generated, so raising it costs nothing and only
 # prevents truncation. Scoped to the judge (RAG generation sets its own limit).
@@ -128,10 +128,16 @@ async def _generate_with_retry(
     Dispatches by `judge_model` prefix: `claude-*` routes to the Anthropic
     provider, anything else to Gemini (the model is threaded into Gemini's
     `generate` so a specific variant is actually used). `judge_model=None`
-    falls back to `config.LLM_MODEL` (the default Gemini judge).
+    falls back to `config.JUDGE_MODEL` — pinned separately from the generator
+    (`config.LLM_MODEL`) so a generator swap never silently changes the judge.
+
+    Gemini judges run at `config.JUDGE_THINKING_LEVEL`, part of the pinned judge
+    configuration. Claude judges get no `temperature` (current Claude models
+    reject sampling params); their parse-retry diversity comes from sampling
+    under adaptive thinking instead of a temperature nudge.
     """
     delays = [2.0, 5.0, 10.0]
-    model = judge_model or config.LLM_MODEL
+    model = judge_model or config.JUDGE_MODEL
     use_claude = model.startswith("claude-")
 
     for attempt in range(max_retries):
@@ -140,7 +146,6 @@ async def _generate_with_retry(
                 return await anthropic_provider.generate(
                     prompt=prompt,
                     system=system,
-                    temperature=temperature,
                     max_tokens=_JUDGE_MAX_TOKENS,
                     model=model,
                 )
@@ -150,6 +155,7 @@ async def _generate_with_retry(
                 temperature=temperature,
                 max_tokens=_JUDGE_MAX_TOKENS,
                 model=model,
+                thinking_level=config.JUDGE_THINKING_LEVEL,
             )
         except RuntimeError as e:
             err = str(e)

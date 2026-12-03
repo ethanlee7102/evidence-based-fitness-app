@@ -35,7 +35,7 @@ def _build_gemini_payload(
     temperature: float = 0.7,
     max_tokens: int = 2048,
     messages: list[dict] | None = None,
-    thinking_budget: int | None = None,
+    thinking_level: str | None = None,
 ) -> dict:
     """Build the request body for Gemini.
 
@@ -43,17 +43,22 @@ def _build_gemini_payload(
         prompt: The current user message (always appended as final turn).
         system: Optional system instruction (sent via system_instruction field).
         temperature: Sampling temperature.
-        max_tokens: Max output tokens. NOTE: on Gemini 2.5 thinking models this
+        max_tokens: Max output tokens. NOTE: on Gemini thinking models this
             budget is shared with hidden thinking tokens, which are spent first —
             a small max_tokens can be exhausted by thinking and truncate the visible
-            output. Disable thinking (thinking_budget=0) for mechanical tasks.
+            output (observed: Hydrogen at default thinking returned an EMPTY reply
+            at 256 tokens). Use a low/minimal thinking_level for mechanical tasks.
         messages: Optional conversation history. Each dict has "role" ("user"|"assistant")
             and "content". Gemini requires strict user/model alternation — caller must
             ensure this.
-        thinking_budget: If set, caps Gemini 2.5 thinking tokens via
-            generationConfig.thinkingConfig.thinkingBudget. 0 disables thinking
-            entirely (correct for non-reasoning tasks like query rewriting). None
-            (default) leaves the model's default thinking behavior untouched.
+        thinking_level: If set, sent as generationConfig.thinkingConfig.thinkingLevel
+            ("minimal" | "low" | "medium" | "high" | "xhigh" — supported values are
+            model-dependent: 3.5 Flash-Lite accepts "minimal" (= no thinking),
+            4 Hydrogen rejects it and bottoms out at "low"). None or "" omits
+            thinkingConfig and leaves the model default — which on Hydrogen is
+            heavy thinking, so production callers should always pass a level.
+            Replaces the Gemini 2.5 `thinkingBudget`, which current models reject
+            (3.5 Flash-Lite: 400) or silently ignore (4 Hydrogen).
     """
     # Build contents from history + current prompt
     if messages:
@@ -80,8 +85,8 @@ def _build_gemini_payload(
         "temperature": temperature,
         "maxOutputTokens": max_tokens,
     }
-    if thinking_budget is not None:
-        generation_config["thinkingConfig"] = {"thinkingBudget": thinking_budget}
+    if thinking_level:
+        generation_config["thinkingConfig"] = {"thinkingLevel": thinking_level}
 
     payload: dict = {
         "contents": contents,
@@ -103,7 +108,7 @@ async def generate(
     max_tokens: int = 2048,
     messages: list[dict] | None = None,
     model: str | None = None,
-    thinking_budget: int | None = None,
+    thinking_level: str | None = None,
 ) -> str:
     """Generate a full response (non-streaming).
 
@@ -113,9 +118,9 @@ async def generate(
     judge dispatcher to select a specific Gemini variant. Cross-family judging
     (Claude) is routed to `anthropic_provider.generate` upstream, not here.
 
-    `thinking_budget` caps Gemini 2.5 thinking tokens (0 disables thinking) — pass
-    it for mechanical, non-reasoning calls so hidden thinking can't exhaust
-    `max_tokens` and truncate the output.
+    `thinking_level` sets Gemini thinking depth (see `_build_gemini_payload`) —
+    pass "minimal" for mechanical, non-reasoning calls on a model that supports it
+    so hidden thinking can't exhaust `max_tokens` and truncate the output.
     """
     if config.LLM_PROVIDER != "google":
         raise NotImplementedError(f"LLM provider '{config.LLM_PROVIDER}' not yet supported")
@@ -127,7 +132,7 @@ async def generate(
         _gemini_url(stream=False, model=model),
         headers={"Content-Type": "application/json"},
         json=_build_gemini_payload(
-            prompt, system, temperature, max_tokens, messages, thinking_budget
+            prompt, system, temperature, max_tokens, messages, thinking_level
         ),
     )
 
@@ -139,7 +144,7 @@ async def generate(
     data = response.json()
     parts = data["candidates"][0]["content"]["parts"]
 
-    # Gemini 2.5 Flash includes thinking parts (thought: true) — skip them
+    # Thinking models can include thought parts (thought: true) — skip them
     text_parts = [p["text"] for p in parts if "text" in p and not p.get("thought")]
     if not text_parts:
         # Fallback: take any part with text
@@ -165,11 +170,14 @@ async def generate_stream(
     temperature: float = 0.7,
     max_tokens: int = 2048,
     messages: list[dict] | None = None,
+    model: str | None = None,
+    thinking_level: str | None = None,
 ) -> AsyncGenerator[str, None]:
     """Stream response tokens as they're generated.
 
     Used by the chat UI for real-time typing effect.
-    Yields text chunks parsed from Gemini's SSE events.
+    Yields text chunks parsed from Gemini's SSE events. `model` / `thinking_level`
+    behave as in `generate`.
     """
     if config.LLM_PROVIDER != "google":
         raise NotImplementedError(f"LLM provider '{config.LLM_PROVIDER}' not yet supported")
@@ -179,9 +187,11 @@ async def generate_stream(
 
     async with client.stream(
         "POST",
-        _gemini_url(stream=True),
+        _gemini_url(stream=True, model=model),
         headers={"Content-Type": "application/json"},
-        json=_build_gemini_payload(prompt, system, temperature, max_tokens, messages),
+        json=_build_gemini_payload(
+            prompt, system, temperature, max_tokens, messages, thinking_level
+        ),
     ) as response:
         if response.status_code != 200:
             body = await response.aread()
@@ -207,7 +217,7 @@ async def generate_stream(
 
             parts = candidates[0].get("content", {}).get("parts", [])
             for part in parts:
-                # Skip Gemini 2.5 thinking parts
+                # Skip thinking parts
                 if part.get("thought"):
                     continue
                 if "text" in part:

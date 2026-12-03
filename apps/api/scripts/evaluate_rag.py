@@ -24,7 +24,7 @@ Usage:
     python -m scripts.evaluate_rag --metrics generation
 
     # Custom judge model (cross-validation)
-    python -m scripts.evaluate_rag --judge-model gpt-4o
+    python -m scripts.evaluate_rag --judge-model claude-haiku-5-5
 
     # Custom dataset
     python -m scripts.evaluate_rag --dataset path/to/custom.json
@@ -76,7 +76,7 @@ def parse_args() -> argparse.Namespace:
         "--judge-model",
         type=str,
         default=None,
-        help="Override judge model (default: same as RAG model)",
+        help="Override judge model (default: config.JUDGE_MODEL; claude-* routes to Anthropic)",
     )
     parser.add_argument(
         "--from-fixture",
@@ -171,7 +171,7 @@ def print_dry_run(
     source = f"fixture ({n} cases)" if from_fixture else f"{DEFAULT_DATASET.name} ({n} cases)"
     print(f"  Source: {source}, {oos_count} out-of-scope")
     print(f"  Mode: binary{' (from fixture — no RAG calls)' if from_fixture else ''}")
-    print(f"  Judge model: {judge_model or config.LLM_MODEL}")
+    print(f"  Judge model: {judge_model or config.JUDGE_MODEL}")
     print(f"  Judge calls/scored case: {JUDGE_CALLS_PER_CASE} ({scored_count} scored cases)")
     print(f"  Expected Gemini calls: {gemini_calls} (of 250 RPD limit = {pct:.0f}%)")
     print(f"  Expected Voyage calls: {voyage_calls}")

@@ -48,7 +48,24 @@ class Config:
     # LLM (Gemini default, swappable)
     GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "google")
-    LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+    # Three pinned Gemini roles, each with its own thinking level. Thinking is
+    # set by `thinkingLevel` (minimal/low/medium/high/xhigh, model-dependent);
+    # the Gemini 2.5-era `thinkingBudget` is rejected (3.5 Flash-Lite) or
+    # silently ignored (4 Hydrogen). An empty level omits thinkingConfig.
+    # - LLM_MODEL: the answer generator (chat + eval fixtures). `low` keeps
+    #   time-to-first-token chat-friendly; Hydrogen does not accept `minimal`.
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-4-hydrogen")
+    LLM_THINKING_LEVEL: str = os.getenv("LLM_THINKING_LEVEL", "low")
+    # - LLM_FAST_MODEL: mechanical calls (query rewrite, chat auto-title). Run
+    #   with thinking off (`minimal`) so hidden thinking can't eat their small
+    #   max_tokens and truncate the output.
+    LLM_FAST_MODEL: str = os.getenv("LLM_FAST_MODEL", "gemini-3.5-flash-lite")
+    LLM_FAST_THINKING_LEVEL: str = os.getenv("LLM_FAST_THINKING_LEVEL", "minimal")
+    # - JUDGE_MODEL: the eval judge, pinned separately from LLM_MODEL so a
+    #   generator swap can't silently change the judge (which is what the Dec
+    #   2026 gemini-2.5-flash reroute did). A judge change = a new baseline.
+    JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "gemini-4-hydrogen")
+    JUDGE_THINKING_LEVEL: str = os.getenv("JUDGE_THINKING_LEVEL", "low")
 
     # Anthropic (eval cross-validation judge only — lazy, never required at startup)
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
@@ -80,9 +97,13 @@ class Config:
     # saturation 64%->38% at no overall-quality cost. FlashRank (ms-marco-MiniLM) was
     # measured first and DEGRADED retrieval; a HARD cap over-diversified single-paper
     # questions. See results/RERANK_EVAL_REPORT.md.
+    # Dec 2026: model bumped rerank-2.5 -> rerank-3 (Voyage's drop-in successor,
+    # same price; rerank-2.5 moved to legacy). The cap margin (0.15) was calibrated
+    # on rerank-2.5 scores; it is range-normalized, so it should transfer, but
+    # re-validate it on the next eval baseline. RERANK_MODEL=rerank-2.5 reverts.
     RERANK_ENABLED: bool = os.getenv("RERANK_ENABLED", "true").lower() == "true"
     RERANK_PROVIDER: str = os.getenv("RERANK_PROVIDER", "voyage")
-    RERANK_MODEL: str = os.getenv("RERANK_MODEL", "rerank-2.5")
+    RERANK_MODEL: str = os.getenv("RERANK_MODEL", "rerank-3")
     RERANK_FETCH_DEPTH: int = int(os.getenv("RERANK_FETCH_DEPTH", "150"))
     RERANK_EF_SEARCH: int = int(os.getenv("RERANK_EF_SEARCH", "500"))
     # Per-paper cap base. Combined with the score gate below, a paper may exceed this cap
