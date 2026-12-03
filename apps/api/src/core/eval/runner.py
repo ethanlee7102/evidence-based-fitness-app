@@ -210,8 +210,9 @@ class EvalRunner:
                     error=None,
                 )
 
-            # 2. Run binary judge scoring (4 calls: recall, relevancy+precision,
-            #    faithfulness, answer-relevancy gate)
+            # 2. Run binary judge scoring (up to 4 calls: recall,
+            #    relevancy+precision, faithfulness, answer-relevancy gate; a
+            #    --metrics group runs only its 2)
             judge_result: BinaryJudgeResult = await judge_all_binary(
                 question=question,
                 expected_facts=expected_facts,
@@ -219,6 +220,7 @@ class EvalRunner:
                 answer=rag_result.answer,
                 inter_call_delay=self.inter_call_delay,
                 judge_model=self.judge_model,
+                metrics=self.metrics,
             )
 
             scores_dict = judge_result.to_dict()
@@ -298,7 +300,16 @@ class EvalRunner:
             "metadata": {
                 "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 "model": config.LLM_MODEL,
-                "judge_model": self.judge_model or config.LLM_MODEL,
+                "thinking_level": config.LLM_THINKING_LEVEL,
+                "judge_model": self.judge_model or config.JUDGE_MODEL,
+                # Recorded so a score change is attributable: a judge model OR
+                # judge thinking-level change means a new baseline, not a regression.
+                "judge_thinking_level": (
+                    None
+                    if (self.judge_model or "").startswith("claude-")
+                    else config.JUDGE_THINKING_LEVEL
+                ),
+                "rerank_model": config.RERANK_MODEL if config.RERANK_ENABLED else None,
                 "top_k": config.RAG_TOP_K,
                 "similarity_threshold": config.RAG_SIMILARITY_THRESHOLD,
                 "duration_s": round(duration_s, 1),

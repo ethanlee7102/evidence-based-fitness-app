@@ -14,9 +14,11 @@ change shows up in the PR diff.
 
 from pathlib import Path
 
-# The shipped retrieval config: Voyage rerank-2.5 + score-gated per-paper cap
-# (sgnorm@0.15), captured 2026-06-29. Update this one line on a re-capture.
-CURRENT_FIXTURE = "rag_outputs_fixture_sgnorm015_full.json"
+# The shipped config: Gemini 4 Hydrogen (thinking low) + Voyage rerank-3 +
+# score-gated per-paper cap (sgnorm@0.15), captured 2026-12-02. Previous
+# canonical (rerank-2.5 + Gemini 2.5 Flash, 2026-06-29):
+# "rag_outputs_fixture_sgnorm015_full.json". Update this one line on a re-capture.
+CURRENT_FIXTURE = "rag_outputs_fixture_hydrogen_rerank3.json"
 
 # .../apps/api/src/core/eval/fixtures.py -> parents[3] == .../apps/api
 RESULTS_DIR = Path(__file__).resolve().parents[3] / "results"

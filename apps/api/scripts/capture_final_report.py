@@ -56,6 +56,7 @@ async def _answer(question, chunks):
     return await generate(
         prompt=prompt, system=SYSTEM_PROMPT,
         temperature=_RAG_TEMPERATURE, max_tokens=_RAG_MAX_TOKENS,
+        thinking_level=config.LLM_THINKING_LEVEL,
     )
 
 

@@ -82,6 +82,10 @@ apps/api/results/*
 !apps/api/results/deterministic_checks_sgnorm015.json
 !apps/api/results/target_chunks_baseline.json
 !apps/api/results/rag_outputs_fixture_sgnorm015_full.json
+!apps/api/results/rag_outputs_fixture_hydrogen_rerank3.json
+!apps/api/results/run3_binary_baseline_hydrogen.json
+!apps/api/results/run3_judgecheck_oldfixture_hydrogen.json
+!apps/api/results/deterministic_checks_hydrogen_rerank3.json
 !apps/api/results/noise_review/
 apps/api/results/noise_review/*
 !apps/api/results/noise_review/final_verdict.json

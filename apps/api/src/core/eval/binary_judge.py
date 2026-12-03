@@ -148,22 +148,29 @@ class GateResult:
 
 @dataclass
 class BinaryJudgeResult:
-    """All five metric results for a single test case."""
+    """Metric results for a single test case.
 
-    contextual_relevancy: MetricScore
-    contextual_recall: MetricScore  # headline
-    contextual_precision: MetricScore
-    faithfulness: MetricScore
-    answer_relevancy: GateResult
+    A field is None when its metric was NOT RUN (excluded by a `--metrics`
+    group filter) — distinct from an ERRORED metric (a MetricScore with
+    score=None). `to_dict` omits not-run metrics entirely, so the report treats
+    them as absent rather than counting them as errors.
+    """
+
+    contextual_relevancy: MetricScore | None
+    contextual_recall: MetricScore | None  # headline
+    contextual_precision: MetricScore | None
+    faithfulness: MetricScore | None
+    answer_relevancy: GateResult | None
 
     def to_dict(self) -> dict:
-        return {
-            "contextual_relevancy": self.contextual_relevancy.to_dict(),
-            "contextual_recall": self.contextual_recall.to_dict(),
-            "contextual_precision": self.contextual_precision.to_dict(),
-            "faithfulness": self.faithfulness.to_dict(),
-            "answer_relevancy": self.answer_relevancy.to_dict(),
+        fields = {
+            "contextual_relevancy": self.contextual_relevancy,
+            "contextual_recall": self.contextual_recall,
+            "contextual_precision": self.contextual_precision,
+            "faithfulness": self.faithfulness,
+            "answer_relevancy": self.answer_relevancy,
         }
+        return {k: v.to_dict() for k, v in fields.items() if v is not None}
 
 
 # --- Average Precision -------------------------------------------------------
@@ -563,22 +570,36 @@ async def judge_all_binary(
     *,
     inter_call_delay: float = 5.0,
     judge_model: str | None = None,
+    metrics: str | None = None,
 ) -> BinaryJudgeResult:
-    """Run all four binary judge calls (separate mode only) with rate-limit delays.
+    """Run the binary judge calls (separate mode only) with rate-limit delays.
 
-    Four LLM calls per scored case: recall, relevancy+precision (shared),
+    Up to four LLM calls per scored case: recall, relevancy+precision (shared),
     faithfulness, gate. OOS/0-fact cases are skipped by the runner, not here.
+
+    `metrics` selects which calls actually RUN (and are billed):
+    "retrieval" = recall + relevancy/precision (2 calls), "generation" =
+    faithfulness + gate (2 calls), None = all 4. Previously the filter only
+    changed the `overall` blend while all 4 calls still ran.
     """
-    recall = await judge_recall(expected_facts, chunks, judge_model)
-    await asyncio.sleep(inter_call_delay)
+    if metrics not in (None, "retrieval", "generation"):
+        raise ValueError(f"Unknown metrics group: {metrics!r}")
+    run_retrieval = metrics in (None, "retrieval")
+    run_generation = metrics in (None, "generation")
 
-    relevancy, precision = await judge_relevancy_precision(question, chunks, judge_model)
-    await asyncio.sleep(inter_call_delay)
-
-    faithfulness = await judge_faithfulness(chunks, answer, judge_model)
-    await asyncio.sleep(inter_call_delay)
-
-    gate = await judge_gate(question, answer, judge_model)
+    recall = relevancy = precision = faithfulness = gate = None
+    if run_retrieval:
+        recall = await judge_recall(expected_facts, chunks, judge_model)
+        await asyncio.sleep(inter_call_delay)
+        relevancy, precision = await judge_relevancy_precision(
+            question, chunks, judge_model
+        )
+    if run_retrieval and run_generation:
+        await asyncio.sleep(inter_call_delay)
+    if run_generation:
+        faithfulness = await judge_faithfulness(chunks, answer, judge_model)
+        await asyncio.sleep(inter_call_delay)
+        gate = await judge_gate(question, answer, judge_model)
 
     return BinaryJudgeResult(
         contextual_relevancy=relevancy,

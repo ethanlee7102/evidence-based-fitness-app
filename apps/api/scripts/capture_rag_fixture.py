@@ -200,6 +200,9 @@ async def main() -> None:
         "metadata": {
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "model": config.LLM_MODEL,
+            "thinking_level": config.LLM_THINKING_LEVEL,
+            "fast_model": config.LLM_FAST_MODEL,
+            "rerank_model": config.RERANK_MODEL if config.RERANK_ENABLED else None,
             "top_k": config.RAG_TOP_K,
             "similarity_threshold": config.RAG_SIMILARITY_THRESHOLD,
             "retrieval_only": args.retrieval_only,

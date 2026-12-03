@@ -128,7 +128,8 @@ async def aclose() -> None:
 
 
 class _VoyageReranker:
-    """Voyage rerank API (rerank-2.5 / rerank-2.5-lite). Async/network, not local.
+    """Voyage rerank API (rerank-3 / rerank-3-lite; legacy rerank-2.5 still served).
+    Async/network, not local.
 
     150 chunks of ~800 tokens + a short query is ~123K tokens, well under the
     600K-token per-call ceiling, so the whole pool reranks in one request.

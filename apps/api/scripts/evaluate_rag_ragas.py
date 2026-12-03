@@ -28,6 +28,7 @@ import logging
 from pathlib import Path
 
 from src.core.ragas_runner import DEFAULT_EMBEDDING_MODEL, report, run_ragas_eval
+from src.utils.config import config
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,7 +44,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run B — Ragas + Gemini RAG evaluation")
     parser.add_argument("--fixture", type=str, default=str(DEFAULT_FIXTURE))
     parser.add_argument("--ids", nargs="+", help="Score only specific case IDs")
-    parser.add_argument("--judge-model", type=str, default="gemini-2.5-flash")
+    # Same pinned judge model as the custom judge. Caveat: the venv-ragas
+    # langchain-google-genai pin (2.1.x) predates `thinking_level`, so Ragas runs
+    # the model's DEFAULT thinking level (it can't match JUDGE_THINKING_LEVEL).
+    parser.add_argument("--judge-model", type=str, default=config.JUDGE_MODEL)
     parser.add_argument("--embedding-model", type=str, default=DEFAULT_EMBEDDING_MODEL)
     parser.add_argument("--max-workers", type=int, default=4)
     parser.add_argument("--output", type=str, default=str(DEFAULT_OUTPUT))

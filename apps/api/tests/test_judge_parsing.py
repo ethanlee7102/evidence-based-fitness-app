@@ -23,6 +23,7 @@ from src.core.eval.judge import (
     _generate_with_retry,
     _is_retryable_error,
 )
+from src.utils.config import config
 
 # --- _is_retryable_error -----------------------------------------------------
 
@@ -81,7 +82,9 @@ def test_dispatch_routes_claude_to_anthropic(monkeypatch):
 
     async def fake_anthropic(**kwargs):
         calls["anthropic"] += 1
-        assert kwargs["model"] == "claude-haiku-4-5"
+        assert kwargs["model"] == "claude-haiku-5-5"
+        # Current Claude models 400 on temperature; the judge must not send it.
+        assert "temperature" not in kwargs
         return "anthropic-response"
 
     async def fake_gemini(**kwargs):
@@ -92,7 +95,7 @@ def test_dispatch_routes_claude_to_anthropic(monkeypatch):
     monkeypatch.setattr("src.core.llm_provider.generate", fake_gemini)
 
     out = asyncio.run(
-        _generate_with_retry("p", "sys", judge_model="claude-haiku-4-5")
+        _generate_with_retry("p", "sys", judge_model="claude-haiku-5-5")
     )
     assert out == "anthropic-response"
     assert calls == {"anthropic": 1, "gemini": 0}
@@ -107,14 +110,15 @@ def test_dispatch_routes_gemini_model_to_gemini(monkeypatch):
 
     async def fake_gemini(**kwargs):
         calls["gemini"] += 1
-        assert kwargs["model"] == "gemini-2.5-flash"
+        assert kwargs["model"] == "gemini-4-hydrogen"
+        assert kwargs["thinking_level"] == config.JUDGE_THINKING_LEVEL
         return "gemini-response"
 
     monkeypatch.setattr("src.core.anthropic_provider.generate", fake_anthropic)
     monkeypatch.setattr("src.core.llm_provider.generate", fake_gemini)
 
     out = asyncio.run(
-        _generate_with_retry("p", "sys", judge_model="gemini-2.5-flash")
+        _generate_with_retry("p", "sys", judge_model="gemini-4-hydrogen")
     )
     assert out == "gemini-response"
     assert calls == {"anthropic": 0, "gemini": 1}
@@ -130,10 +134,14 @@ def test_dispatch_defaults_none_to_gemini(monkeypatch):
 
     async def fake_gemini(**kwargs):
         calls["gemini"] += 1
+        # Falls back to the PINNED judge, not the generator model.
+        assert kwargs["model"] == config.JUDGE_MODEL
         return "gemini-response"
 
     monkeypatch.setattr("src.core.anthropic_provider.generate", fake_anthropic)
     monkeypatch.setattr("src.core.llm_provider.generate", fake_gemini)
+    monkeypatch.setattr(config, "JUDGE_MODEL", "gemini-judge-pinned")
+    monkeypatch.setattr(config, "LLM_MODEL", "gemini-generator-different")
 
     out = asyncio.run(_generate_with_retry("p", "sys", judge_model=None))
     assert out == "gemini-response"
