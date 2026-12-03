@@ -1,0 +1,41 @@
+{
+  "fixture": "rag_outputs_fixture_hydrogen_rerank3.json",
+  "fixture_timestamp": "2026-12-02T15:36:07",
+  "cases_total": 100,
+  "verbatim_threshold": 20,
+  "refusal": {
+    "oos_cases": 2,
+    "failures": [
+      {
+        "id": "GEN-004",
+        "failure": "false_refusal"
+      }
+    ]
+  },
+  "format": {
+    "grounded_cases": 97,
+    "missing_citation": []
+  },
+  "citation": {
+    "ungrounded_total": 0,
+    "failures": []
+  },
+  "verbatim_report_only": {
+    "flagged_count": 0,
+    "distribution": {
+      "0": 2,
+      "4": 3,
+      "5": 14,
+      "6": 29,
+      "7": 19,
+      "8": 13,
+      "9": 9,
+      "10": 4,
+      "11": 3,
+      "12": 2,
+      "13": 1,
+      "16": 1
+    },
+    "flagged": []
+  }
+}

@@ -210,8 +210,9 @@ class EvalRunner:
                     error=None,
                 )
 
-            # 2. Run binary judge scoring (4 calls: recall, relevancy+precision,
-            #    faithfulness, answer-relevancy gate)
+            # 2. Run binary judge scoring (up to 4 calls: recall,
+            #    relevancy+precision, faithfulness, answer-relevancy gate; a
+            #    --metrics group runs only its 2)
             judge_result: BinaryJudgeResult = await judge_all_binary(
                 question=question,
                 expected_facts=expected_facts,
@@ -219,6 +220,7 @@ class EvalRunner:
                 answer=rag_result.answer,
                 inter_call_delay=self.inter_call_delay,
                 judge_model=self.judge_model,
+                metrics=self.metrics,
             )
 
             scores_dict = judge_result.to_dict()

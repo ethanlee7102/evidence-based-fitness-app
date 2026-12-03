@@ -70,7 +70,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--metrics",
         choices=["retrieval", "generation"],
-        help="Only run specific metric group (retrieval=contextual_*, generation=answer+faithfulness)",
+        help="Only run (and pay for) one metric group: retrieval = recall + "
+        "relevancy/precision (2 judge calls/case); generation = faithfulness + "
+        "answer-relevancy gate (2 calls/case). Default: all 4.",
     )
     parser.add_argument(
         "--judge-model",
@@ -153,7 +155,10 @@ JUDGE_CALLS_PER_CASE = 4
 
 
 def print_dry_run(
-    dataset: list[dict], judge_model: str | None, from_fixture: bool = False
+    dataset: list[dict],
+    judge_model: str | None,
+    from_fixture: bool = False,
+    metrics: str | None = None,
 ) -> None:
     """Print expected call counts without executing."""
     n = len(dataset)
@@ -162,7 +167,8 @@ def print_dry_run(
     # Fixture mode skips live rag_query, so no RAG calls — judge calls only.
     rag_calls = 0 if from_fixture else n
 
-    gemini_calls = rag_calls + (scored_count * JUDGE_CALLS_PER_CASE)
+    calls_per_case = JUDGE_CALLS_PER_CASE if metrics is None else 2
+    gemini_calls = rag_calls + (scored_count * calls_per_case)
     voyage_calls = 0 if from_fixture else n  # 1 embedding per live RAG query
     pct = (gemini_calls / 250) * 100
     est_time = n * 30 / 60
@@ -172,7 +178,8 @@ def print_dry_run(
     print(f"  Source: {source}, {oos_count} out-of-scope")
     print(f"  Mode: binary{' (from fixture — no RAG calls)' if from_fixture else ''}")
     print(f"  Judge model: {judge_model or config.JUDGE_MODEL}")
-    print(f"  Judge calls/scored case: {JUDGE_CALLS_PER_CASE} ({scored_count} scored cases)")
+    group = f", --metrics {metrics}" if metrics else ""
+    print(f"  Judge calls/scored case: {calls_per_case}{group} ({scored_count} scored cases)")
     print(f"  Expected Gemini calls: {gemini_calls} (of 250 RPD limit = {pct:.0f}%)")
     print(f"  Expected Voyage calls: {voyage_calls}")
     print(f"  Estimated duration: ~{est_time:.0f} min\n")
@@ -197,7 +204,12 @@ async def main() -> None:
 
     # Dry run
     if args.dry_run:
-        print_dry_run(dataset, args.judge_model, from_fixture=bool(args.from_fixture))
+        print_dry_run(
+            dataset,
+            args.judge_model,
+            from_fixture=bool(args.from_fixture),
+            metrics=args.metrics,
+        )
         return
 
     # Run evaluation

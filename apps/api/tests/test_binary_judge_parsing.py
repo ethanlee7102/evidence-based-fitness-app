@@ -496,3 +496,73 @@ def test_judge_all_binary_happy(good_judge):
     for m in (result.contextual_recall, result.contextual_relevancy,
               result.contextual_precision, result.faithfulness):
         assert m.error is None
+
+
+# --- --metrics group filter: skipped calls are NOT made (not just not blended) ---
+
+
+def _stub_judges(monkeypatch, calls: list[str]):
+    """Replace the four judge calls with cheap stubs that record invocation."""
+    from src.core.eval import binary_judge as bj
+
+    async def recall(*a, **k):
+        calls.append("recall")
+        return bj.MetricScore(score=1.0)
+
+    async def relprec(*a, **k):
+        calls.append("relevancy_precision")
+        return bj.MetricScore(score=1.0), bj.MetricScore(score=1.0)
+
+    async def faith(*a, **k):
+        calls.append("faithfulness")
+        return bj.MetricScore(score=1.0)
+
+    async def gate(*a, **k):
+        calls.append("gate")
+        return bj.GateResult(passed=True)
+
+    monkeypatch.setattr(bj, "judge_recall", recall)
+    monkeypatch.setattr(bj, "judge_relevancy_precision", relprec)
+    monkeypatch.setattr(bj, "judge_faithfulness", faith)
+    monkeypatch.setattr(bj, "judge_gate", gate)
+
+
+@pytest.mark.parametrize(
+    "group,expected_calls,expected_keys",
+    [
+        (
+            None,
+            ["recall", "relevancy_precision", "faithfulness", "gate"],
+            {"contextual_recall", "contextual_relevancy", "contextual_precision",
+             "faithfulness", "answer_relevancy"},
+        ),
+        (
+            "retrieval",
+            ["recall", "relevancy_precision"],
+            {"contextual_recall", "contextual_relevancy", "contextual_precision"},
+        ),
+        (
+            "generation",
+            ["faithfulness", "gate"],
+            {"faithfulness", "answer_relevancy"},
+        ),
+    ],
+)
+def test_metrics_group_runs_only_its_calls(monkeypatch, group, expected_calls, expected_keys):
+    from src.core.eval.binary_judge import judge_all_binary
+
+    calls: list[str] = []
+    _stub_judges(monkeypatch, calls)
+    result = asyncio.run(
+        judge_all_binary("q", ["f"], [], "a", inter_call_delay=0, metrics=group)
+    )
+    assert calls == expected_calls
+    # Not-run metrics are OMITTED (absent), not serialized as errored.
+    assert set(result.to_dict()) == expected_keys
+
+
+def test_unknown_metrics_group_rejected():
+    from src.core.eval.binary_judge import judge_all_binary
+
+    with pytest.raises(ValueError):
+        asyncio.run(judge_all_binary("q", [], [], "a", inter_call_delay=0, metrics="bogus"))
