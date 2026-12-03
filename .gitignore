@@ -89,3 +89,6 @@ apps/api/results/*
 !apps/api/results/noise_review/
 apps/api/results/noise_review/*
 !apps/api/results/noise_review/final_verdict.json
+
+# Papers removed from the corpus (kept locally for reference, never committed)
+apps/api/papers/removed/

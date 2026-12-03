@@ -70,6 +70,10 @@ class Config:
     # Anthropic (eval cross-validation judge only — lazy, never required at startup)
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
 
+    # OpenAlex (corpus-expansion license checks only — scripts/find_open_copies.py).
+    # Optional: without a key, calls share a small daily budget per IP address.
+    OPENALEX_API_KEY: str = os.getenv("OPENALEX_API_KEY", "")
+
     # JWT verification (local ES256 via Supabase JWKS - replaces the per-request
     # network call to supabase.auth.get_user). Derived from SUPABASE_URL; the
     # rstrip guards against a trailing slash producing a mismatched `iss` (= 401).

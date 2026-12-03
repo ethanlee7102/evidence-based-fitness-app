@@ -18,6 +18,9 @@ Restore path: re-insert the backed-up rows (embeddings preserved).
 Usage:
     python -m scripts.delete_noise_chunks              # dry run (backup + verify only)
     python -m scripts.delete_noise_chunks --execute    # backup, verify, then delete
+    # other reviews (e.g. a corpus-expansion batch):
+    python -m scripts.delete_noise_chunks --verdict results/coverage/junk_verdict_batch1.json \
+        --backup results/coverage/junk_backup_batch1.json [--execute]
 """
 
 import argparse
@@ -45,9 +48,13 @@ def fetch_rows(sb, ids: list[str]) -> list[dict]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--execute", action="store_true", help="Actually delete (default: dry run)")
+    ap.add_argument("--verdict", type=Path, default=VERDICT,
+                    help="JSON with delete_ids, n_flagged, n_keep (default: the 2026-07 noise review)")
+    ap.add_argument("--backup", type=Path, default=BACKUP, help="where to write the full-row backup")
     args = ap.parse_args()
+    backup = args.backup
 
-    verdict = json.load(open(VERDICT))
+    verdict = json.load(open(args.verdict))
     delete_ids = verdict["delete_ids"]
     print(f"Delete set: {len(delete_ids)} chunks (from {verdict['n_flagged']} flagged, "
           f"{verdict['n_keep']} spared by reviewers)\n")
@@ -59,9 +66,9 @@ def main():
     # --- 1. BACKUP ---
     print("Backing up full rows (incl. embeddings) ...")
     rows = fetch_rows(sb, delete_ids)
-    BACKUP.parent.mkdir(parents=True, exist_ok=True)
-    json.dump(rows, open(BACKUP, "w"))
-    print(f"  wrote {len(rows)} rows to {BACKUP} ({BACKUP.stat().st_size/1e6:.1f} MB)")
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    json.dump(rows, open(backup, "w"))
+    print(f"  wrote {len(rows)} rows to {backup} ({backup.stat().st_size/1e6:.1f} MB)")
 
     # --- 2. VERIFY BACKUP before touching anything ---
     fetched_ids = {r["id"] for r in rows}
@@ -109,7 +116,7 @@ def main():
 
     total_after = sb.table("chunks").select("id", count="exact").limit(1).execute().count
     print(f"\nDone. chunks: {total_before} → {total_after} (removed {total_before - total_after})")
-    print(f"Backup for restore: {BACKUP}")
+    print(f"Backup for restore: {backup}")
 
 
 if __name__ == "__main__":
