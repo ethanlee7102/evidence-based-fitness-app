@@ -170,17 +170,28 @@ async def retrieve_reranked(
     # The question's fetch never waits on the rewrite: they run concurrently.
     stage1_start = time.perf_counter()
     rewrite = None
+    rewrite_time_ms = 0.0
     if use_rewrite:
         from src.core.query_rewriter import rewrite_for_retrieval
 
-        fetch, rewrite = await asyncio.gather(deep_fetch(query), rewrite_for_retrieval(query))
+        async def timed_rewrite():
+            # Timed here, not inside the rewriter, so a failed or timed-out attempt is still
+            # recorded (retrieval_rewrite None + rewrite_time_ms > 0 means "tried, failed").
+            t0 = time.perf_counter()
+            result = await rewrite_for_retrieval(query)
+            return result, (time.perf_counter() - t0) * 1000
+
+        fetch, (rewrite, rewrite_time_ms) = await asyncio.gather(deep_fetch(query), timed_rewrite())
     else:
         fetch = await deep_fetch(query)
 
     if rewrite is None:
         # Stage 2: cross-encoder rerank (whole pool), then per-paper cap, then truncate.
         rerank_start = time.perf_counter()
-        retrieval_time_ms = fetch.retrieval_time_ms
+        # With the rewrite on, stage 1 also waited for the (failed) rewrite: report wall time.
+        retrieval_time_ms = (
+            (rerank_start - stage1_start) * 1000 if use_rewrite else fetch.retrieval_time_ms
+        )
         embedding_time_ms = fetch.embedding_time_ms
         reranked = await rerank(query, fetch.chunks)
         rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
@@ -197,16 +208,32 @@ async def retrieve_reranked(
 
         # Stage 2: score the fused pool against both strings, rank by the blend.
         rerank_start = time.perf_counter()
-        s_q, s_rw = await asyncio.gather(score_chunks(query, pool), score_chunks(rewrite.text, pool))
-        blended = blend_scores(s_q, s_rw, config.QUERY_REWRITE_WEIGHT)
-        reranked = sorted(
-            (
-                c.model_copy(update={"rerank_score": b, "score_question": q, "score_rewrite": r})
-                for c, b, q, r in zip(pool, blended, s_q, s_rw, strict=True)
-            ),
-            key=lambda c: c.rerank_score,
-            reverse=True,
+        s_q, s_rw = await asyncio.gather(
+            score_chunks(query, pool), score_chunks(rewrite.text, pool), return_exceptions=True
         )
+        if isinstance(s_q, BaseException):
+            raise s_q  # the question's own scores are required, as on the question-only path
+        if isinstance(s_rw, BaseException):
+            # Scoring against the rewrite must not fail the request: rank the fused pool by
+            # the question's scores alone (score_rewrite stays None in the trace).
+            logger.warning(f"Rewrite scoring failed ({type(s_rw).__name__}: {s_rw}); "
+                           f"ranking by question scores only")
+            reranked = sorted(
+                (c.model_copy(update={"rerank_score": q, "score_question": q})
+                 for c, q in zip(pool, s_q, strict=True)),
+                key=lambda c: c.rerank_score,
+                reverse=True,
+            )
+        else:
+            blended = blend_scores(s_q, s_rw, config.QUERY_REWRITE_WEIGHT)
+            reranked = sorted(
+                (
+                    c.model_copy(update={"rerank_score": b, "score_question": q, "score_rewrite": r})
+                    for c, b, q, r in zip(pool, blended, s_q, s_rw, strict=True)
+                ),
+                key=lambda c: c.rerank_score,
+                reverse=True,
+            )
         rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
         pool_size = len(pool)
     if per_paper_cap > 0 and cap_margin > 0:
@@ -230,5 +257,5 @@ async def retrieve_reranked(
         embedding_time_ms=embedding_time_ms,
         rerank_time_ms=rerank_time_ms,
         retrieval_rewrite=rewrite.text if rewrite else None,
-        rewrite_time_ms=rewrite.time_ms if rewrite else 0.0,
+        rewrite_time_ms=rewrite_time_ms,
     )

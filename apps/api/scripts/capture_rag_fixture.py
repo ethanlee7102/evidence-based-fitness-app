@@ -130,6 +130,7 @@ async def capture_case(
             "answer": "",  # no generation — generation metrics must be skipped (--metrics retrieval)
             "grounded": len(retr.chunks) > 0,
             "rewritten_query": None,
+            "retrieval_rewrite": retr.retrieval_rewrite,
             "model": config.LLM_MODEL,
             "retrieval_time_ms": round(retr.retrieval_time_ms, 1),
             "rerank_time_ms": round(retr.rerank_time_ms, 1),
@@ -151,6 +152,7 @@ async def capture_case(
         "answer": rag_result.answer,
         "grounded": rag_result.grounded,
         "rewritten_query": rag_result.rewritten_query,
+        "retrieval_rewrite": rag_result.retrieval_rewrite,
         "model": rag_result.model,
         "retrieval_time_ms": round(rag_result.retrieval_time_ms, 1),
         "generation_time_ms": round(rag_result.generation_time_ms, 1),

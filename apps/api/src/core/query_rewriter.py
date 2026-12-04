@@ -53,6 +53,34 @@ REWRITE_SCHEMA = {
 
 _MAX_TOKENS = 200
 
+# Circuit breaker: during an Anthropic outage every request would otherwise wait the full
+# QUERY_REWRITE_TIMEOUT_S before falling back. After this many consecutive failures, skip
+# the rewrite for a cool-down, then try again (one success closes the breaker).
+_BREAKER_THRESHOLD = 3
+_BREAKER_COOLDOWN_S = 60.0
+_consecutive_failures = 0
+_skip_until = 0.0  # time.monotonic() deadline
+
+
+def _record_failure() -> None:
+    global _consecutive_failures, _skip_until
+    _consecutive_failures += 1
+    if _consecutive_failures >= _BREAKER_THRESHOLD:
+        _skip_until = time.monotonic() + _BREAKER_COOLDOWN_S
+        logger.warning(f"Query rewrite failed {_consecutive_failures}x in a row; skipping it "
+                       f"for {_BREAKER_COOLDOWN_S:.0f}s")
+
+
+def _record_success() -> None:
+    global _consecutive_failures, _skip_until
+    _consecutive_failures = 0
+    _skip_until = 0.0
+
+
+def reset_breaker() -> None:
+    """Close the breaker (tests)."""
+    _record_success()
+
 
 @dataclass
 class Rewrite:
@@ -68,6 +96,9 @@ async def rewrite_for_retrieval(question: str) -> Rewrite | None:
     """
     if not config.ANTHROPIC_API_KEY:
         logger.warning("Query rewrite skipped: ANTHROPIC_API_KEY not configured")
+        return None
+    if time.monotonic() < _skip_until:
+        logger.info("Query rewrite skipped: circuit breaker open after repeated failures")
         return None
     start = time.perf_counter()
     try:
@@ -86,7 +117,9 @@ async def rewrite_for_retrieval(question: str) -> Rewrite | None:
         elapsed = (time.perf_counter() - start) * 1000
         logger.warning(f"Query rewrite failed after {elapsed:.0f}ms ({type(e).__name__}: {e}); "
                        f"using question-only retrieval")
+        _record_failure()
         return None
+    _record_success()  # the API answered; an empty query below is a model quirk, not an outage
     elapsed = (time.perf_counter() - start) * 1000
     if not text:
         logger.warning("Query rewrite returned an empty query; using question-only retrieval")

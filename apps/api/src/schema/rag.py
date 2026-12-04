@@ -109,7 +109,8 @@ class RetrievalResult:
     retrieval_time_ms: float = 0.0
     embedding_time_ms: float = 0.0
     rerank_time_ms: float = 0.0
-    # Query rewrite (None when disabled or it failed and retrieval fell back).
+    # Query rewrite. retrieval_rewrite is None when the rewrite was off or failed; a failed
+    # attempt still has rewrite_time_ms > 0 (how long the request waited for it).
     retrieval_rewrite: str | None = None
     rewrite_time_ms: float = 0.0
 

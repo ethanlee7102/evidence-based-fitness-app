@@ -73,8 +73,9 @@ def _tag_statuses(chunks: list[ChunkResponse], cap: int, top_n: int) -> list[str
 
 async def _capture_case(question: str, use_rerank: bool, depth: int) -> tuple[list[ChunkResponse], list[str]]:
     if use_rerank:
-        # Mirror retrieve_reranked's stages 1-2, but keep the UNcapped reranked order
-        # so we can show (and tag) what the cap chops. -1.0 = no similarity floor.
+        # Mirror retrieve_reranked's question-only stages 1-2 (no query rewrite), but keep
+        # the UNcapped reranked order so we can show (and tag) what the cap chops.
+        # -1.0 = no similarity floor.
         fetch = await retrieve_chunks(
             question,
             top_k=config.RERANK_FETCH_DEPTH,

@@ -15,6 +15,13 @@ from src.schema.rag import ChunkResponse, RetrievalResult
 from src.utils.config import config
 
 
+@pytest.fixture(autouse=True)
+def _closed_breaker():
+    qr.reset_breaker()
+    yield
+    qr.reset_breaker()
+
+
 def _chunk(chunk_id: str, paper_id: str | None = None) -> ChunkResponse:
     return ChunkResponse(
         chunk_id=chunk_id,
@@ -89,13 +96,17 @@ class _QueryAwareReranker:
     def __init__(self, table: dict[str, dict[str, float]]):
         self.table = table
         self.calls: list[str] = []
+        self.fail_for: set[str] = set()
 
     async def ascore(self, query: str, passages: list[str]) -> list[float]:
         self.calls.append(query)
+        if query in self.fail_for:
+            raise RuntimeError("Voyage rerank API error 503")
         return [self.table[query][p] for p in passages]
 
 
-def _setup(monkeypatch, rewrite_text: str | None, rw_fetch_raises: bool = False):
+def _setup(monkeypatch, rewrite_text: str | None, rw_fetch_raises: bool = False,
+           rewrite_delay_s: float = 0.0):
     q_pool = [_chunk("q0"), _chunk("q1"), _chunk("both")]
     rw_pool = [_chunk("both"), _chunk("r0")]
     fetched: list[str] = []
@@ -114,6 +125,7 @@ def _setup(monkeypatch, rewrite_text: str | None, rw_fetch_raises: bool = False)
 
     async def fake_rewrite(question):
         rewrite_calls.append(question)
+        await asyncio.sleep(rewrite_delay_s)
         return qr.Rewrite(text=rewrite_text, time_ms=900.0) if rewrite_text else None
 
     # The question favors q0; the rewrite strongly favors r0 (a rewrite-only chunk).
@@ -150,7 +162,7 @@ def test_rewrite_path_fuses_pools_and_ranks_by_blend(monkeypatch):
     assert top.score_question == 0.60 and top.score_rewrite == 0.50
     assert top.rerank_score == pytest.approx(0.7 + 0.3 * 0.05 / 0.45)
     assert out.retrieval_rewrite == "REWRITE"
-    assert out.rewrite_time_ms == 900.0
+    assert out.rewrite_time_ms >= 0.0
     assert out.embedding_time_ms == 5.0  # both fetches embedded
 
 
@@ -164,7 +176,33 @@ def test_rewrite_failure_is_exactly_the_question_only_path(monkeypatch):
     assert [c.chunk_id for c in out.chunks] == ["q0", "both", "q1"]
     assert out.chunks[0].rerank_score == 0.60
     assert out.chunks[0].score_question is None and out.chunks[0].score_rewrite is None
-    assert out.retrieval_rewrite is None and out.rewrite_time_ms == 0.0
+    assert out.retrieval_rewrite is None
+
+
+def test_failed_rewrite_wait_is_recorded_in_timings(monkeypatch):
+    # A slow rewrite that then fails: the request waited for it, so both the rewrite time
+    # and stage-1 wall time must show that wait (not just the 10 ms vector fetch).
+    _setup(monkeypatch, None, rewrite_delay_s=0.05)
+    out = _retrieve(query_rewrite=True)
+    assert out.retrieval_rewrite is None
+    assert out.rewrite_time_ms >= 45
+    assert out.retrieval_time_ms >= 45
+
+
+def test_rewrite_scoring_failure_falls_back_to_question_scores(monkeypatch):
+    _, _, stub = _setup(monkeypatch, "REWRITE")
+    stub.fail_for = {"REWRITE"}
+    out = _retrieve(query_rewrite=True)
+    # Fused pool ranked by the question's scores alone: q0 .6, both .5, q1 .4, r0 .3.
+    assert [c.chunk_id for c in out.chunks] == ["q0", "both", "q1", "r0"]
+    assert out.chunks[0].rerank_score == 0.60 and out.chunks[0].score_rewrite is None
+
+
+def test_question_scoring_failure_still_raises(monkeypatch):
+    _, _, stub = _setup(monkeypatch, "REWRITE")
+    stub.fail_for = {"QUESTION"}
+    with pytest.raises(RuntimeError):
+        _retrieve(query_rewrite=True)
 
 
 def test_rewrite_disabled_never_calls_the_rewriter(monkeypatch):
@@ -236,3 +274,29 @@ def test_rewriter_failures_return_none(monkeypatch, behaviour):
 
     monkeypatch.setattr(qr.anthropic_provider, "generate_structured", fake)
     assert _run(qr.rewrite_for_retrieval("q")) is None
+
+
+def test_breaker_skips_rewrite_after_repeated_failures_then_recovers(monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
+    calls = {"n": 0, "fail": True}
+
+    async def fake(**kwargs):
+        calls["n"] += 1
+        if calls["fail"]:
+            raise RuntimeError("Anthropic API error 529: overloaded")
+        return {"query": "recovered query"}
+
+    monkeypatch.setattr(qr.anthropic_provider, "generate_structured", fake)
+    for _ in range(qr._BREAKER_THRESHOLD):
+        assert _run(qr.rewrite_for_retrieval("q")) is None
+    assert calls["n"] == qr._BREAKER_THRESHOLD
+
+    # Open: no API call at all while cooling down.
+    assert _run(qr.rewrite_for_retrieval("q")) is None
+    assert calls["n"] == qr._BREAKER_THRESHOLD
+
+    # After the cool-down, the next request tries again; a success closes the breaker.
+    monkeypatch.setattr(qr, "_skip_until", 0.0)
+    calls["fail"] = False
+    assert _run(qr.rewrite_for_retrieval("q")).text == "recovered query"
+    assert qr._consecutive_failures == 0
