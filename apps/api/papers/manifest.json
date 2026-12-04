@@ -7110,5 +7110,2000 @@
         "url": "https://doi.org/10.1016/j.ajcnut.2026.101542",
         "batch": "2026-12-batch2b",
         "source": "publisher"
+    },
+    {
+        "filename": "PMC13652124.pdf",
+        "title": "Ultrasound Muscle Thickness Is a Poor Index of Criterion Magnetic Resonance Imaging Measures of Resistance Training-Induced Muscle Growth",
+        "authors": "Balshaw et al.",
+        "year": 2026,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "Medicine and Science in Sports and Exercise",
+        "study_type": "rct",
+        "doi": "10.1249/MSS.0000000000004078",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13652124/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "For P-HYP-154 this is a partial fit: it shows ultrasound is invalid for tracking growth but does not isolate swelling as the cause."
+        ]
+    },
+    {
+        "filename": "PMC6423469.pdf",
+        "title": "A Critical Evaluation of the Biological Construct Skeletal Muscle Hypertrophy: Size Matters but So Does the Measurement",
+        "authors": "Haun et al.",
+        "year": 2019,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "Frontiers in Physiology",
+        "study_type": "review",
+        "doi": "10.3389/fphys.2019.00247",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6423469/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review rather than a systematic review; no dedicated CC-licensed synthesis on edema-induced swelling was found."
+        ]
+    },
+    {
+        "filename": "PMC12928071.pdf",
+        "title": "Ultrasound and MRI Are Not Interchangeable for Measuring Muscle Cross‐Sectional Area: Analysis of Reliability and Validity in 10 Lower Limb Muscles Considering Sex Differences",
+        "authors": "Kunimasa et al.",
+        "year": 2026,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "European Journal of Sport Science",
+        "study_type": "observational",
+        "doi": "10.1002/ejsc.70145",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12928071/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC6624257.pdf",
+        "title": "Changes in DXA-derived lean mass and MRI-derived cross-sectional area of the thigh are modestly associated",
+        "authors": "Tavoian et al.",
+        "year": 2019,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "Scientific Reports",
+        "study_type": "observational",
+        "doi": "10.1038/s41598-019-46428-w",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6624257/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Small sample (n=26); a general-science journal, which fits for a methods question."
+        ]
+    },
+    {
+        "filename": "PMC3429036.pdf",
+        "title": "Sarcopenia, Dynapenia, and the Impact of Advancing Age on Human Skeletal Muscle Size and Strength; a Quantitative Review",
+        "authors": "Mitchell et al.",
+        "year": 2012,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Frontiers in Physiology",
+        "study_type": "review",
+        "doi": "10.3389/fphys.2012.00260",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3429036/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC4656700.pdf",
+        "title": "Effects of Strength Training Using Unstable Surfaces on Strength, Power and Balance Performance Across the Lifespan: A Systematic Review and Meta-analysis",
+        "authors": "Behm et al.",
+        "year": 2015,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1007/s40279-015-0384-x",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4656700/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Covers strength and power outcomes, not hypertrophy, so it is a partial fit for the muscle-gain part of the question."
+        ]
+    },
+    {
+        "filename": "PMC13080877.pdf",
+        "title": "Disuse‐Induced Muscle Atrophy and Muscle Weakness From Hospitalization to Spaceflight: Exercise Succeeds in Prevention and Treatment—A Meta‐Analysis",
+        "authors": "Padilha et al.",
+        "year": 2026,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "Journal of Cachexia, Sarcopenia and Muscle",
+        "study_type": "meta-analysis",
+        "doi": "10.1002/jcsm.70259",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13080877/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC12733654.pdf",
+        "title": "Quantifying the Toll of Disuse: A Meta-Analysis of Skeletal Muscle Mass and Strength Loss Following Upper Limb Immobilization",
+        "authors": "Cuyul-Vásquez et al.",
+        "year": 2025,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "Journal of Clinical Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.3390/jcm14248884",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12733654/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI journal, but a rigorous multi-database meta-analysis; covers upper-limb models only."
+        ]
+    },
+    {
+        "filename": "PMC4304869.pdf",
+        "title": "Effects of load on good morning kinematics and EMG activity",
+        "authors": "Vigotsky et al.",
+        "year": 2015,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "PeerJ",
+        "study_type": "observational",
+        "doi": "10.7717/peerj.708",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4304869/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: acute EMG and kinematics only, no hypertrophy outcome; glutes not measured; n=15."
+        ]
+    },
+    {
+        "filename": "PMC10161210.pdf",
+        "title": "The effects of resistance training to near failure on strength, hypertrophy, and motor unit adaptations in previously trained adults",
+        "authors": "Ruple et al.",
+        "year": 2023,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "Physiological Reports",
+        "study_type": "rct",
+        "doi": "10.14814/phy2.15679",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10161210/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: small, short RCT (n=19, 6 weeks) testing indirectly; the corpus already holds Refalo 2023 and Robinson 2023 meta-analyses."
+        ]
+    },
+    {
+        "filename": "PMC12259675.pdf",
+        "title": "Effects of a 7-day step taper, training cessation, and retraining on lower body physical and morphological aspects in elite female ice hockey players",
+        "authors": "Nishiumi et al.",
+        "year": 2025,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "Frontiers in Sports and Active Living",
+        "study_type": "observational",
+        "doi": "10.3389/fspor.2025.1541765",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12259675/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Weak evidence (n=7, no control group, athletes rather than lifters); accepted because no CC synthesis on short-term detraining in lifters was found. Glycogen and water were not separated from tissue loss."
+        ]
+    },
+    {
+        "filename": "PMC13759568.pdf",
+        "title": "Tapering and Peaking in the Weight Lifting Sports: A Systematic Review of Athletes’ Self-Reported Strategies",
+        "authors": "Winwood et al.",
+        "year": 2026,
+        "category": "programming",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "systematic-review",
+        "doi": "10.1007/s40279-026-02500-w",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13759568/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Evidence is athletes' self-reported practice (surveys/interviews), not experimental outcomes; complements Travis 2020 review already in corpus."
+        ]
+    },
+    {
+        "filename": "PMC13582683.pdf",
+        "title": "Percentile-Based Normative Standards for Strength Assessment Beyond Linear Bodyweight Multipliers in Competitive Powerlifters",
+        "authors": "Montenegro et al.",
+        "year": 2026,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Sports Medicine - Open",
+        "study_type": "observational",
+        "doi": "10.1186/s40798-026-01111-z",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13582683/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC13338387.pdf",
+        "title": "Normalization of muscle strength measures in barbell exercises by sex, age, and anthropometry: notes on allometry",
+        "authors": "Isenmann et al.",
+        "year": 2026,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Scientific Reports",
+        "study_type": "observational",
+        "doi": "10.1038/s41598-026-60646-z",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13338387/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC6901656.pdf",
+        "title": "The Biomechanics and Applications of Strongman Exercises: a Systematic Review",
+        "authors": "Hindle et al.",
+        "year": 2019,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Sports Medicine - Open",
+        "study_type": "systematic-review",
+        "doi": "10.1186/s40798-019-0222-z",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6901656/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Biomechanics-focused; few longitudinal training studies exist, so effectiveness evidence is indirect."
+        ]
+    },
+    {
+        "filename": "PMC7739439.pdf",
+        "title": "The Effect of Training with Weightlifting Catching or Pulling Derivatives on Squat Jump and Countermovement Jump Force–Time Adaptations",
+        "authors": "Suchomel et al.",
+        "year": 2020,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Journal of Functional Morphology and Kinesiology",
+        "study_type": "rct",
+        "doi": "10.3390/jfmk5020028",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7739439/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Small RCT (n=25, ~8 per group) in Tier 4 MDPI journal; no synthesis exists that splits catching vs pulling derivatives."
+        ]
+    },
+    {
+        "filename": "PMC10901726.pdf",
+        "title": "Modeling the repetitions‐in‐reserve‐velocity relationship: a valid method for resistance training monitoring and prescription, and fatigue management",
+        "authors": "Jukic et al.",
+        "year": 2024,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Physiological Reports",
+        "study_type": "observational",
+        "doi": "10.14814/phy2.15955",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10901726/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC13542044.pdf",
+        "title": "Reliability, Device Agreement and Validity of Load–Velocity Profiles: A Systematic Review with Meta-analysis",
+        "authors": "Claassen et al.",
+        "year": 2026,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Sports Medicine - Open",
+        "study_type": "meta-analysis",
+        "doi": "10.1186/s40798-026-01102-0",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13542044/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit for P-STR-033: covers velocity-based 1RM estimation, not reps-to-failure equations (Epley/Brzycki); no CC-licensed synthesis of rep-based equations found."
+        ]
+    },
+    {
+        "filename": "PMC8237209.pdf",
+        "title": "The Role of Deadlifts in Distal Biceps Brachii Tendon Ruptures: An Alternative Mechanism Described With YouTube Videos",
+        "authors": "Kapicioglu et al.",
+        "year": 2021,
+        "category": "injury",
+        "license": "CC-BY-NC-ND",
+        "journal": "Orthopaedic Journal of Sports Medicine",
+        "study_type": "observational",
+        "doi": "10.1177/2325967121991811",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8237209/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC-ND accepted because no CC-BY paper addresses mixed-grip biceps rupture risk; descriptive video analysis, not incidence data."
+        ]
+    },
+    {
+        "filename": "PMC12951884.pdf",
+        "title": "Acute and long-term effects of hip thrust training on athletic performance: a systematic review and meta-analysis",
+        "authors": "Lin et al.",
+        "year": 2026,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "PeerJ",
+        "study_type": "meta-analysis",
+        "doi": "10.7717/peerj.20785",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12951884/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC12689304.pdf",
+        "title": "Effects of resisted sprint training on sprint, jump, and change-of-direction performance in athletes: a systematic review and meta-analysis",
+        "authors": "Li et al.",
+        "year": 2025,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Frontiers in Physiology",
+        "study_type": "meta-analysis",
+        "doi": "10.3389/fphys.2025.1711992",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12689304/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC13043944.pdf",
+        "title": "Acute and Chronic Effects of Drop-Set Training: A Meta-Analysis and Systematic Review",
+        "authors": "Havers et al.",
+        "year": 2026,
+        "category": "programming",
+        "license": "CC-BY",
+        "journal": "Sports Medicine - Open",
+        "study_type": "meta-analysis",
+        "doi": "10.1186/s40798-026-01012-1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13043944/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC13364572.pdf",
+        "title": "Relative effectiveness of different resistance training modalities on lower-body strength and explosive power: a systematic review and network meta-analysis",
+        "authors": "Bao et al.",
+        "year": 2026,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Frontiers in Physiology",
+        "study_type": "meta-analysis",
+        "doi": "10.3389/fphys.2026.1823323",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13364572/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Lower-body strength only; network estimates rely on few VRT trials."
+        ]
+    },
+    {
+        "filename": "PMC13561106.pdf",
+        "title": "Menstrual Cycle Phase Does Not Influence Training-Induced Muscle Hypertrophy or Strength: A Randomized Controlled Trial",
+        "authors": "D'Souza et al.",
+        "year": 2026,
+        "category": "programming",
+        "license": "CC-BY-NC-ND",
+        "journal": "Medicine and Science in Sports and Exercise",
+        "study_type": "rct",
+        "doi": "10.1249/MSS.0000000000004031",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13561106/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC-ND accepted: high-value Tier 1 RCT that directly tests menstrual-phase-based periodization; the CC-BY Munteanu 2026 paper covers only acute performance, not adaptations."
+        ]
+    },
+    {
+        "filename": "PMC13499881.pdf",
+        "title": "The Effect of Menstrual Cycle Phase, Symptoms, Motivation, and Readiness to Perform on Resistance Training Performance",
+        "authors": "Munteanu et al.",
+        "year": 2026,
+        "category": "programming",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "observational",
+        "doi": "10.1007/s40279-026-02459-8",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13499881/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Acute session-performance outcomes only (partial fit); paired with D'Souza 2026 RCT for long-term adaptations."
+        ]
+    },
+    {
+        "filename": "PMC13028498.pdf",
+        "title": "Concurrent HIIT and Resistance Training for Musculoskeletal Function: A Systematic Review of Neuromuscular, Morphological, and Performance Adaptations",
+        "authors": "Chang et al.",
+        "year": 2026,
+        "category": "programming",
+        "license": "CC-BY",
+        "journal": "Life",
+        "study_type": "systematic-review",
+        "doi": "10.3390/life16030381",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13028498/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI, narrative synthesis without meta-analysis; does not directly compare HIIT vs low-intensity cardio interference (partial fit)."
+        ]
+    },
+    {
+        "filename": "PMC13511091.pdf",
+        "title": "Smelling Salts or Smoke and Mirrors? Acute Ammonia Inhalation, Arousal, and Physical Performance: A Systematic Review and Meta-Analysis",
+        "authors": "Liu et al.",
+        "year": 2026,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Brain Sciences",
+        "study_type": "meta-analysis",
+        "doi": "10.3390/brainsci16080849",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13511091/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: covers arousal via smelling salts, not self-talk or psyching-up broadly; Tier 4 MDPI."
+        ]
+    },
+    {
+        "filename": "PMC12921985.pdf",
+        "title": "Progressively Increased Range of Motion Confers Similar Strength Improvements but Not Bar Kinematics as Full Range of Motion Bench Press",
+        "authors": "Landram et al.",
+        "year": 2026,
+        "category": "strength",
+        "license": "CC-BY",
+        "journal": "Journal of Functional Morphology and Kinesiology",
+        "study_type": "rct",
+        "doi": "10.3390/jfmk11010072",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12921985/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Very small (n=16), short (4 wk) RCT in Tier 4 MDPI journal; ROM meta-analyses already in corpus cover submaximal partials."
+        ]
+    },
+    {
+        "filename": "PMC7160088.pdf",
+        "title": "Primary Exercise Headache",
+        "authors": "Upadhyaya et al.",
+        "year": 2020,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Current Neurology and Neuroscience Reports",
+        "study_type": "review",
+        "doi": "10.1007/s11910-020-01028-4",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7160088/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review, not a systematic review; this is the only CC-BY synthesis found on the topic."
+        ]
+    },
+    {
+        "filename": "PMC5590003.pdf",
+        "title": "Medial elbow pain",
+        "authors": "Barco & Antuña",
+        "year": 2017,
+        "category": "injury",
+        "license": "CC-BY-NC",
+        "journal": "EFORT Open Reviews",
+        "study_type": "review",
+        "doi": "10.1302/2058-5241.2.160006",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5590003/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC. No CC-BY systematic review on medial epicondylitis (golfer's elbow) was found; the literature is dominated by lateral elbow studies."
+        ]
+    },
+    {
+        "filename": "PMC4398549.pdf",
+        "title": "Real-Time Visualization of Joint Cavitation",
+        "authors": "Kawchuk et al.",
+        "year": 2015,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "PLOS One",
+        "study_type": "other",
+        "doi": "10.1371/journal.pone.0119470",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4398549/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: experimental n=10 on finger joints, not lifting joints; no data on harm. Pair with the knee-noise review."
+        ]
+    },
+    {
+        "filename": "PMC5851845.pdf",
+        "title": "Noise around the Knee",
+        "authors": "Song et al.",
+        "year": 2018,
+        "category": "injury",
+        "license": "CC-BY-NC",
+        "journal": "Clinics in Orthopedic Surgery",
+        "study_type": "review",
+        "doi": "10.4055/cios.2018.10.1.1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5851845/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC narrative review. The best synthesis (Noisy knees, BJSM 2025) is not CC-licensed."
+        ]
+    },
+    {
+        "filename": "PMC8685632.pdf",
+        "title": "Effectiveness of treatments for acute and subacute mechanical non-specific low back pain: a systematic review with network meta-analysis",
+        "authors": "Gianola et al.",
+        "year": 2022,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1136/bjsports-2020-103596",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8685632/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC13107599.pdf",
+        "title": "PRICE (Protection, Rest, Ice, Compression, Elevation) vs. PEACE and LOVE (Protection, Elevation, Avoid anti-inflammatories, Compression, Education and Load, Optimism, Vascularization, Exercise) in adolescent lateral ankle sprain rehabilitation: a randomized prospective comparative study of muscle strength and dynamic balance",
+        "authors": "Meškauskas et al.",
+        "year": 2026,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "BMC Sports Science, Medicine and Rehabilitation",
+        "study_type": "rct",
+        "doi": "10.1186/s13102-026-01651-7",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13107599/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: one small RCT in adolescents with ankle sprain, measuring functional outcomes only. No CC-licensed systematic review on icing and healing was found."
+        ]
+    },
+    {
+        "filename": "PMC5795289.pdf",
+        "title": "2016 SOSORT guidelines: orthopaedic and rehabilitation treatment of idiopathic scoliosis during growth",
+        "authors": "Negrini et al.",
+        "year": 2018,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Scoliosis and Spinal Disorders",
+        "study_type": "review",
+        "doi": "10.1186/s13013-017-0145-8",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5795289/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: covers adolescents during growth, with general sport guidance rather than heavy lifting specifically. No CC synthesis on resistance training with scoliosis exists."
+        ]
+    },
+    {
+        "filename": "PMC7001669.pdf",
+        "title": "Spondylolysis in Young Athletes: An Overview Emphasizing Nonoperative Management",
+        "authors": "Goetzinger et al.",
+        "year": 2020,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Journal of Sports Medicine (Hindawi)",
+        "study_type": "review",
+        "doi": "10.1155/2020/9235958",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7001669/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review in a lower-tier journal; no CC-BY systematic review on resistance training with spondylolysis was found."
+        ]
+    },
+    {
+        "filename": "PMC9252858.pdf",
+        "title": "Early versus delayed lengthening exercises for acute hamstring injury in male athletes: a randomised controlled clinical trial",
+        "authors": "Vermeulen et al.",
+        "year": 2022,
+        "category": "injury",
+        "license": "CC-BY-NC",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "rct",
+        "doi": "10.1136/bjsports-2020-103405",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9252858/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC, but high value. The CC-BY alternatives (e.g., Sports Med 2016 return-to-play criteria review) do not give healing times or rehab efficacy."
+        ]
+    },
+    {
+        "filename": "PMC4887544.pdf",
+        "title": "Return to Play After Hamstring Injuries: A Qualitative Systematic Review of Definitions and Criteria",
+        "authors": "van der Horst et al.",
+        "year": 2016,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "systematic-review",
+        "doi": "10.1007/s40279-015-0468-7",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4887544/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: covers return-to-play criteria, not rehab efficacy or healing time."
+        ]
+    },
+    {
+        "filename": "PMC5754846.pdf",
+        "title": "Sham surgery versus labral repair or biceps tenodesis for type II SLAP lesions of the shoulder: a three-armed randomised clinical trial",
+        "authors": "Schrøder et al.",
+        "year": 2017,
+        "category": "injury",
+        "license": "CC-BY-NC",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "rct",
+        "doi": "10.1136/bjsports-2016-097098",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5754846/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC, but this is the key evidence on SLAP surgery vs no real surgery, and no CC-BY synthesis covers it."
+        ]
+    },
+    {
+        "filename": "PMC4882297.pdf",
+        "title": "Platelet-rich plasma versus autologous blood versus steroid injection in lateral epicondylitis: systematic review and network meta-analysis",
+        "authors": "Arirachakaran et al.",
+        "year": 2016,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Journal of Orthopaedics and Traumatology",
+        "study_type": "meta-analysis",
+        "doi": "10.1007/s10195-015-0376-5",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4882297/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Data run only to 2015 and cover only lateral elbow. A broader 2025 PRP-vs-corticosteroid tendinopathy meta-analysis (BMC Musculoskelet Disord, PMC11980122) is CC-BY-NC-ND and could be added if NC-ND is acceptable."
+        ]
+    },
+    {
+        "filename": "PMC8073721.pdf",
+        "title": "Risk Factors, Diagnosis and Management of Bone Stress Injuries in Adolescent Athletes: A Narrative Review",
+        "authors": "Beck & Drysdale",
+        "year": 2021,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Sports (MDPI)",
+        "study_type": "review",
+        "doi": "10.3390/sports9040052",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8073721/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI narrative review focused on adolescents. No CC-BY systematic review on stress fracture risk factors in adults was found."
+        ]
+    },
+    {
+        "filename": "PMC11785408.pdf",
+        "title": "Aspetar clinical practice guideline on rehabilitation after anterior cruciate ligament reconstruction",
+        "authors": "Kotsifaki et al.",
+        "year": 2023,
+        "category": "injury",
+        "license": "CC-BY-NC",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "review",
+        "doi": "10.1136/bjsports-2022-106158",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11785408/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC, but high value; the CC-BY scoping review on open kinetic chain exercise covers only part of the question."
+        ]
+    },
+    {
+        "filename": "PMC11993518.pdf",
+        "title": "Criteria-Based Decision Making for Introducing Open Kinetic Chain Exercise after-ACL Reconstruction: A Scoping Review",
+        "authors": "Forelli et al.",
+        "year": 2025,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Sports Medicine - Open",
+        "study_type": "review",
+        "doi": "10.1186/s40798-025-00843-8",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11993518/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Scoping review, not a meta-analysis; covers knee-extension loading, not heavy squats specifically."
+        ]
+    },
+    {
+        "filename": "PMC11420001.pdf",
+        "title": "Do NSAIDs affect bone healing rate, delay union, or cause non-union: an updated systematic review and meta-analysis",
+        "authors": "Chuang et al.",
+        "year": 2024,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Frontiers in Endocrinology",
+        "study_type": "meta-analysis",
+        "doi": "10.3389/fendo.2024.1428240",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11420001/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: covers bone only, not tendon or ligament. The soft-tissue SR found (OJSM 2019) is CC-BY-NC-ND and includes only 4 studies."
+        ]
+    },
+    {
+        "filename": "PMC7441716.pdf",
+        "title": "Do knee abduction kinematics and kinetics predict future anterior cruciate ligament injury risk? A systematic review and meta-analysis of prospective studies",
+        "authors": "Cronström et al.",
+        "year": 2020,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "BMC Musculoskeletal Disorders",
+        "study_type": "meta-analysis",
+        "doi": "10.1186/s12891-020-03552-3",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7441716/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Based on landing and cutting tasks, not loaded squats; ACL injury is the only outcome."
+        ]
+    },
+    {
+        "filename": "PMC6518687.pdf",
+        "title": "Effects of Kinesio tape on lower limb muscle strength, hop test, and vertical jump performances: a meta-analysis",
+        "authors": "Yam et al.",
+        "year": 2019,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "BMC Musculoskeletal Disorders",
+        "study_type": "meta-analysis",
+        "doi": "10.1186/s12891-019-2564-6",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6518687/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC7693267.pdf",
+        "title": "No relationship between the acromiohumeral distance and pain in adults with subacromial pain syndrome: a systematic review and meta-analysis",
+        "authors": "Park et al.",
+        "year": 2020,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Scientific Reports",
+        "study_type": "meta-analysis",
+        "doi": "10.1038/s41598-020-76704-z",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7693267/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC7907566.pdf",
+        "title": "Optimising outcomes of exercise and corticosteroid injection in patients with subacromial pain (impingement) syndrome: a factorial randomised trial",
+        "authors": "Roddy et al.",
+        "year": 2021,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "rct",
+        "doi": "10.1136/bjsports-2019-101268",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7907566/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC5136708.pdf",
+        "title": "Does sports participation (including level of performance and previous injury) increase risk of osteoarthritis? A systematic review and meta-analysis",
+        "authors": "Tran et al.",
+        "year": 2016,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1136/bjsports-2016-096142",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5136708/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Does not separate out resistance training or weightlifting; injury history is the key modifier."
+        ]
+    },
+    {
+        "filename": "PMC12152101.pdf",
+        "title": "Mechanisms Underlying Range of Motion Improvements Following Acute and Chronic Static Stretching: A Systematic Review, Meta-analysis and Multivariate Meta-regression",
+        "authors": "Ingram et al.",
+        "year": 2025,
+        "category": "mobility",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1007/s40279-025-02204-7",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12152101/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Abstract excerpt was cut off before the numeric results; key_finding states the scope, so the numbers should be taken from the full text."
+        ]
+    },
+    {
+        "filename": "PMC4176290.pdf",
+        "title": "Interventions for increasing ankle joint dorsiflexion: a systematic review and meta-analysis",
+        "authors": "Young et al.",
+        "year": 2013,
+        "category": "mobility",
+        "license": "CC-BY",
+        "journal": "Journal of Foot and Ankle Research",
+        "study_type": "meta-analysis",
+        "doi": "10.1186/1757-1146-6-46",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4176290/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Older (searches to 2013); most included trials are short-term, so evidence on long-term retention is limited."
+        ]
+    },
+    {
+        "filename": "PMC11841725.pdf",
+        "title": "The Influence of Resistance Training on Joint Flexibility in Healthy Adults: A Systematic Review, Meta-analysis, and Meta-regression",
+        "authors": "Favro et al.",
+        "year": 2025,
+        "category": "mobility",
+        "license": "CC-BY",
+        "journal": "Journal of Strength and Conditioning Research",
+        "study_type": "meta-analysis",
+        "doi": "10.1519/JSC.0000000000005000",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841725/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Check for overlap with Alizadeh 2023 (Sports Med) and Afonso 2021 already in the corpus; this one is newer and larger."
+        ]
+    },
+    {
+        "filename": "PMC12472926.pdf",
+        "title": "Effect of Apple Cider Vinegar Intake on Body Composition in Humans with Type 2 Diabetes and/or Overweight: A Systematic Review and Meta-Analysis of Randomized Controlled Trials",
+        "authors": "Castagna et al.",
+        "year": 2025,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Nutrients",
+        "study_type": "meta-analysis",
+        "doi": "10.3390/nu17183000",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12472926/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI. Check whether it pooled the 2024 Lebanese ACV trial (Abou-Khalil, BMJ Nutr Prev Health), which was later retracted; if so, the pooled effect is inflated."
+        ]
+    },
+    {
+        "filename": "PMC12121573.pdf",
+        "title": "Effects of cupping therapy on chronic musculoskeletal pain and collateral problems: a systematic review and meta-analysis",
+        "authors": "Jia et al.",
+        "year": 2025,
+        "category": "recovery",
+        "license": "CC-BY-NC",
+        "journal": "BMJ Open",
+        "study_type": "meta-analysis",
+        "doi": "10.1136/bmjopen-2024-087340",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12121573/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC BY-NC. The only CC-BY syntheses I found are older and narrower (Moura 2018, back pain only). This is the most rigorous recent synthesis."
+        ]
+    },
+    {
+        "filename": "PMC11600290.pdf",
+        "title": "Perspective on the health effects of unsaturated fatty acids and commonly consumed plant oils high in unsaturated fat",
+        "authors": "Petersen et al.",
+        "year": 2024,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "British Journal of Nutrition",
+        "study_type": "review",
+        "doi": "10.1017/S0007114524002459",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11600290/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review. Some authors have food/oil industry ties (e.g., Messina, soy). Check the funding statement downstream."
+        ]
+    },
+    {
+        "filename": "PMC12846940.pdf",
+        "title": "The controversial role of linoleic acid in cardiometabolic health: from molecular pathways to human studies",
+        "authors": "Berkowitz et al.",
+        "year": 2025,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "Frontiers in Nutrition",
+        "study_type": "review",
+        "doi": "10.3389/fnut.2025.1728865",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12846940/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review, not a systematic one."
+        ]
+    },
+    {
+        "filename": "PMC6901412.pdf",
+        "title": "Muscle Cramping During Exercise: Causes, Solutions, and Questions Remaining",
+        "authors": "Maughan & Shirreffs",
+        "year": 2019,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "review",
+        "doi": "10.1007/s40279-019-01162-1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6901412/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC5579607.pdf",
+        "title": "Myth or Reality—Transdermal Magnesium?",
+        "authors": "Gröber et al.",
+        "year": 2017,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "Nutrients",
+        "study_type": "review",
+        "doi": "10.3390/nu9080813",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5579607/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: addresses magnesium absorption, not recovery outcomes (no RCTs of Epsom baths on recovery exist). Some authors are affiliated with magnesium-promoting organisations (the Gesellschaft für Magnesium-Forschung); the conclusion runs against that interest."
+        ]
+    },
+    {
+        "filename": "PMC10570429.pdf",
+        "title": "Prevalence of adulteration in dietary supplements and recommendations for safe supplement practices in sport",
+        "authors": "Jagim et al.",
+        "year": 2023,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Frontiers in Sports and Active Living",
+        "study_type": "review",
+        "doi": "10.3389/fspor.2023.1239121",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10570429/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC5691710.pdf",
+        "title": "Intended or Unintended Doping? A Review of the Presence of Doping Substances in Dietary Supplements Used in Sports",
+        "authors": "Martínez-Sanz et al.",
+        "year": 2017,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Nutrients",
+        "study_type": "systematic-review",
+        "doi": "10.3390/nu9101093",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5691710/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI. Does not cover heavy metals."
+        ]
+    },
+    {
+        "filename": "PMC10902318.pdf",
+        "title": "Single dose creatine improves cognitive performance and induces changes in cerebral high energy phosphates during sleep deprivation",
+        "authors": "Gordji-Nejad et al.",
+        "year": 2024,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "Scientific Reports",
+        "study_type": "rct",
+        "doi": "10.1038/s41598-024-54249-9",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902318/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: acute single-dose study with a small sample and a very high dose."
+        ]
+    },
+    {
+        "filename": "PMC11703406.pdf",
+        "title": "Part II. Common questions and misconceptions about creatine supplementation: what does the scientific evidence really show?",
+        "authors": "Antonio et al.",
+        "year": 2025,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "Journal of the International Society of Sports Nutrition",
+        "study_type": "review",
+        "doi": "10.1080/15502783.2024.2441760",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11703406/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "JISSN with creatine-industry-tied authors; check disclosures. For P-NUT-128 it covers safety/long-term use but may not address cycling explicitly."
+        ]
+    },
+    {
+        "filename": "PMC4960812.pdf",
+        "title": "Bovine colostrum supplementation and upper respiratory symptoms during exercise training: a systematic review and meta-analysis of randomised controlled trials",
+        "authors": "Jones et al.",
+        "year": 2016,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "BMC Sports Science, Medicine and Rehabilitation",
+        "study_type": "meta-analysis",
+        "doi": "10.1186/s13102-016-0047-8",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4960812/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Small evidence base (5 trials)."
+        ]
+    },
+    {
+        "filename": "PMC9460078.pdf",
+        "title": "Diagnosing Overtraining Syndrome: A Scoping Review",
+        "authors": "Carrard et al.",
+        "year": 2022,
+        "category": "recovery",
+        "license": "CC-BY-NC-ND",
+        "journal": "Sports Health",
+        "study_type": "systematic-review",
+        "doi": "10.1177/19417381211044739",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9460078/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC BY-NC-ND. No CC-BY synthesis on OTS definition and diagnosis found; the strength-sport-specific reviews (Grandou 2020, Bell 2020) are paywalled. Does not give prevalence in lifters."
+        ]
+    },
+    {
+        "filename": "PMC12845189.pdf",
+        "title": "Carnivore Diet: A Scoping Review of the Current Evidence, Potential Benefits and Risks",
+        "authors": "Lietz et al.",
+        "year": 2026,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "Nutrients",
+        "study_type": "systematic-review",
+        "doi": "10.3390/nu18020348",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12845189/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI; scoping review of very low-quality evidence; no performance outcomes."
+        ]
+    },
+    {
+        "filename": "PMC10228314.pdf",
+        "title": "Does whey protein supplementation during resistance exercise have additional benefits for decreasing hepatic fat content?",
+        "authors": "Kim et al.",
+        "year": 2023,
+        "category": "nutrition",
+        "license": "CC-BY-NC",
+        "journal": "Journal of the International Society of Sports Nutrition",
+        "study_type": "rct",
+        "doi": "10.1080/15502783.2023.2217783",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10228314/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC BY-NC; short (4 weeks), small RCT. Included because no CC-BY human synthesis on whey and liver safety exists; the animal studies suggesting harm use extreme doses."
+        ]
+    },
+    {
+        "filename": "PMC9592333.pdf",
+        "title": "The effect of vibration training on delayed muscle soreness: A meta-analysis",
+        "authors": "Yin et al.",
+        "year": 2022,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "Medicine (Baltimore)",
+        "study_type": "meta-analysis",
+        "doi": "10.1097/MD.0000000000031259",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9592333/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Medicine (Baltimore) is a mid-tier general journal; search included Chinese databases; small trials."
+        ]
+    },
+    {
+        "filename": "PMC12700089.pdf",
+        "title": "Effects of supplemental protein in older people: an overview of meta-analyses",
+        "authors": "Obasi et al.",
+        "year": 2025,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "Age and Ageing",
+        "study_type": "review",
+        "doi": "10.1093/ageing/afaf351",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12700089/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC11085066.pdf",
+        "title": "Ecdysterone and Turkesterone—Compounds with Prominent Potential in Sport and Healthy Nutrition",
+        "authors": "Todorova et al.",
+        "year": 2024,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "Nutrients",
+        "study_type": "review",
+        "doi": "10.3390/nu16091382",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11085066/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI narrative review with an optimistic framing that rests largely on preclinical data; scrutinize."
+        ]
+    },
+    {
+        "filename": "PMC524030.pdf",
+        "title": "Diet induced thermogenesis",
+        "authors": "Westerterp",
+        "year": 2004,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "Nutrition & Metabolism",
+        "study_type": "review",
+        "doi": "10.1186/1743-7075-1-5",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC524030/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Single-author, older (2004), but still the reference quantification."
+        ]
+    },
+    {
+        "filename": "PMC4258944.pdf",
+        "title": "A high-protein diet for reducing body fat: mechanisms and possible caveats",
+        "authors": "Pesta & Samuel",
+        "year": 2014,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Nutrition & Metabolism",
+        "study_type": "review",
+        "doi": "10.1186/1743-7075-11-53",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4258944/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review."
+        ]
+    },
+    {
+        "filename": "PMC10163664.pdf",
+        "title": "Investigating the association between alcohol intake and male reproductive function: A current meta-analysis",
+        "authors": "Nguyen-Thanh et al.",
+        "year": 2023,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Heliyon",
+        "study_type": "meta-analysis",
+        "doi": "10.1016/j.heliyon.2023.e15723",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10163664/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Heliyon is a broad megajournal; observational data; the large SMD suggests heterogeneity. The stronger controlled-trial meta-analysis (Santi 2024, Andrology) is not OA. A CC BY-NC-SA observational meta-analysis (Moosazadeh 2024, IJPVM, PMC11759224) found the opposite for low/moderate intake and was not proposed because this CC-BY one covers the question."
+        ]
+    },
+    {
+        "filename": "PMC9108547.pdf",
+        "title": "Effects of Intermittent Fasting in Human Compared to a Non-intervention Diet and Caloric Restriction: A Meta-Analysis of Randomized Controlled Trials",
+        "authors": "Gu et al.",
+        "year": 2022,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Frontiers in Nutrition",
+        "study_type": "meta-analysis",
+        "doi": "10.3389/fnut.2022.871682",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9108547/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC6908975.pdf",
+        "title": "Accuracy of Wristband Fitbit Models in Assessing Sleep: Systematic Review and Meta-Analysis",
+        "authors": "Haghayegh et al.",
+        "year": 2019,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "Journal of Medical Internet Research",
+        "study_type": "meta-analysis",
+        "doi": "10.2196/16273",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6908975/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Fitbit only; older device generations."
+        ]
+    },
+    {
+        "filename": "PMC10654909.pdf",
+        "title": "Accuracy of 11 Wearable, Nearable, and Airable Consumer Sleep Trackers: Prospective Multicenter Validation Study",
+        "authors": "Lee et al.",
+        "year": 2023,
+        "category": "recovery",
+        "license": "CC-BY",
+        "journal": "JMIR mHealth and uHealth",
+        "study_type": "observational",
+        "doi": "10.2196/50983",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10654909/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Some co-authors are from a company that makes one of the tested apps (SleepRoutine); check the conflict-of-interest statement."
+        ]
+    },
+    {
+        "filename": "PMC8634532.pdf",
+        "title": "A Systematic Review and Meta-Analysis of Validation Studies Performed on Dietary Record Apps",
+        "authors": "Zhang et al.",
+        "year": 2021,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "Advances in Nutrition",
+        "study_type": "meta-analysis",
+        "doi": "10.1093/advances/nmab058",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8634532/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC12722009.pdf",
+        "title": "Accuracy of menu calorie labelling in the England out-of-home food sector during 2024: assessment of a national food policy",
+        "authors": "Finlay et al.",
+        "year": 2025,
+        "category": "nutrition",
+        "license": "CC-BY",
+        "journal": "British Journal of Nutrition",
+        "study_type": "observational",
+        "doi": "10.1017/S0007114525105217",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12722009/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: covers restaurant menu labels only, not packaged-food labels."
+        ]
+    },
+    {
+        "filename": "PMC9780295.pdf",
+        "title": "Interventions associated with brown adipose tissue activation and the impact on energy expenditure and weight loss: A systematic review",
+        "authors": "Perez et al.",
+        "year": 2022,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Frontiers in Endocrinology",
+        "study_type": "systematic-review",
+        "doi": "10.3389/fendo.2022.1037458",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9780295/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC9273773.pdf",
+        "title": "Effect of Acute Cold Exposure on Energy Metabolism and Activity of Brown Adipose Tissue in Humans: A Systematic Review and Meta-Analysis",
+        "authors": "Huo et al.",
+        "year": 2022,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Frontiers in Physiology",
+        "study_type": "meta-analysis",
+        "doi": "10.3389/fphys.2022.917084",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9273773/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: acute energy-expenditure outcomes only, with no fat-loss outcome."
+        ]
+    },
+    {
+        "filename": "PMC13357280.pdf",
+        "title": "Resting energy expenditure under fasting conditions is primarily explained by fat-free mass rather than cardiac autonomic markers",
+        "authors": "Geißler et al.",
+        "year": 2026,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Frontiers in Endocrinology",
+        "study_type": "observational",
+        "doi": "10.3389/fendo.2026.1861379",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13357280/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: a single cross-sectional study (no synthesis found). It shows about 90% of RMR variance is explained by fat-free mass, which implies modest residual differences between same-size people."
+        ]
+    },
+    {
+        "filename": "PMC9213394.pdf",
+        "title": "Validity of Estimating the Maximal Oxygen Consumption by Consumer Wearables: A Systematic Review with Meta-analysis and Expert Statement of the INTERLIVE Network",
+        "authors": "Molina-Garcia et al.",
+        "year": 2022,
+        "category": "endurance",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1007/s40279-021-01639-y",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9213394/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC13141568.pdf",
+        "title": "Accuracy of VO2 max Estimates From Apple Watch Series 10",
+        "authors": "Lambe et al.",
+        "year": 2026,
+        "category": "endurance",
+        "license": "CC-BY",
+        "journal": "Mayo Clinic Proceedings: Digital Health",
+        "study_type": "observational",
+        "doi": "10.1016/j.mcpdig.2026.100357",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13141568/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Single device validation study (n=40); it adds current-generation data to the 2022 meta-analysis."
+        ]
+    },
+    {
+        "filename": "PMC11874340.pdf",
+        "title": "Cardiorespiratory fitness, body mass index and mortality: a systematic review and meta-analysis",
+        "authors": "Weeldreyer et al.",
+        "year": 2025,
+        "category": "cardiovascular",
+        "license": "CC-BY-NC",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1136/bjsports-2024-108748",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874340/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC BY-NC (verified in the PMC OA bucket). Accepted because it is a Tier-1 landmark meta-analysis and no CC-BY synthesis on fitness x BMI x mortality was found."
+        ]
+    },
+    {
+        "filename": "PMC5958156.pdf",
+        "title": "Stress and Obesity: Are There More Susceptible Individuals?",
+        "authors": "van der Valk et al.",
+        "year": 2018,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Current Obesity Reports",
+        "study_type": "review",
+        "doi": "10.1007/s13679-018-0306-y",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5958156/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review, not a systematic synthesis; no CC-BY meta-analysis of cortisol and abdominal fat was found."
+        ]
+    },
+    {
+        "filename": "PMC6306777.pdf",
+        "title": "Effects of Exercise on the Resting Heart Rate: A Systematic Review and Meta-Analysis of Interventional Studies",
+        "authors": "Reimers et al.",
+        "year": 2018,
+        "category": "cardiovascular",
+        "license": "CC-BY",
+        "journal": "Journal of Clinical Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.3390/jcm7120503",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6306777/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "MDPI (J Clin Med), Tier 4; accepted because it is the main dedicated meta-analysis on exercise and resting heart rate."
+        ]
+    },
+    {
+        "filename": "PMC7001906.pdf",
+        "title": "Inter- and intraindividual variability in daily resting heart rate and its associations with age, sex, sleep, BMI, and time of year: Retrospective, longitudinal cohort study of 92,457 adults",
+        "authors": "Quer et al.",
+        "year": 2020,
+        "category": "cardiovascular",
+        "license": "CC-BY",
+        "journal": "PLOS One",
+        "study_type": "observational",
+        "doi": "10.1371/journal.pone.0227709",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7001906/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC10204542.pdf",
+        "title": "Alterations in Measures of Body Composition, Neuromuscular Performance, Hormonal Levels, Physiological Adaptations, and Psychometric Outcomes during Preparation for Physique Competition: A Systematic Review of Case Studies",
+        "authors": "Schoenfeld et al.",
+        "year": 2023,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Journal of Functional Morphology and Kinesiology",
+        "study_type": "systematic-review",
+        "doi": "10.3390/jfmk8020059",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10204542/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 MDPI journal, and it synthesizes case studies (small n), so the evidence is low-level, but it is the only synthesis on lean-mass loss during cuts in natural lifters."
+        ]
+    },
+    {
+        "filename": "PMC3568069.pdf",
+        "title": "The Effect of Exercise on Visceral Adipose Tissue in Overweight Adults: A Systematic Review and Meta-Analysis",
+        "authors": "Vissers et al.",
+        "year": 2013,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "PLOS One",
+        "study_type": "meta-analysis",
+        "doi": "10.1371/journal.pone.0056415",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3568069/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: addresses visceral versus total fat loss, not the full regional order of fat loss."
+        ]
+    },
+    {
+        "filename": "PMC8497689.pdf",
+        "title": "Effect of Exercise Training on Fat Loss—Energetic Perspectives and the Role of Improved Adipose Tissue Function and Body Fat Distribution",
+        "authors": "Kolnes et al.",
+        "year": 2021,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Frontiers in Physiology",
+        "study_type": "review",
+        "doi": "10.3389/fphys.2021.737709",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8497689/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review."
+        ]
+    },
+    {
+        "filename": "PMC13446920.pdf",
+        "title": "The Agreement between Fatmax and the Gas-Exchange and Blood Lactate Thresholds: A Systematic Review and Meta-Analysis",
+        "authors": "Hogan et al.",
+        "year": 2026,
+        "category": "endurance",
+        "license": "CC-BY",
+        "journal": "Medicine & Science in Sports & Exercise",
+        "study_type": "meta-analysis",
+        "doi": "10.1249/MSS.0000000000004027",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13446920/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: defines the physiological fat-burning zone but does not test whether training in it causes more fat loss."
+        ]
+    },
+    {
+        "filename": "PMC7027970.pdf",
+        "title": "Waist circumference as a vital sign in clinical practice: a Consensus Statement from the IAS and ICCR Working Group on Visceral Obesity",
+        "authors": "Ross et al.",
+        "year": 2020,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Nature Reviews Endocrinology",
+        "study_type": "review",
+        "doi": "10.1038/s41574-019-0310-7",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7027970/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC12349718.pdf",
+        "title": "Is waist to height ratio better at assessing cause-specific mortality risk than body mass index or waist circumference? A prospective analysis in a large U.S.-based cohort",
+        "authors": "Patel et al.",
+        "year": 2025,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "PLOS One",
+        "study_type": "observational",
+        "doi": "10.1371/journal.pone.0328760",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12349718/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC11887545.pdf",
+        "title": "Coronary atherosclerosis in athletes: emerging concepts and preventive strategies",
+        "authors": "Claessen et al.",
+        "year": 2025,
+        "category": "cardiovascular",
+        "license": "CC-BY",
+        "journal": "European Heart Journal",
+        "study_type": "review",
+        "doi": "10.1093/eurheartj/ehae927",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11887545/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Partial fit: covers the 'is it harmful' part (coronary plaque), not the full athlete's-heart remodelling picture. The corpus already has Maxwell 2024 on remodelling."
+        ]
+    },
+    {
+        "filename": "PMC3774727.pdf",
+        "title": "VO2max Trainability and High Intensity Interval Training in Humans: A Meta-Analysis",
+        "authors": "Bacon et al.",
+        "year": 2013,
+        "category": "endurance",
+        "license": "CC-BY",
+        "journal": "PLOS One",
+        "study_type": "meta-analysis",
+        "doi": "10.1371/journal.pone.0073182",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3774727/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Older (2013), and the steady-state comparison is indirect (against typical continuous-training gains)."
+        ]
+    },
+    {
+        "filename": "PMC7005256.pdf",
+        "title": "Hypogonadism in Exercising Males: Dysfunction or Adaptive-Regulatory Adjustment?",
+        "authors": "Hackney",
+        "year": 2020,
+        "category": "endurance",
+        "license": "CC-BY",
+        "journal": "Frontiers in Endocrinology",
+        "study_type": "review",
+        "doi": "10.3389/fendo.2020.00011",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7005256/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Single-author narrative review, but by the originator of the 'exercise-hypogonadal male' concept; no CC-BY meta-analysis exists."
+        ]
+    },
+    {
+        "filename": "PMC10853933.pdf",
+        "title": "Cardiorespiratory and metabolic consequences of detraining in endurance athletes",
+        "authors": "Barbieri et al.",
+        "year": 2023,
+        "category": "endurance",
+        "license": "CC-BY",
+        "journal": "Frontiers in Physiology",
+        "study_type": "review",
+        "doi": "10.3389/fphys.2023.1334766",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10853933/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Review rather than a meta-analysis; it supplements Zhang 2026, which is already in the corpus."
+        ]
+    },
+    {
+        "filename": "PMC12487599.pdf",
+        "title": "Clenbuterol induces lean mass and muscle protein accretion, but attenuates cardiorespiratory fitness and desensitizes muscle β2‐adrenergic signalling",
+        "authors": "Hostrup et al.",
+        "year": 2025,
+        "category": "general",
+        "license": "CC-BY-NC-ND",
+        "journal": "J Physiol",
+        "study_type": "rct",
+        "doi": "10.1113/JP289023",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12487599/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC BY-NC-ND (license_code verified in PMC OA bucket) - accepted because it is the only human RCT and the sole direct answer that clenbuterol does not cause fat loss. Partial fit: N=11, 2-week exposure only, surrogate outcomes for long-term safety."
+        ]
+    },
+    {
+        "filename": "PMC13109459.pdf",
+        "title": "Cardiovascular Implications of the Enhanced Games: Performance Enhancing Drugs in Competition and Recreation",
+        "authors": "Vecchiato et al.",
+        "year": 2026,
+        "category": "cardiovascular",
+        "license": "CC-BY",
+        "journal": "Sports Medicine - Open",
+        "study_type": "review",
+        "doi": "10.1186/s40798-026-01026-9",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13109459/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative review rather than meta-analysis (no quantitative synthesis exists for most of these drug classes)."
+        ]
+    },
+    {
+        "filename": "PMC10522236.pdf",
+        "title": "The promise of growth hormone in sport: doped or duped",
+        "authors": "Ho",
+        "year": 2019,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Arch Endocrinol Metab",
+        "study_type": "review",
+        "doi": "10.20945/2359-3997000000187",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10522236/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Single-author narrative review in a lower-profile specialty journal; included because it is the clearest CC-BY statement of what GH does and does not do for performance."
+        ]
+    },
+    {
+        "filename": "PMC13588284.pdf",
+        "title": "Post-cycle therapy after androgen abuse: a narrative review of mechanisms, evidence, and clinical perspectives",
+        "authors": "Smit et al.",
+        "year": 2026,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Endocrine Connections",
+        "study_type": "review",
+        "doi": "10.1530/EC-26-0319",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13588284/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC13641141.pdf",
+        "title": "Management of non-medical androgen use: a position statement by the Society for Endocrinology",
+        "authors": "Grant et al.",
+        "year": 2026,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Endocrine Connections",
+        "study_type": "review",
+        "doi": "10.1530/EC-26-0361",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641141/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC4160183.pdf",
+        "title": "Effects of Long Term Supplementation of Anabolic Androgen Steroids on Human Skeletal Muscle",
+        "authors": "Yu et al.",
+        "year": 2014,
+        "category": "hypertrophy",
+        "license": "CC0",
+        "journal": "PLOS One",
+        "study_type": "observational",
+        "doi": "10.1371/journal.pone.0105330",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4160183/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Small (n=17), cross-sectional, self-reported dosing - partial fit for 'how much more muscle', since it quantifies tissue differences rather than randomized gain."
+        ]
+    },
+    {
+        "filename": "PMC12071195.pdf",
+        "title": "Impact of exercise to treat postural orthostatic tachycardia syndrome: a systematic review",
+        "authors": "Cortez et al.",
+        "year": 2025,
+        "category": "cardiovascular",
+        "license": "CC-BY",
+        "journal": "Front Neurol",
+        "study_type": "systematic-review",
+        "doi": "10.3389/fneur.2025.1567708",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12071195/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Narrative synthesis without meta-analysis (small, heterogeneous literature)."
+        ]
+    },
+    {
+        "filename": "PMC10751269.pdf",
+        "title": "Semi-supervised exercise training program more effective for individuals with postural orthostatic tachycardia syndrome in randomized controlled trial",
+        "authors": "Wheatley-Guy et al.",
+        "year": 2023,
+        "category": "cardiovascular",
+        "license": "CC-BY",
+        "journal": "Clin Auton Res",
+        "study_type": "rct",
+        "doi": "10.1007/s10286-023-00970-w",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10751269/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC8466505.pdf",
+        "title": "Positive Effects of Exercise Intervention without Weight Loss and Dietary Changes in NAFLD-Related Clinical Parameters: A Systematic Review and Meta-Analysis",
+        "authors": "Babu et al.",
+        "year": 2021,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Nutrients",
+        "study_type": "meta-analysis",
+        "doi": "10.3390/nu13093135",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8466505/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Tier 4 journal; surrogate (imaging/enzyme) outcomes rather than histology."
+        ]
+    },
+    {
+        "filename": "PMC12225473.pdf",
+        "title": "Impact of lifestyle factors and dietary patterns on serum uric acid levels and disease activity in gout: a systematic review",
+        "authors": "Mustafa et al.",
+        "year": 2025,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "J Health Popul Nutr",
+        "study_type": "systematic-review",
+        "doi": "10.1186/s41043-025-00982-4",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12225473/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Mostly observational inputs (five cohorts, two case-crossover, one RCT); exercise is one of several lifestyle exposures rather than the sole focus."
+        ]
+    },
+    {
+        "filename": "PMC13185913.pdf",
+        "title": "What guidance is available for people with epilepsy wanting to participate in sport and exercise? A narrative review",
+        "authors": "Williams et al.",
+        "year": 2026,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "JSAMS Plus",
+        "study_type": "review",
+        "doi": "10.1016/j.jsampl.2026.100139",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13185913/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Reviews guidance documents rather than seizure-outcome trials; new journal with few citations so far."
+        ]
+    },
+    {
+        "filename": "PMC13592488.pdf",
+        "title": "Systematic review and meta‐analysis of lifestyle modification interventions and their impact on seizure reduction and quality of life",
+        "authors": "Spurgeon et al.",
+        "year": 2026,
+        "category": "general",
+        "license": "CC-BY-NC-ND",
+        "journal": "Epilepsia",
+        "study_type": "meta-analysis",
+        "doi": "10.1002/epi.70316",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13592488/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC BY-NC-ND (verified in PMC OA bucket) - accepted because no CC-BY meta-analysis quantifies seizure outcomes with exercise; exercise is a subgroup within a broader lifestyle review (partial fit)."
+        ]
+    },
+    {
+        "filename": "PMC11755188.pdf",
+        "title": "Effect of Physical Exercise on Telomere Length: Umbrella Review and Meta-Analysis",
+        "authors": "Sanchez-Gonzalez et al.",
+        "year": 2025,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "JMIR Aging",
+        "study_type": "systematic-review",
+        "doi": "10.2196/64539",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11755188/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC10798924.pdf",
+        "title": "The Effect of Hormonal Contraceptive Use on Skeletal Muscle Hypertrophy, Power and Strength Adaptations to Resistance Exercise Training: A Systematic Review and Multilevel Meta-analysis",
+        "authors": "Nolan et al.",
+        "year": 2024,
+        "category": "hypertrophy",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1007/s40279-023-01911-3",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10798924/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "All included studies used oral contraceptive pills only - no data on IUDs, implants or injectables (partial fit for 'hormonal contraception' broadly)."
+        ]
+    },
+    {
+        "filename": "PMC11826970.pdf",
+        "title": "Changes in walking speed following resistance training in people with multiple sclerosis: A systematic review and meta‐analysis",
+        "authors": "McManaman et al.",
+        "year": 2025,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "PM R",
+        "study_type": "meta-analysis",
+        "doi": "10.1002/pmrj.13255",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11826970/",
+        "batch": "2026-12-batch3",
+        "source": "pmc"
+    },
+    {
+        "filename": "PMC12396583.pdf",
+        "title": "Impact of pulmonary rehabilitation programme design on effectiveness in COPD: a systematic review and component network meta-analysis",
+        "authors": "Ward et al.",
+        "year": 2025,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "EClinicalMedicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1016/j.eclinm.2025.103433",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12396583/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "60% of included trials at high risk of bias (noted by the authors); most effect certainties low to moderate."
+        ]
+    },
+    {
+        "filename": "PMC13109116.pdf",
+        "title": "Exercise in type 1 diabetes: real-world data on glucose levels and hypoglycaemia risk from over 420,000 exercise sessions",
+        "authors": "Zivkovic et al.",
+        "year": 2026,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Diabetologia",
+        "study_type": "observational",
+        "doi": "10.1007/s00125-026-06672-y",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13109116/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Observational app/CGM data rather than a controlled trial."
+        ]
+    },
+    {
+        "filename": "PMC11732933.pdf",
+        "title": "The use of automated insulin delivery around physical activity and exercise in type 1 diabetes: a position statement of the European Association for the Study of Diabetes (EASD) and the International Society for Pediatric and Adolescent Diabetes (ISPAD)",
+        "authors": "Moser et al.",
+        "year": 2025,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Diabetologia",
+        "study_type": "review",
+        "doi": "10.1007/s00125-024-06308-z",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11732933/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Focused on AID-pump users; people on injections get less direct coverage (partial fit)."
+        ]
+    },
+    {
+        "filename": "PMC9325803.pdf",
+        "title": "The Acute Effects of Interrupting Prolonged Sitting Time in Adults with Standing and Light-Intensity Walking on Biomarkers of Cardiometabolic Health in Adults: A Systematic Review and Meta-analysis",
+        "authors": "Buffey et al.",
+        "year": 2022,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1007/s40279-022-01649-4",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Acute-only (single-day crossover) evidence and small number of trials - flagged as acute/surrogate outcomes."
+        ]
+    },
+    {
+        "filename": "PMC13471633.pdf",
+        "title": "Does postoperative exercise after hip arthroplasty improve strength and function? A systematic review and meta-analysis",
+        "authors": "Ye et al.",
+        "year": 2026,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "BMC Musculoskelet Disord",
+        "study_type": "meta-analysis",
+        "doi": "10.1186/s12891-026-10107-5",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13471633/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "High heterogeneity (I2 up to 99%) for several pooled outcomes; long-term effects uncertain."
+        ]
+    },
+    {
+        "filename": "PMC12745427.pdf",
+        "title": "Resistance training for depression: a systematic review and meta-analysis of randomized controlled trials",
+        "authors": "Chang et al.",
+        "year": 2025,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Front Psychol",
+        "study_type": "meta-analysis",
+        "doi": "10.3389/fpsyg.2025.1655855",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12745427/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Substantial heterogeneity (I2 about 80%) and the authors treat moderator findings as exploratory only."
+        ]
+    },
+    {
+        "filename": "PMC11166609.pdf",
+        "title": "The Effect of Endurance Exercise on Semen Quality in Male Athletes: A Systematic Review",
+        "authors": "Aerts et al.",
+        "year": 2024,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Sports Medicine - Open",
+        "study_type": "systematic-review",
+        "doi": "10.1186/s40798-024-00739-z",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11166609/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "Small total sample and mostly observational athlete cohorts; no meta-analysis possible."
+        ]
+    },
+    {
+        "filename": "couch-2025-noisy-knees-crepitus.pdf",
+        "title": "Noisy knees - knee crepitus prevalence and association with structural pathology: a systematic review and meta-analysis",
+        "authors": "Couch et al.",
+        "year": 2025,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "British Journal of Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1136/bjsports-2024-108866",
+        "url": "https://doi.org/10.26181/28021787",
+        "batch": "2026-12-batch3b",
+        "source": "figshare (La Trobe accepted manuscript)"
+    },
+    {
+        "filename": "timmins-2017-running-knee-oa.pdf",
+        "title": "Running and Knee Osteoarthritis: A Systematic Review and Meta-analysis",
+        "authors": "Timmins et al.",
+        "year": 2017,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "American Journal of Sports Medicine",
+        "study_type": "meta-analysis",
+        "doi": "10.1177/0363546516657531",
+        "url": "https://figshare.com/articles/journal_contribution/24358540",
+        "batch": "2026-12-batch3b",
+        "source": "figshare (submitted manuscript)",
+        "review_flags": [
+            "Submitted (pre-peer-review) manuscript of the AJSM paper; CC BY on figshare. Published version is paywalled."
+        ]
+    },
+    {
+        "filename": "gates-2022-recreational-pa-knee-oa.pdf",
+        "title": "Recreational Physical Activity and Risk of Incident Knee Osteoarthritis: An International Meta-Analysis of Individual Participant-Level Data",
+        "authors": "Gates et al.",
+        "year": 2022,
+        "category": "injury",
+        "license": "CC-BY",
+        "journal": "Arthritis & Rheumatology",
+        "study_type": "meta-analysis",
+        "doi": "10.1002/art.42001",
+        "url": "https://ora.ox.ac.uk/objects/uuid:92a9ab7e-8f63-41b4-978f-a105ac3ed99f",
+        "batch": "2026-12-batch3b",
+        "source": "ORA (Oxford) published version"
+    },
+    {
+        "filename": "karppinen-2023-age-menopause-ree.pdf",
+        "title": "Age But Not Menopausal Status Is Linked to Lower Resting Energy Expenditure",
+        "authors": "Karppinen et al.",
+        "year": 2023,
+        "category": "body-composition",
+        "license": "CC-BY",
+        "journal": "Journal of Clinical Endocrinology & Metabolism",
+        "study_type": "observational",
+        "doi": "10.1210/clinem/dgad321",
+        "url": "https://doi.org/10.1210/clinem/dgad321",
+        "batch": "2026-12-batch3b",
+        "source": "publisher (OUP, via Chrome)"
+    },
+    {
+        "filename": "friedl-2026-stress-testosterone.pdf",
+        "title": "Stress-associated testosterone suppression: central adaptation or hypogonadism?",
+        "authors": "Friedl et al.",
+        "year": 2026,
+        "category": "general",
+        "license": "CC-BY",
+        "journal": "Journal of Clinical Endocrinology & Metabolism",
+        "study_type": "review",
+        "doi": "10.1210/clinem/dgag181",
+        "url": "https://doi.org/10.1210/clinem/dgag181",
+        "batch": "2026-12-batch3b",
+        "source": "publisher (OUP, user download)"
     }
 ]
