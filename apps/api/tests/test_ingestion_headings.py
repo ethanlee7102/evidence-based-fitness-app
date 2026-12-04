@@ -10,7 +10,6 @@ from src.core.ingestion import (
     _rescue_canonical_headers,
 )
 
-
 # --- _canonical_section -------------------------------------------------------------
 
 def test_canonical_plain_and_numbered():
