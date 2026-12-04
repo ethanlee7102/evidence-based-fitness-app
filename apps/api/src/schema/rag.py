@@ -77,6 +77,11 @@ class ChunkResponse(BaseModel):
     # Cross-encoder relevance score, set by the reranker (None on vector-only paths).
     # The sort key after reranking; `similarity` is preserved for citations/observability.
     rerank_score: Optional[float] = None
+    # Set only when retrieval used the query rewrite: the raw reranker scores against the
+    # question and against the rewrite (rerank_score is then their normalized blend).
+    # Logged in traces so the blend can be re-tuned offline from real traffic.
+    score_question: Optional[float] = None
+    score_rewrite: Optional[float] = None
     # Flattened paper metadata for citations
     title: str
     authors: str
@@ -104,6 +109,9 @@ class RetrievalResult:
     retrieval_time_ms: float = 0.0
     embedding_time_ms: float = 0.0
     rerank_time_ms: float = 0.0
+    # Query rewrite (None when disabled or it failed and retrieval fell back).
+    retrieval_rewrite: str | None = None
+    rewrite_time_ms: float = 0.0
 
 
 @dataclass
@@ -124,6 +132,8 @@ class RAGResult:
     generation_time_ms: float
     model: str
     grounded: bool
+    retrieval_rewrite: str | None = None
+    rewrite_time_ms: float = 0.0
 
 
 @dataclass
@@ -146,6 +156,8 @@ class StreamingRAGResult:
     model: str
     grounded: bool
     stream: AsyncGenerator[str, None]
+    retrieval_rewrite: str | None = None
+    rewrite_time_ms: float = 0.0
 
 
 # --- API models (Phase 6: Chat API) ---

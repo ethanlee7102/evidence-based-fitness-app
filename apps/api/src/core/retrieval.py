@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import time
 
@@ -55,7 +56,12 @@ async def retrieve_chunks(
     }
     if ef_search is not None:
         rpc_params["ef_search"] = ef_search
-    result = get_supabase().rpc("match_chunks", rpc_params).execute()
+    # The supabase client is synchronous: run the RPC in a worker thread so it can't
+    # block the event loop (which would stall concurrent requests, and serialize the
+    # query rewrite that retrieve_reranked runs alongside this fetch).
+    result = await asyncio.to_thread(
+        lambda: get_supabase().rpc("match_chunks", rpc_params).execute()
+    )
 
     # 3. Parse rows into ChunkResponse objects
     chunks = [ChunkResponse(**row) for row in result.data]
@@ -94,6 +100,7 @@ async def retrieve_reranked(
     cap_margin: float | None = None,
     cap_normalize: bool | None = None,
     similarity_threshold: float | None = None,
+    query_rewrite: bool | None = None,
 ) -> RetrievalResult:
     """Deep-fetch + cross-encoder rerank + per-paper cap retrieval (Phase 2 step 9').
 
@@ -117,13 +124,26 @@ async def retrieve_reranked(
             config.RERANK_FETCH_THRESHOLD; a configured 0.0 means "no floor" and is
             translated to -1.0 (see _NO_FLOOR). The floor must be off so the reranker
             can rescue low-vector-similarity-but-relevant chunks.
+        query_rewrite: Use the LLM retrieval rewrite (defaults to QUERY_REWRITE_ENABLED).
+            The rewrite runs concurrently with the question's fetch; then the rewrite's
+            pool is fetched, the two pools are RRF-fused to `fetch_depth`, every candidate
+            is scored against the question AND the rewrite (two concurrent rerank calls),
+            and chunks are ranked by the normalized blend (QUERY_REWRITE_WEIGHT on the
+            question). If the rewrite fails, this is exactly the question-only path.
 
     Returns:
         RetrievalResult with the capped+reranked chunks, plus rerank timing.
     """
     # Imported here (not module-top) so importing retrieval.py never pulls flashrank —
     # keeps the lean CI path and vector-only callers free of the ONNX dependency.
-    from src.core.reranker import apply_per_paper_cap, apply_score_gated_cap, rerank
+    from src.core.reranker import (
+        apply_per_paper_cap,
+        apply_score_gated_cap,
+        blend_scores,
+        rerank,
+        rrf_fuse,
+        score_chunks,
+    )
 
     top_n = top_n or config.RERANK_TOP_N
     fetch_depth = fetch_depth or config.RERANK_FETCH_DEPTH
@@ -135,19 +155,60 @@ async def retrieve_reranked(
     if floor == 0.0:
         floor = _NO_FLOOR
 
-    # Stage 1: wide, unfiltered bi-encoder fetch.
-    fetch = await retrieve_chunks(
-        query=query,
-        top_k=fetch_depth,
-        category=category,
-        similarity_threshold=floor,
-        ef_search=ef_search,
-    )
+    use_rewrite = config.QUERY_REWRITE_ENABLED if query_rewrite is None else query_rewrite
 
-    # Stage 2: cross-encoder rerank (whole pool), then per-paper cap, then truncate.
-    rerank_start = time.perf_counter()
-    reranked = await rerank(query, fetch.chunks)
-    rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
+    async def deep_fetch(q: str) -> RetrievalResult:
+        return await retrieve_chunks(
+            query=q,
+            top_k=fetch_depth,
+            category=category,
+            similarity_threshold=floor,
+            ef_search=ef_search,
+        )
+
+    # Stage 1: wide, unfiltered bi-encoder fetch (plus the rewrite and its pool, if on).
+    # The question's fetch never waits on the rewrite: they run concurrently.
+    stage1_start = time.perf_counter()
+    rewrite = None
+    if use_rewrite:
+        from src.core.query_rewriter import rewrite_for_retrieval
+
+        fetch, rewrite = await asyncio.gather(deep_fetch(query), rewrite_for_retrieval(query))
+    else:
+        fetch = await deep_fetch(query)
+
+    if rewrite is None:
+        # Stage 2: cross-encoder rerank (whole pool), then per-paper cap, then truncate.
+        rerank_start = time.perf_counter()
+        retrieval_time_ms = fetch.retrieval_time_ms
+        embedding_time_ms = fetch.embedding_time_ms
+        reranked = await rerank(query, fetch.chunks)
+        rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
+        pool_size = len(fetch.chunks)
+    else:
+        try:
+            fetch_rw = await deep_fetch(rewrite.text)
+        except Exception as e:  # the extra fetch must not be able to fail the request
+            logger.warning(f"Rewrite fetch failed ({type(e).__name__}: {e}); question pool only")
+            fetch_rw = RetrievalResult(chunks=[], query=rewrite.text)
+        pool = rrf_fuse(fetch.chunks, fetch_rw.chunks, limit=fetch_depth)
+        retrieval_time_ms = (time.perf_counter() - stage1_start) * 1000  # wall time incl. rewrite
+        embedding_time_ms = fetch.embedding_time_ms + fetch_rw.embedding_time_ms
+
+        # Stage 2: score the fused pool against both strings, rank by the blend.
+        rerank_start = time.perf_counter()
+        s_q, s_rw = await asyncio.gather(score_chunks(query, pool), score_chunks(rewrite.text, pool))
+        blended = blend_scores(s_q, s_rw, config.QUERY_REWRITE_WEIGHT)
+        reranked = sorted(
+            (
+                c.model_copy(update={"rerank_score": b, "score_question": q, "score_rewrite": r})
+                for c, b, q, r in zip(pool, blended, s_q, s_rw, strict=True)
+            ),
+            key=lambda c: c.rerank_score,
+            reverse=True,
+        )
+        rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
+        pool_size = len(pool)
     if per_paper_cap > 0 and cap_margin > 0:
         capped = apply_score_gated_cap(
             reranked, cap=per_paper_cap, margin=cap_margin, top_n=top_n, normalize=cap_normalize
@@ -156,15 +217,18 @@ async def retrieve_reranked(
         capped = apply_per_paper_cap(reranked, cap=per_paper_cap, top_n=top_n)
 
     logger.info(
-        f"Reranked {len(fetch.chunks)} candidates -> {len(capped)} chunks "
+        f"Reranked {pool_size} candidates -> {len(capped)} chunks "
         f"(fetch_depth={fetch_depth}, ef_search={ef_search}, cap={per_paper_cap}, "
-        f"cap_margin={cap_margin}, rerank={rerank_time_ms:.0f}ms)"
+        f"cap_margin={cap_margin}, rerank={rerank_time_ms:.0f}ms, "
+        f"rewrite={'on' if rewrite else ('failed' if use_rewrite else 'off')})"
     )
 
     return RetrievalResult(
         chunks=capped,
         query=query,
-        retrieval_time_ms=fetch.retrieval_time_ms,
-        embedding_time_ms=fetch.embedding_time_ms,
+        retrieval_time_ms=retrieval_time_ms,
+        embedding_time_ms=embedding_time_ms,
         rerank_time_ms=rerank_time_ms,
+        retrieval_rewrite=rewrite.text if rewrite else None,
+        rewrite_time_ms=rewrite.time_ms if rewrite else 0.0,
     )
