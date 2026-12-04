@@ -3869,5 +3869,1657 @@
     "area": "epilepsy",
     "question": "Is exercise safe for people with epilepsy?",
     "set": "v3"
+  },
+  {
+    "id": "P-HYP-191",
+    "category": "hypertrophy",
+    "area": "leg-ext-hip-angle",
+    "question": "Does reclining the seat on the leg extension (hip more extended) grow the rectus femoris more than sitting upright?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-192",
+    "category": "hypertrophy",
+    "area": "leg-ext-rom",
+    "question": "Do leg extensions through only the top half of the range build less quad muscle than full-range leg extensions?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-193",
+    "category": "hypertrophy",
+    "area": "squat-depth-regional",
+    "question": "Do deep squats grow the glutes and adductors more than half squats even if quad growth is similar?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-194",
+    "category": "hypertrophy",
+    "area": "quad-heads",
+    "question": "Do squats grow all four quadriceps heads evenly, or is the rectus femoris left behind?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-195",
+    "category": "hypertrophy",
+    "area": "front-vs-back-squat",
+    "question": "My quads are lagging — are front squats better than back squats for quad growth?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-196",
+    "category": "hypertrophy",
+    "area": "lunge-stride",
+    "question": "Does a longer stride in lunges or split squats shift the work from the quads to the glutes?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-197",
+    "category": "hypertrophy",
+    "area": "nordic-hypertrophy",
+    "question": "Do Nordic hamstring curls actually build hamstring size, or do they only prevent injuries?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-198",
+    "category": "hypertrophy",
+    "area": "hamstring-heads",
+    "question": "Which hamstring muscles grow most from leg curls versus hip-hinge exercises (semitendinosus vs biceps femoris)?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-199",
+    "category": "hypertrophy",
+    "area": "leg-curl-foot",
+    "question": "Does turning my toes in or out during leg curls change which hamstring gets worked?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-200",
+    "category": "hypertrophy",
+    "area": "ghr",
+    "question": "Are glute-ham raises better than leg curls for hamstring growth?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-201",
+    "category": "hypertrophy",
+    "area": "glute-regions",
+    "question": "Do hip thrusts and squats grow different regions of the gluteus maximus (upper vs lower glutes)?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-202",
+    "category": "hypertrophy",
+    "area": "glute-med",
+    "question": "Does the gluteus medius grow from squats and deadlifts, or does it need direct abduction work?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-203",
+    "category": "hypertrophy",
+    "area": "cable-kickback",
+    "question": "Are cable glute kickbacks worth doing for glute growth?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-204",
+    "category": "hypertrophy",
+    "area": "hip-thrust-length",
+    "question": "Since hip thrusts are hardest when the glutes are shortened, are they worse for glute growth than exercises that load the stretch?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-205",
+    "category": "hypertrophy",
+    "area": "split-squat-lean",
+    "question": "Does leaning forward in a Bulgarian split squat work the glutes more?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-206",
+    "category": "hypertrophy",
+    "area": "calf-stretch-pause",
+    "question": "Does pausing at the bottom (stretched position) of a calf raise grow the calves more?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-207",
+    "category": "hypertrophy",
+    "area": "calf-partials",
+    "question": "Do partial calf raises in the stretched range grow the calves better than full range of motion?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-208",
+    "category": "hypertrophy",
+    "area": "calf-reps",
+    "question": "Do calves need very high reps to grow, or does heavy low-rep work grow them just as well?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-209",
+    "category": "hypertrophy",
+    "area": "calf-frequency",
+    "question": "Will training calves every day make stubborn calves grow?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-210",
+    "category": "hypertrophy",
+    "area": "bench-grip-hyp",
+    "question": "In training studies, does wide-grip bench press grow the pecs more than narrow-grip bench press?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-211",
+    "category": "hypertrophy",
+    "area": "fly-length",
+    "question": "Do cable or dumbbell flyes that load the stretched position grow the chest more than the pec deck?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-212",
+    "category": "hypertrophy",
+    "area": "bench-rom",
+    "question": "Does bringing the bar all the way to the chest build more chest muscle than partial-range bench press?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-213",
+    "category": "hypertrophy",
+    "area": "incline-angle",
+    "question": "What incline bench angle best targets the upper chest — 15, 30 or 45 degrees?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-214",
+    "category": "hypertrophy",
+    "area": "pulldown-behind-neck",
+    "question": "Is the behind-the-neck lat pulldown any better for the lats than pulling to the front?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-215",
+    "category": "hypertrophy",
+    "area": "rows-lats",
+    "question": "Do rows grow the lats, or mostly the upper back muscles like the traps and rhomboids?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-216",
+    "category": "hypertrophy",
+    "area": "lat-stretch",
+    "question": "Does getting a full stretch at the top of a pulldown or pull-up grow the lats more?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-217",
+    "category": "hypertrophy",
+    "area": "db-row",
+    "question": "Are one-arm dumbbell rows better than barbell rows for the lats?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-218",
+    "category": "hypertrophy",
+    "area": "erector-hyp",
+    "question": "Do back extensions or deadlifts grow the spinal erector muscles?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-219",
+    "category": "hypertrophy",
+    "area": "cable-lateral",
+    "question": "Do cable lateral raises build the side delts better than dumbbell lateral raises?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-220",
+    "category": "hypertrophy",
+    "area": "lateral-length",
+    "question": "Do lateral raise partials in the bottom half of the range build the side delts better than full reps?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-221",
+    "category": "hypertrophy",
+    "area": "ohp-vs-bench-delt",
+    "question": "Does the overhead press grow the front delts more than the bench press does?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-222",
+    "category": "hypertrophy",
+    "area": "rows-rear-delt",
+    "question": "Do heavy rows train the rear delts enough, or do they need isolation work?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-223",
+    "category": "hypertrophy",
+    "area": "seated-ohp",
+    "question": "Is the seated or standing overhead press better for shoulder growth?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-224",
+    "category": "hypertrophy",
+    "area": "preacher-vs-incline",
+    "question": "Which builds bigger biceps over a training block: preacher curls or incline curls?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-225",
+    "category": "hypertrophy",
+    "area": "pushdown-attachment",
+    "question": "Does using a rope versus a straight bar on triceps pushdowns change triceps growth?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-226",
+    "category": "hypertrophy",
+    "area": "brachialis",
+    "question": "Do reverse curls or hammer curls grow the brachialis and brachioradialis better than regular curls?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-227",
+    "category": "hypertrophy",
+    "area": "supination-curl",
+    "question": "Does twisting the wrist (supinating) during dumbbell curls grow the biceps more?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-228",
+    "category": "hypertrophy",
+    "area": "lp-upper",
+    "question": "Do lengthened partial reps work for upper-body muscles like the biceps, triceps and chest, or only the legs?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-229",
+    "category": "hypertrophy",
+    "area": "leg-curl-lp",
+    "question": "Are partial leg curls in the stretched range better for hamstring growth than full-range leg curls?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-230",
+    "category": "hypertrophy",
+    "area": "adductor-squat",
+    "question": "Do squats grow the adductor magnus, and does squat depth matter for it?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-231",
+    "category": "hypertrophy",
+    "area": "sumo-adductor",
+    "question": "Does sumo deadlifting build the inner thighs more than conventional deadlifting?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-232",
+    "category": "hypertrophy",
+    "area": "nonuniform",
+    "question": "Does a muscle grow evenly along its length, or more near the middle or the ends?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-233",
+    "category": "hypertrophy",
+    "area": "ohp-upper-chest",
+    "question": "Does the overhead press build the upper chest?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-234",
+    "category": "hypertrophy",
+    "area": "leg-press-depth",
+    "question": "Does a deeper range of motion on the leg press build the glutes more?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-235",
+    "category": "hypertrophy",
+    "area": "trapbar-quads",
+    "question": "Does the trap bar deadlift build more quad muscle than the conventional deadlift?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-236",
+    "category": "hypertrophy",
+    "area": "hip-thrust-bridge",
+    "question": "Is a glute bridge on the floor as good as a barbell hip thrust on a bench?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-237",
+    "category": "hypertrophy",
+    "area": "biceps-heads",
+    "question": "Do the long and short heads of the biceps grow differently depending on the curl variation?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-238",
+    "category": "hypertrophy",
+    "area": "pec-heads",
+    "question": "Do the clavicular and sternal heads of the pec grow differently with incline and flat pressing over a training program?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-073",
+    "category": "general",
+    "area": "pregnancy-trimester",
+    "question": "Can I keep lifting heavy in my third trimester of pregnancy?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-074",
+    "category": "general",
+    "area": "gdm",
+    "question": "Does exercise during pregnancy reduce the risk of gestational diabetes?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-075",
+    "category": "general",
+    "area": "pregnancy-abs",
+    "question": "Is it safe to do ab exercises while pregnant, and do they make diastasis recti worse?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-146",
+    "category": "nutrition",
+    "area": "breastfeeding-diet",
+    "question": "Can I diet and lose weight while breastfeeding without hurting milk supply?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-076",
+    "category": "general",
+    "area": "postpartum-running",
+    "question": "When is it safe to start running again after having a baby?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-077",
+    "category": "general",
+    "area": "menopause-symptoms",
+    "question": "Does exercise reduce hot flashes and other menopause symptoms?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-124",
+    "category": "body-composition",
+    "area": "menopause-fat",
+    "question": "Why do women gain belly fat around menopause, and can exercise prevent it?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-078",
+    "category": "general",
+    "area": "bone-impact",
+    "question": "Does high-impact jumping exercise improve bone density in postmenopausal women?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-057",
+    "category": "strength",
+    "area": "youth-performance",
+    "question": "Does strength training improve sports performance in teenage athletes?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-079",
+    "category": "general",
+    "area": "early-specialization",
+    "question": "Should teenage athletes specialize in one sport early, or does that raise injury risk?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-139",
+    "category": "programming",
+    "area": "masters-programming",
+    "question": "I'm in my 40s — how should my lifting change compared with my 20s?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-239",
+    "category": "hypertrophy",
+    "area": "muscle-loss-rate",
+    "question": "How much muscle and strength do people lose per decade after 40 if they don't train?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-080",
+    "category": "general",
+    "area": "function-older",
+    "question": "Does strength training improve walking speed and everyday function in older adults?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-081",
+    "category": "general",
+    "area": "post-meal-walk",
+    "question": "Does a short walk after meals help control blood sugar?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-082",
+    "category": "general",
+    "area": "hba1c",
+    "question": "How much does exercise lower HbA1c in people with type 2 diabetes?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-083",
+    "category": "general",
+    "area": "t2d-remission",
+    "question": "Can diet and exercise put type 2 diabetes into remission?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-033",
+    "category": "cardiovascular",
+    "area": "rt-bp",
+    "question": "Does lifting weights lower resting blood pressure long-term?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-034",
+    "category": "cardiovascular",
+    "area": "beta-blockers",
+    "question": "Do blood pressure medications like beta blockers affect exercise performance and heart-rate training zones?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-084",
+    "category": "general",
+    "area": "cancer-fatigue",
+    "question": "Does exercise during chemotherapy reduce cancer-related fatigue?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-085",
+    "category": "general",
+    "area": "cancer-recurrence",
+    "question": "Does being physically active lower the risk of cancer coming back?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-086",
+    "category": "general",
+    "area": "lymphedema",
+    "question": "Is lifting weights safe after breast cancer surgery, or does it cause lymphedema?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-087",
+    "category": "general",
+    "area": "adt",
+    "question": "Does resistance training help men on androgen deprivation therapy for prostate cancer?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-088",
+    "category": "general",
+    "area": "oa-weight-loss",
+    "question": "How much does losing weight help knee osteoarthritis pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-089",
+    "category": "general",
+    "area": "hand-oa",
+    "question": "Do hand exercises help hand osteoarthritis?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-125",
+    "category": "body-composition",
+    "area": "glp1-lean-loss",
+    "question": "How much of the weight lost on semaglutide or tirzepatide is muscle?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-147",
+    "category": "nutrition",
+    "area": "glp1-protein",
+    "question": "How much protein should someone on Ozempic or another GLP-1 drug eat to keep muscle?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-126",
+    "category": "body-composition",
+    "area": "glp1-exercise-combo",
+    "question": "Does combining exercise with GLP-1 drugs keep more weight off than the drug alone?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-090",
+    "category": "general",
+    "area": "obesity-testosterone",
+    "question": "Does losing weight raise testosterone in men with obesity?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-091",
+    "category": "general",
+    "area": "hypothyroid",
+    "question": "Does hypothyroidism make it harder to lose weight or build muscle?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-092",
+    "category": "general",
+    "area": "heart-failure",
+    "question": "Is resistance training safe and helpful for people with heart failure?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-093",
+    "category": "general",
+    "area": "aneurysm",
+    "question": "Should people with an aortic aneurysm or dilated aorta avoid heavy lifting?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-094",
+    "category": "general",
+    "area": "stroke",
+    "question": "Does strength training help recovery after a stroke?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-095",
+    "category": "general",
+    "area": "hiv",
+    "question": "Is resistance training beneficial for people living with HIV?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-096",
+    "category": "general",
+    "area": "youth-obesity",
+    "question": "Does strength training help children and teens with obesity?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-097",
+    "category": "general",
+    "area": "sickle-cell",
+    "question": "What precautions should athletes with sickle cell trait take during intense exercise?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-098",
+    "category": "general",
+    "area": "endometriosis",
+    "question": "Can exercise help endometriosis pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-099",
+    "category": "general",
+    "area": "pacemaker",
+    "question": "Can people with a pacemaker or implanted defibrillator lift weights?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-100",
+    "category": "general",
+    "area": "me-cfs",
+    "question": "Does exercise help or harm people with chronic fatigue syndrome (ME/CFS)?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-101",
+    "category": "general",
+    "area": "cancer-muscle",
+    "question": "Does low muscle mass predict worse survival in cancer patients?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-102",
+    "category": "general",
+    "area": "older-home",
+    "question": "Can older adults build muscle with bodyweight or band exercises at home?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-103",
+    "category": "general",
+    "area": "older-protein-training",
+    "question": "Do older adults gain more muscle from lifting if they also take protein supplements?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-052",
+    "category": "injury",
+    "area": "knee-pain-squat",
+    "question": "My knee hurts when I squat — should I stop squatting?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-053",
+    "category": "injury",
+    "area": "pfps-hip",
+    "question": "Do hip strengthening exercises help front-of-knee pain more than knee exercises?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-054",
+    "category": "injury",
+    "area": "tendon-isometric-analgesia",
+    "question": "Do isometric holds give immediate pain relief for patellar tendinopathy?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-055",
+    "category": "injury",
+    "area": "achilles-load",
+    "question": "Can I keep running with Achilles tendon pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-056",
+    "category": "injury",
+    "area": "alfredson",
+    "question": "Is the Alfredson eccentric heel-drop protocol better than heavy slow resistance for Achilles tendinopathy?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-057",
+    "category": "injury",
+    "area": "tendon-timeline",
+    "question": "How long does tendinopathy take to improve with an exercise program?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-058",
+    "category": "injury",
+    "area": "rc-tendinopathy",
+    "question": "My shoulder hurts when I lift my arm to the side — will rotator cuff exercises fix it?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-059",
+    "category": "injury",
+    "area": "frozen-shoulder",
+    "question": "Does exercise or stretching help a frozen shoulder?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-060",
+    "category": "injury",
+    "area": "sad-surgery",
+    "question": "Does shoulder decompression surgery work better than exercise therapy for shoulder impingement pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-061",
+    "category": "injury",
+    "area": "plantar-stretch",
+    "question": "Does stretching the calf and plantar fascia help plantar fasciitis?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-062",
+    "category": "injury",
+    "area": "orthotics",
+    "question": "Do insoles or orthotics help plantar fasciitis or foot pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-063",
+    "category": "injury",
+    "area": "sciatica-rest",
+    "question": "Should I keep walking with sciatica, or rest until it settles?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-064",
+    "category": "injury",
+    "area": "disc-resorption",
+    "question": "Do herniated discs heal or shrink on their own?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-065",
+    "category": "injury",
+    "area": "mckenzie",
+    "question": "Are McKenzie extension exercises effective for low back pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-066",
+    "category": "injury",
+    "area": "bed-rest",
+    "question": "Is bed rest bad for back pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-067",
+    "category": "injury",
+    "area": "imaging-findings",
+    "question": "My MRI shows a bulging disc — does that mean the disc is causing my back pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-068",
+    "category": "injury",
+    "area": "deadlift-lbp",
+    "question": "Can deadlift training help chronic low back pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-069",
+    "category": "injury",
+    "area": "gluteal-tendinopathy",
+    "question": "What helps pain on the outside of the hip (gluteal tendinopathy or trochanteric bursitis)?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-070",
+    "category": "injury",
+    "area": "adductor-strain",
+    "question": "How should a groin (adductor) strain be rehabbed?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-071",
+    "category": "injury",
+    "area": "carpal-tunnel",
+    "question": "Do exercises help carpal tunnel syndrome?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-072",
+    "category": "injury",
+    "area": "text-neck",
+    "question": "Is looking down at my phone all day causing my neck pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-073",
+    "category": "injury",
+    "area": "whiplash",
+    "question": "What helps recovery from whiplash after a car accident?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-074",
+    "category": "injury",
+    "area": "meniscus",
+    "question": "Can I keep lifting with a torn meniscus?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-075",
+    "category": "injury",
+    "area": "meniscus-surgery",
+    "question": "Is arthroscopic surgery better than physiotherapy for a degenerative meniscus tear?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-076",
+    "category": "injury",
+    "area": "acl-nonsurgical",
+    "question": "Can you skip ACL reconstruction and do rehab alone?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-077",
+    "category": "injury",
+    "area": "rts-criteria",
+    "question": "What tests show an athlete is ready to return to sport after a knee injury?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-078",
+    "category": "injury",
+    "area": "kinesiophobia",
+    "question": "Does fear of movement after an injury slow recovery?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-079",
+    "category": "injury",
+    "area": "pain-monitoring",
+    "question": "Is it okay to exercise through some pain during rehab, or should exercises be pain-free?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-080",
+    "category": "injury",
+    "area": "bfr-rehab",
+    "question": "Does blood flow restriction training help rehab after knee surgery?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-081",
+    "category": "injury",
+    "area": "cai",
+    "question": "My ankle keeps rolling — what helps chronic ankle instability?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-082",
+    "category": "injury",
+    "area": "dry-needling",
+    "question": "Does dry needling help muscle pain or trigger points?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-083",
+    "category": "injury",
+    "area": "manipulation",
+    "question": "Does chiropractic spinal manipulation help low back pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-084",
+    "category": "injury",
+    "area": "shockwave",
+    "question": "Does shockwave therapy help tendinopathy or plantar fasciitis?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-085",
+    "category": "injury",
+    "area": "cervical-radiculopathy",
+    "question": "Should I stop lifting with a pinched nerve in my neck?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-086",
+    "category": "injury",
+    "area": "lbp-recurrence",
+    "question": "Does exercise prevent low back pain from coming back?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-087",
+    "category": "injury",
+    "area": "proximal-hamstring",
+    "question": "What helps high hamstring tendon pain that hurts when sitting?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-148",
+    "category": "nutrition",
+    "area": "per-meal-dose",
+    "question": "How much protein in one meal is enough to maximize muscle protein synthesis — 20, 30 or 40 grams?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-149",
+    "category": "nutrition",
+    "area": "pre-vs-post",
+    "question": "Is protein before a workout as good as protein after?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-150",
+    "category": "nutrition",
+    "area": "mycoprotein",
+    "question": "Does mycoprotein (like Quorn) build muscle as well as animal protein?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-151",
+    "category": "nutrition",
+    "area": "plant-blends",
+    "question": "Do plant protein blends work as well as whey if the leucine is matched?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-152",
+    "category": "nutrition",
+    "area": "vegan-deficiencies",
+    "question": "What nutrient deficiencies should vegan athletes watch out for?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-153",
+    "category": "nutrition",
+    "area": "vegan-protein-amount",
+    "question": "Do vegans need to eat more protein than meat eaters to build the same muscle?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-127",
+    "category": "body-composition",
+    "area": "keto-fat-loss",
+    "question": "Does keto cause more fat loss than a regular diet when calories and protein are the same?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-154",
+    "category": "nutrition",
+    "area": "fiber-satiety",
+    "question": "Does eating more fiber help with hunger and fat loss?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-155",
+    "category": "nutrition",
+    "area": "low-fiber-precomp",
+    "question": "Should athletes eat a low-fiber diet before races or weigh-ins?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-156",
+    "category": "nutrition",
+    "area": "athlete-deficiencies",
+    "question": "Which vitamin and mineral deficiencies are most common in athletes?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-157",
+    "category": "nutrition",
+    "area": "calcium",
+    "question": "How much calcium do athletes need for bone health?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-158",
+    "category": "nutrition",
+    "area": "beta-alanine-loading",
+    "question": "How long do you need to take beta-alanine before it works, and is the tingling harmful?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-159",
+    "category": "nutrition",
+    "area": "gelatin-timing",
+    "question": "Does taking gelatin or collagen with vitamin C before exercise increase tendon collagen synthesis?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-160",
+    "category": "nutrition",
+    "area": "ashwagandha-sleep",
+    "question": "Does ashwagandha improve sleep or reduce stress?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-161",
+    "category": "nutrition",
+    "area": "rhodiola",
+    "question": "Does rhodiola improve endurance or reduce fatigue?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-162",
+    "category": "nutrition",
+    "area": "creatine-immob",
+    "question": "Does creatine reduce muscle loss during injury or limb immobilization?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-163",
+    "category": "nutrition",
+    "area": "creatine-depression",
+    "question": "Can creatine help with depression?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-164",
+    "category": "nutrition",
+    "area": "daa-boron",
+    "question": "Do D-aspartic acid or boron supplements raise testosterone?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-165",
+    "category": "nutrition",
+    "area": "glucosamine",
+    "question": "Do glucosamine or chondroitin supplements help joint pain?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-166",
+    "category": "nutrition",
+    "area": "sodium-preworkout",
+    "question": "Does taking salt before training improve performance or the pump?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-167",
+    "category": "nutrition",
+    "area": "alpha-gpc",
+    "question": "Does alpha-GPC or choline improve strength or power?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-168",
+    "category": "nutrition",
+    "area": "glycerol",
+    "question": "Does glycerol hyperhydration improve endurance in the heat?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-169",
+    "category": "nutrition",
+    "area": "creatine-caffeine",
+    "question": "Does caffeine cancel out the benefits of creatine?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-128",
+    "category": "body-composition",
+    "area": "upf",
+    "question": "Does ultra-processed food make you gain more fat even at the same calories?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-170",
+    "category": "nutrition",
+    "area": "protein-bone",
+    "question": "Is a high-protein diet bad for bone health?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-171",
+    "category": "nutrition",
+    "area": "red-meat",
+    "question": "Does eating red meat increase health risks in people who are active?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-172",
+    "category": "nutrition",
+    "area": "sugar-active",
+    "question": "Is eating sugar a problem if I'm lean and train hard?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-173",
+    "category": "nutrition",
+    "area": "pre-workout-meal",
+    "question": "Does eating a meal before lifting improve performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-174",
+    "category": "nutrition",
+    "area": "carbs-per-hour",
+    "question": "How many grams of carbs per hour should I take during long endurance sessions?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-175",
+    "category": "nutrition",
+    "area": "gut-training",
+    "question": "Can you train your gut to tolerate more carbohydrate during endurance events?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-176",
+    "category": "nutrition",
+    "area": "hyponatremia",
+    "question": "How do endurance athletes avoid hyponatremia from drinking too much water?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-177",
+    "category": "nutrition",
+    "area": "iron-non-anaemic",
+    "question": "Does iron supplementation help women who are iron deficient but not anemic?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-178",
+    "category": "nutrition",
+    "area": "cocoa",
+    "question": "Do cocoa flavanols improve exercise performance or recovery?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-179",
+    "category": "nutrition",
+    "area": "hydrolysate",
+    "question": "Is hydrolyzed whey better than regular whey for muscle growth?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-104",
+    "category": "general",
+    "area": "bpc157",
+    "question": "Is there any evidence that BPC-157 or other 'healing peptides' work in humans?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-129",
+    "category": "body-composition",
+    "area": "mct",
+    "question": "Does MCT oil help with fat loss?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-130",
+    "category": "body-composition",
+    "area": "green-tea",
+    "question": "Does green tea extract help burn fat?",
+    "set": "v4"
+  },
+  {
+    "id": "P-BC-131",
+    "category": "body-composition",
+    "area": "capsaicin",
+    "question": "Do spicy foods or capsaicin boost metabolism enough to matter?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-180",
+    "category": "nutrition",
+    "area": "rest-day-protein",
+    "question": "Do I need to eat as much protein on rest days as on training days?",
+    "set": "v4"
+  },
+  {
+    "id": "P-NUT-181",
+    "category": "nutrition",
+    "area": "nitrate-dose",
+    "question": "How much beetroot juice and how long before exercise do you need to take it for it to work?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-140",
+    "category": "programming",
+    "area": "rir-progression",
+    "question": "Should reps in reserve go down across a training block, starting easier and ending close to failure?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-058",
+    "category": "strength",
+    "area": "rir-rep-range",
+    "question": "Are lifters worse at judging reps in reserve on high-rep sets than low-rep sets?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-059",
+    "category": "strength",
+    "area": "apre",
+    "question": "Does autoregulating the weight from day to day (like APRE) beat a fixed linear progression?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-036",
+    "category": "recovery",
+    "area": "deload-loss",
+    "question": "Do I lose muscle during a deload week?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-037",
+    "category": "recovery",
+    "area": "deload-type",
+    "question": "Is it better to deload by cutting volume or by cutting weight?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-240",
+    "category": "hypertrophy",
+    "area": "periodic-breaks",
+    "question": "Do people who take regular multi-week breaks from lifting end up with the same gains as those who train continuously?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-060",
+    "category": "strength",
+    "area": "cluster-power",
+    "question": "Do cluster sets maintain bar speed and power better than traditional sets?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-241",
+    "category": "hypertrophy",
+    "area": "pre-exhaust",
+    "question": "Does pre-exhaust (doing an isolation exercise before a compound lift) build more muscle?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-061",
+    "category": "strength",
+    "area": "general-warmup",
+    "question": "Do I need a general warm-up like a few minutes of cardio before lifting, or are warm-up sets enough?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-242",
+    "category": "hypertrophy",
+    "area": "individual-volume",
+    "question": "Do some people need more training volume than others to grow, and does individualizing volume help?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-243",
+    "category": "hypertrophy",
+    "area": "last-set-failure",
+    "question": "Is it enough to take only the last set of each exercise to failure?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-244",
+    "category": "hypertrophy",
+    "area": "dup-hypertrophy",
+    "question": "Does rotating rep ranges across the week build more muscle than sticking to one rep range?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-141",
+    "category": "programming",
+    "area": "time-efficient",
+    "question": "What is the most time-efficient way to lift if I only have 30 minutes?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-088",
+    "category": "injury",
+    "area": "tendon-adaptation-load",
+    "question": "Do heavier loads make tendons stronger than lighter loads?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-089",
+    "category": "injury",
+    "area": "tendon-lag",
+    "question": "Do tendons adapt more slowly than muscles, raising injury risk for new lifters?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-142",
+    "category": "programming",
+    "area": "volume-signs",
+    "question": "How can I tell if I'm doing too much training volume?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-245",
+    "category": "hypertrophy",
+    "area": "top-set-backoff",
+    "question": "Do back-off sets after a heavy top set add muscle growth?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-062",
+    "category": "strength",
+    "area": "intent",
+    "question": "Does trying to lift the weight as fast as possible improve strength gains?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-063",
+    "category": "strength",
+    "area": "forced-reps",
+    "question": "Do forced reps with a spotter build more muscle or strength?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-143",
+    "category": "programming",
+    "area": "training-log",
+    "question": "Does keeping a training log improve progress?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-144",
+    "category": "programming",
+    "area": "supervision",
+    "question": "Do people make better gains when training is supervised by a coach?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-064",
+    "category": "strength",
+    "area": "high-rep-strength",
+    "question": "Can high-rep training build strength, or mostly size?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-145",
+    "category": "programming",
+    "area": "double-progression",
+    "question": "Does double progression (add reps until a target, then add weight) work well?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-146",
+    "category": "programming",
+    "area": "beginner-intensity",
+    "question": "Do beginners need to train close to failure, or is a moderate effort enough?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-147",
+    "category": "programming",
+    "area": "beginner-volume",
+    "question": "How many sets per week does a beginner need to build muscle?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-148",
+    "category": "programming",
+    "area": "rest-compound-iso",
+    "question": "Should I rest longer between sets of compound lifts than isolation exercises?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-149",
+    "category": "programming",
+    "area": "variety-motivation",
+    "question": "Does changing exercises often make training more enjoyable or improve adherence?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-150",
+    "category": "programming",
+    "area": "self-selected-rest",
+    "question": "Is resting until I feel ready as good as timing my rest periods?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-035",
+    "category": "cardiovascular",
+    "area": "sauna-endurance",
+    "question": "Does using a sauna after training improve endurance performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-036",
+    "category": "cardiovascular",
+    "area": "sauna-health",
+    "question": "Does regular sauna use lower the risk of heart disease?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-038",
+    "category": "recovery",
+    "area": "cold-timing",
+    "question": "How long after lifting should I wait before a cold plunge so it doesn't hurt my gains?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-039",
+    "category": "recovery",
+    "area": "cold-mood",
+    "question": "Does cold water immersion improve mood or mental health?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-040",
+    "category": "recovery",
+    "area": "jet-lag",
+    "question": "How can athletes reduce jet lag before competing after a long flight?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-041",
+    "category": "recovery",
+    "area": "shift-work",
+    "question": "How does night shift work affect training, recovery and body composition?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-042",
+    "category": "recovery",
+    "area": "meditation",
+    "question": "Does meditation or mindfulness improve athletic recovery or performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-043",
+    "category": "recovery",
+    "area": "breathing",
+    "question": "Do slow-breathing exercises improve HRV or recovery?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-044",
+    "category": "recovery",
+    "area": "sleep-banking",
+    "question": "Does sleeping extra before a period of sleep loss help performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-045",
+    "category": "recovery",
+    "area": "sleep-hygiene",
+    "question": "Do sleep hygiene programs improve athletes' sleep?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-046",
+    "category": "recovery",
+    "area": "blue-light",
+    "question": "Does phone or screen use before bed hurt sleep?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-047",
+    "category": "recovery",
+    "area": "bath-sleep",
+    "question": "Does a hot bath or shower before bed help you sleep?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-048",
+    "category": "recovery",
+    "area": "alcohol-sleep",
+    "question": "How much do a few drinks in the evening disrupt sleep quality?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-105",
+    "category": "general",
+    "area": "habit",
+    "question": "How long does it take for going to the gym to become a habit?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-106",
+    "category": "general",
+    "area": "social-media",
+    "question": "Does fitness content on social media hurt body image?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-107",
+    "category": "general",
+    "area": "goal-setting",
+    "question": "Does setting specific goals help people exercise more?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-108",
+    "category": "general",
+    "area": "apps-activity",
+    "question": "Do fitness apps and wearables actually increase physical activity?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-109",
+    "category": "general",
+    "area": "incentives",
+    "question": "Do financial incentives help people stick to exercise?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-049",
+    "category": "recovery",
+    "area": "sleep-injury",
+    "question": "Does sleeping less raise injury risk in athletes?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-050",
+    "category": "recovery",
+    "area": "heat-acclimation",
+    "question": "How many days does it take to acclimate to training in the heat?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-037",
+    "category": "cardiovascular",
+    "area": "altitude",
+    "question": "Does altitude training improve performance at sea level?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-051",
+    "category": "recovery",
+    "area": "late-exercise-sleep",
+    "question": "Does working out late in the evening ruin sleep?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-038",
+    "category": "cardiovascular",
+    "area": "pollution",
+    "question": "Does exercising in air pollution cancel out the health benefits?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-151",
+    "category": "programming",
+    "area": "runner-heavy-light",
+    "question": "Should runners lift heavy weights or do light high-rep strength work?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-152",
+    "category": "programming",
+    "area": "runner-mass",
+    "question": "Will lifting make me heavier and slower as a distance runner?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-039",
+    "category": "cardiovascular",
+    "area": "runner-plyo",
+    "question": "Does plyometric training improve distance running performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-040",
+    "category": "cardiovascular",
+    "area": "cyclist-rt",
+    "question": "Does strength training improve cycling performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-153",
+    "category": "programming",
+    "area": "cycling-recovery",
+    "question": "Will heavy squats ruin my legs for a bike ride the next day?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-154",
+    "category": "programming",
+    "area": "combat-rt",
+    "question": "How should MMA, boxing or BJJ athletes structure strength training?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-065",
+    "category": "strength",
+    "area": "punch-power",
+    "question": "Does strength training increase punching power?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-155",
+    "category": "programming",
+    "area": "swimmer-rt",
+    "question": "Does dry-land strength training make swimmers faster?",
+    "set": "v4"
+  },
+  {
+    "id": "P-INJ-090",
+    "category": "injury",
+    "area": "team-injury",
+    "question": "Does strength training reduce injuries in team sports like soccer?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-066",
+    "category": "strength",
+    "area": "golf",
+    "question": "Does strength training increase golf club head speed and driving distance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-067",
+    "category": "strength",
+    "area": "tennis",
+    "question": "Does strength training improve tennis serve speed?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-068",
+    "category": "strength",
+    "area": "climbing",
+    "question": "Does hangboard or finger strength training improve climbing performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-156",
+    "category": "programming",
+    "area": "hybrid-week",
+    "question": "How should a hybrid athlete arrange running and lifting across the week?",
+    "set": "v4"
+  },
+  {
+    "id": "P-PROG-157",
+    "category": "programming",
+    "area": "rower-rt",
+    "question": "Does strength training improve rowing performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-041",
+    "category": "cardiovascular",
+    "area": "triathlon",
+    "question": "Does strength training improve triathlon performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-REC-052",
+    "category": "recovery",
+    "area": "marathon-damage",
+    "question": "How much muscle damage does a marathon cause and how long does recovery take?",
+    "set": "v4"
+  },
+  {
+    "id": "P-HYP-246",
+    "category": "hypertrophy",
+    "area": "bjj-muscle",
+    "question": "Can I still build muscle while doing BJJ or martial arts four times a week?",
+    "set": "v4"
+  },
+  {
+    "id": "P-GEN-110",
+    "category": "general",
+    "area": "endurance-bone",
+    "question": "Do female endurance athletes need strength training to protect their bones?",
+    "set": "v4"
+  },
+  {
+    "id": "P-CVD-042",
+    "category": "cardiovascular",
+    "area": "masters-runner",
+    "question": "Does strength training help older runners keep their performance?",
+    "set": "v4"
+  },
+  {
+    "id": "P-STR-069",
+    "category": "strength",
+    "area": "throwing",
+    "question": "Does strength training increase throwing velocity in baseball or other throwing sports?",
+    "set": "v4"
   }
 ]
