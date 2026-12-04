@@ -109,7 +109,12 @@ class Config:
     RERANK_PROVIDER: str = os.getenv("RERANK_PROVIDER", "voyage")
     RERANK_MODEL: str = os.getenv("RERANK_MODEL", "rerank-3")
     RERANK_FETCH_DEPTH: int = int(os.getenv("RERANK_FETCH_DEPTH", "150"))
-    RERANK_EF_SEARCH: int = int(os.getenv("RERANK_EF_SEARCH", "500"))
+    # HNSW beam width for the deep fetch. 1000 on the half-precision index (migration 023):
+    # 99.90% overlap with the exact top-150 on the v2 questions, p90 ~150 ms.
+    # Capped at 1000, pgvector's maximum for hnsw.ef_search: a larger value would make
+    # every match_chunks call error. It must also stay >= RERANK_FETCH_DEPTH, or the
+    # index returns fewer candidates than requested.
+    RERANK_EF_SEARCH: int = min(int(os.getenv("RERANK_EF_SEARCH", "1000")), 1000)
     # Per-paper cap base. Combined with the score gate below, a paper may exceed this cap
     # only when its extra chunk is clearly better than any new-paper alternative. 0 = no cap.
     RERANK_PER_PAPER_CAP: int = int(os.getenv("RERANK_PER_PAPER_CAP", "2"))
