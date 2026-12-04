@@ -24,7 +24,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Metadata for all 617 papers (195 original + 422 from the Dec 2026 corpus expansion)
+# Metadata for all 618 papers (195 original + 423 from the Dec 2026 corpus expansion)
 PAPERS = [
     # --- Original 9 papers (Phases 1-3) ---
     {
@@ -6372,6 +6372,18 @@ PAPERS = [
         "study_type": "other",
         "doi": "10.1371/journal.pone.0119470",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4398549/",
+    },
+    {
+        "filename": "PMC5851845.pdf",
+        "title": "Noise around the Knee",
+        "authors": "Song et al.",
+        "year": 2018,
+        "category": "injury",
+        "license": "CC-BY-NC",
+        "journal": "Clinics in Orthopedic Surgery",
+        "study_type": "review",
+        "doi": "10.4055/cios.2018.10.1.1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5851845/",
     },
     {
         "filename": "PMC8685632.pdf",

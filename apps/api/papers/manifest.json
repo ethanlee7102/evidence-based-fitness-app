@@ -7612,6 +7612,24 @@
         ]
     },
     {
+        "filename": "PMC5851845.pdf",
+        "title": "Noise around the Knee",
+        "authors": "Song et al.",
+        "year": 2018,
+        "category": "injury",
+        "license": "CC-BY-NC",
+        "journal": "Clinics in Orthopedic Surgery",
+        "study_type": "review",
+        "doi": "10.4055/cios.2018.10.1.1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5851845/",
+        "batch": "2026-12-batch3",
+        "source": "pmc",
+        "review_flags": [
+            "CC-BY-NC narrative review. The best synthesis (Noisy knees, BJSM 2025) is not CC-licensed.",
+            "Kept on review (2026-12-03): removing it dropped the joint-noise question P-INJ-048 from 0.65 to 0.60; its general framing matches casual questions better than Couch 2025."
+        ]
+    },
+    {
         "filename": "PMC8685632.pdf",
         "title": "Effectiveness of treatments for acute and subacute mechanical non-specific low back pain: a systematic review with network meta-analysis",
         "authors": "Gianola et al.",
