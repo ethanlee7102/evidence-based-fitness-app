@@ -28,6 +28,13 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from src.core.embedding_provider import embed_texts
 from src.core.noise_filter import is_noise
+from src.core.section_headers import (
+    TABLES_AFTER_REFERENCES,
+    canonical_section,
+    drop_cover_sheet,
+    rescue_canonical_headers,
+)
+from src.core.text_sanitize import clean_extracted_text
 from src.db import get_supabase
 from src.schema.rag import PaperMetadata, PaperResponse
 from src.utils.config import config
@@ -303,6 +310,8 @@ def extract_sections(pdf_path: str) -> list[dict]:
     # --- Pass 1: Iterate items in reading order, collect all blocks ---
     # Store (text, page, is_header) where is_header is Docling's raw classification
     raw_blocks: list[tuple[str, int, bool]] = []
+    # raw_blocks indices that are tables (used to split tables out of a trailing References section)
+    table_block_indices: set[int] = set()
     # Bboxes for header blocks only (block_index → docling bbox)
     header_bboxes: dict[int, object] = {}
 
@@ -316,17 +325,18 @@ def extract_sections(pdf_path: str) -> list[dict]:
 
         if item.label == DocItemLabel.SECTION_HEADER:
             idx = len(raw_blocks)
-            raw_blocks.append((item.text.strip(), page_num, True))
+            raw_blocks.append((clean_extracted_text(item.text).strip(), page_num, True))
             if item.prov:
                 header_bboxes[idx] = item.prov[0].bbox
         elif item.label == DocItemLabel.TABLE:
             # Tables have no .text — export as markdown
-            table_md = item.export_to_markdown(doc)
+            table_md = clean_extracted_text(item.export_to_markdown(doc))
             if table_md.strip():
+                table_block_indices.add(len(raw_blocks))
                 raw_blocks.append((table_md.strip(), page_num, False))
         else:
             # TEXT, PARAGRAPH, LIST_ITEM, FORMULA, etc.
-            text = item.text.strip() if hasattr(item, "text") else ""
+            text = clean_extracted_text(item.text).strip() if hasattr(item, "text") else ""
             if text:
                 raw_blocks.append((text, page_num, False))
 
@@ -345,6 +355,19 @@ def extract_sections(pdf_path: str) -> list[dict]:
     # Determine which are major
     major_set = _classify_major_headers(header_entries, pdf_path)
 
+    # Share of the paper's text under each header if it were a major (until the next major),
+    # used by the rescue to recognise "one section swallowed the paper".
+    total_chars = sum(len(t) for t, _, _ in raw_blocks) or 1
+    major_blocks_sorted = sorted(header_block_indices[i] for i in major_set)
+    section_shares: list[float] = []
+    for block_idx in header_block_indices:
+        if block_idx not in major_blocks_sorted:
+            section_shares.append(0.0)
+            continue
+        nxt = next((b for b in major_blocks_sorted if b > block_idx), len(raw_blocks))
+        section_shares.append(sum(len(raw_blocks[b][0]) for b in range(block_idx + 1, nxt)) / total_chars)
+    major_set = rescue_canonical_headers([h[0] for h in header_entries], major_set, section_shares)
+
     # Build the set of raw_blocks indices that are major headers
     major_block_indices = {header_block_indices[i] for i in major_set}
 
@@ -355,11 +378,20 @@ def extract_sections(pdf_path: str) -> list[dict]:
         if re.match(r"^abstract\b", text.strip(), re.IGNORECASE):
             major_block_indices.add(block_idx)
 
-    # Reclassify: only major headers are treated as section breaks
+    # Reclassify: only major headers are treated as section breaks.
+    # A table that sits inside a trailing References section (accepted manuscripts put their
+    # tables after the reference list) opens a synthetic section, so it isn't labelled — and
+    # later cleaned out — as references.
     text_blocks: list[tuple[str, int, bool]] = []
+    in_references = False
     for i, (text, page_num, is_header) in enumerate(raw_blocks):
         if is_header and i in major_block_indices:
             text_blocks.append((text, page_num, True))
+            in_references = canonical_section(text) == "references"
+        elif in_references and i in table_block_indices:
+            text_blocks.append((TABLES_AFTER_REFERENCES, page_num, True))
+            text_blocks.append((text, page_num, False))
+            in_references = False
         else:
             # Minor headers become body text
             text_blocks.append((text, page_num, False))
@@ -436,7 +468,7 @@ def extract_sections(pdf_path: str) -> list[dict]:
             "page_map": current_page_map,
         })
 
-    return sections
+    return drop_cover_sheet(sections)
 
 
 def _find_page_range(
