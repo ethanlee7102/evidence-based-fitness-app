@@ -92,3 +92,6 @@ apps/api/results/noise_review/*
 
 # Papers removed from the corpus (kept locally for reference, never committed)
 apps/api/papers/removed/
+
+# Raw research source notes (kept locally; the summarized reports are apps/api/results/QUERY_REWRITE_RESEARCH_*.md)
+research_notes/
