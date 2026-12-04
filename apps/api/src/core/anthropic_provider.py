@@ -1,15 +1,14 @@
 """Anthropic Messages API provider.
 
-Minimal, eval-only counterpart to `llm_provider.generate` (Gemini). Used solely
-by the RAG eval judge for cross-model validation (Run A: custom prompts judged
-by Claude instead of Gemini). The chat pipeline never calls this.
-
-Deliberately narrow: a single user turn + optional system prompt. No streaming,
-no multi-turn `messages` history — the judge only ever sends one prompt. Mirrors
-the Gemini `generate` signature so `judge.py` can dispatch between them by
-model-ID prefix.
+Two narrow entry points, both a single user turn + optional system prompt (no
+streaming, no multi-turn history):
+  - `generate`: free text. Used by the RAG eval judge for cross-model validation;
+    mirrors the Gemini `generate` signature so `judge.py` can dispatch by model-ID prefix.
+  - `generate_structured`: JSON constrained to a schema, thinking off. Used on the
+    chat path by the retrieval query rewriter (src/core/query_rewriter.py).
 """
 
+import json
 import logging
 
 import httpx
@@ -91,3 +90,57 @@ async def generate(
     )
 
     return text
+
+
+async def generate_structured(
+    prompt: str,
+    schema: dict,
+    system: str | None = None,
+    max_tokens: int = 1024,
+    model: str = DEFAULT_MODEL,
+    timeout_s: float | None = None,
+) -> dict:
+    """Return the model's JSON output, constrained to `schema`, with thinking disabled.
+
+    For short mechanical tasks on the request path (query rewriting): thinking off keeps
+    latency low, and structured output removes any need to parse free text.
+
+    Raises ValueError if the API key is unset, RuntimeError on a non-200 response, and
+    httpx.TimeoutException past `timeout_s` (default: the client's 60s).
+    """
+    if not config.ANTHROPIC_API_KEY:
+        raise ValueError("ANTHROPIC_API_KEY not configured")
+
+    payload: dict = {
+        "model": model,
+        "max_tokens": max_tokens,
+        "thinking": {"type": "disabled"},
+        "output_config": {"format": {"type": "json_schema", "schema": schema}},
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    if system:
+        payload["system"] = system
+
+    response = await client.post(
+        ANTHROPIC_URL,
+        headers={
+            "x-api-key": config.ANTHROPIC_API_KEY,
+            "anthropic-version": ANTHROPIC_VERSION,
+            "content-type": "application/json",
+        },
+        json=payload,
+        **({"timeout": timeout_s} if timeout_s is not None else {}),
+    )
+    if response.status_code != 200:
+        raise RuntimeError(f"Anthropic API error {response.status_code}: {response.text[:300]}")
+
+    data = response.json()
+    text = "".join(
+        block["text"] for block in data.get("content", []) if block.get("type") == "text"
+    )
+    usage = data.get("usage", {})
+    logger.debug(
+        f"Anthropic generate_structured ({model}): {usage.get('input_tokens', '?')} in, "
+        f"{usage.get('output_tokens', '?')} out"
+    )
+    return json.loads(text)

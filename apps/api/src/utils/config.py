@@ -67,7 +67,9 @@ class Config:
     JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "gemini-4-hydrogen")
     JUDGE_THINKING_LEVEL: str = os.getenv("JUDGE_THINKING_LEVEL", "low")
 
-    # Anthropic (eval cross-validation judge only — lazy, never required at startup)
+    # Anthropic: the retrieval query rewriter (chat path) and the eval cross-validation
+    # judge. Never required at startup: without a key the rewriter is skipped and
+    # retrieval runs the question-only path.
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
 
     # OpenAlex (corpus-expansion license checks only — scripts/find_open_copies.py).
@@ -139,6 +141,22 @@ class Config:
     RERANK_FETCH_THRESHOLD: float = float(os.getenv("RERANK_FETCH_THRESHOLD", "0.0"))
     # Where FlashRank caches its downloaded ONNX model (first use fetches ~tens of MB).
     RERANK_CACHE_DIR: str = os.getenv("RERANK_CACHE_DIR", "")
+
+    # Retrieval query rewrite (Dec 2026). Casual questions ("am I just accelerating
+    # stalls?") read nothing like papers, so the reranker under-ranks chunks that are
+    # already in the pool. An LLM rewrites the question into research terms; candidates
+    # are fetched for both, RRF-fused, and reranked against BOTH. The final score is a
+    # blend of per-query min-max-normalized scores: WEIGHT * question + (1 - WEIGHT) *
+    # rewrite. Validated on 243 held-out chatbot-style questions (results/rewrite/v2):
+    # nDCG@5 0.711 -> 0.742 (p=0.006), personal questions +0.040, direct questions
+    # unchanged; 5-fold CV picked 0.7 in every fold. Reranking against the rewrite alone
+    # HURT (-0.069), so the question must keep the larger weight.
+    # Any rewrite failure (no key, timeout, API error) falls back to the question-only path.
+    QUERY_REWRITE_ENABLED: bool = os.getenv("QUERY_REWRITE_ENABLED", "true").lower() == "true"
+    QUERY_REWRITE_MODEL: str = os.getenv("QUERY_REWRITE_MODEL", "claude-haiku-5-5")
+    QUERY_REWRITE_WEIGHT: float = float(os.getenv("QUERY_REWRITE_WEIGHT", "0.7"))
+    # Measured rewrite latency: ~1.0s p50, ~2.1s p95. Past this, skip the rewrite.
+    QUERY_REWRITE_TIMEOUT_S: float = float(os.getenv("QUERY_REWRITE_TIMEOUT_S", "4.0"))
 
     @classmethod
     def validate(cls) -> None:

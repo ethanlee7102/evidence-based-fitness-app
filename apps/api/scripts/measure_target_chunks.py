@@ -110,7 +110,7 @@ def _load_queries() -> dict[str, str]:
     return {c["id"]: c["question"] for c in cases}
 
 
-async def measure(top_k: int, rerank: bool = False) -> dict:
+async def measure(top_k: int, rerank: bool = False, query_rewrite: bool = False) -> dict:
     queries = _load_queries()
     cases_out = []
     grand_primary = 0
@@ -121,7 +121,7 @@ async def measure(top_k: int, rerank: bool = False) -> dict:
         if rerank:
             # top_n=top_k so the per-paper cap fills the full inspection depth (e.g. 20);
             # rank<=5 is still exactly what production (top_n=5) would surface.
-            res = await retrieve_reranked(queries[cid], top_n=top_k)
+            res = await retrieve_reranked(queries[cid], top_n=top_k, query_rewrite=query_rewrite)
         else:
             res = await retrieve_chunks(queries[cid], top_k=top_k)
         ranked = [(c.authors, c.year, c.chunk_index) for c in res.chunks]
@@ -312,6 +312,9 @@ async def main() -> None:
     ap.add_argument("--deep-k", type=int, default=1000, help="Deep pool size for --diagnose")
     ap.add_argument("--ef-search", type=int, default=None,
                     help="HNSW beam width for --diagnose (set >= --deep-k for a trustworthy deep tail)")
+    ap.add_argument("--query-rewrite", action="store_true",
+                    help="With --rerank: also use the LLM retrieval rewrite (billed; off by default "
+                         "so results stay comparable with earlier runs)")
     ap.add_argument("--output", type=str, help="Save report JSON to this path")
     args = ap.parse_args()
 
@@ -321,7 +324,7 @@ async def main() -> None:
         report = await diagnose(args.deep_k, threshold=-1.0, ef_search=args.ef_search)
         _print_diagnose(report)
     else:
-        report = await measure(args.top_k, rerank=args.rerank)
+        report = await measure(args.top_k, rerank=args.rerank, query_rewrite=args.query_rewrite)
         _print(report)
     if args.output:
         Path(args.output).write_text(json.dumps(report, indent=2))

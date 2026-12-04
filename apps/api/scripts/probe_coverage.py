@@ -40,11 +40,11 @@ def _load_eval_questions() -> list[dict]:
     ]
 
 
-async def _probe_one(q: dict, sem: asyncio.Semaphore) -> dict:
+async def _probe_one(q: dict, sem: asyncio.Semaphore, query_rewrite: bool = False) -> dict:
     async with sem:
         for attempt in range(3):
             try:
-                result = await retrieve_reranked(q["question"])
+                result = await retrieve_reranked(q["question"], query_rewrite=query_rewrite)
                 break
             except Exception as e:  # transient Voyage/Supabase errors: back off and retry
                 if attempt == 2:
@@ -83,6 +83,10 @@ async def main() -> None:
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--ids", nargs="*", help="only these question ids")
     ap.add_argument("--set", dest="qset", help="only questions whose 'set' field equals this")
+    # Off by default: gap detection reads the ABSOLUTE question-vs-chunk rerank score, and
+    # with the rewrite on, rerank_score is a normalized 0-1 blend on a different scale.
+    ap.add_argument("--query-rewrite", action="store_true",
+                    help="use the LLM retrieval rewrite (billed; changes the rerank_score scale)")
     args = ap.parse_args()
 
     questions = _load_eval_questions() if args.eval_dataset else json.loads(args.questions.read_text())
@@ -95,7 +99,7 @@ async def main() -> None:
         raise SystemExit("no questions matched the filters")
 
     sem = asyncio.Semaphore(args.concurrency)
-    results = await asyncio.gather(*(_probe_one(q, sem) for q in questions))
+    results = await asyncio.gather(*(_probe_one(q, sem, args.query_rewrite) for q in questions))
 
     ok = [r for r in results if "error" not in r]
     errors = [r for r in results if "error" in r]
@@ -109,6 +113,7 @@ async def main() -> None:
             "rerank_model": config.RERANK_MODEL,
             "embedding_model": config.EMBEDDING_MODEL,
             "fetch_depth": config.RERANK_FETCH_DEPTH,
+            "query_rewrite": args.query_rewrite,
         },
         "results": results,
     }, indent=2))

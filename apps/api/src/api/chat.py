@@ -235,6 +235,8 @@ async def send_message(
                 rerank_time_ms=rag_result.rerank_time_ms,
                 generation_time_ms=gen_time_ms,
                 error=error_detail,
+                retrieval_rewrite=rag_result.retrieval_rewrite,
+                rewrite_time_ms=rag_result.rewrite_time_ms,
             )
             return
 
@@ -262,6 +264,8 @@ async def send_message(
             embedding_time_ms=rag_result.embedding_time_ms,
             rerank_time_ms=rag_result.rerank_time_ms,
             generation_time_ms=gen_time_ms,
+            retrieval_rewrite=rag_result.retrieval_rewrite,
+            rewrite_time_ms=rag_result.rewrite_time_ms,
         )
 
         # Fire-and-forget: generate title for first message

@@ -241,13 +241,64 @@ async def rerank(
     """
     if not chunks:
         return []
+    scored = _attach_and_sort(chunks, await score_chunks(query, chunks))
+    return scored[:top_n] if top_n is not None else scored
+
+
+async def score_chunks(query: str, chunks: list[ChunkResponse]) -> list[float]:
+    """Raw relevance scores of `chunks` against `query`, aligned to input order.
+
+    Same backend dispatch as `rerank()`, without sorting: for callers that combine
+    scores from several queries before ranking.
+    """
+    if not chunks:
+        return []
     passages = [c.chunk_text for c in chunks]
     if config.RERANK_PROVIDER.lower() in _ASYNC_PROVIDERS:
-        scores = await _get_reranker().ascore(query, passages)
-    else:
-        scores = await asyncio.to_thread(_score_blocking, query, passages)
-    scored = _attach_and_sort(chunks, scores)
-    return scored[:top_n] if top_n is not None else scored
+        return await _get_reranker().ascore(query, passages)
+    return await asyncio.to_thread(_score_blocking, query, passages)
+
+
+# Standard RRF constant (Cormack et al. 2009); damps the influence of top ranks.
+RRF_K = 60
+
+
+def rrf_fuse(*ranked_lists: list[ChunkResponse], limit: int, k: int = RRF_K) -> list[ChunkResponse]:
+    """Reciprocal-rank fusion of candidate lists, deduplicated by chunk_id, top `limit`.
+
+    Used to merge the question's and the rewrite's vector-search pools into one
+    candidate pool of the usual depth. Ties keep first-seen order. Pure function.
+    """
+    score: dict[str, float] = {}
+    first: dict[str, ChunkResponse] = {}
+    for lst in ranked_lists:
+        for rank, c in enumerate(lst):
+            score[c.chunk_id] = score.get(c.chunk_id, 0.0) + 1.0 / (k + rank + 1)
+            first.setdefault(c.chunk_id, c)
+    order = sorted(first, key=lambda cid: score[cid], reverse=True)  # stable sort
+    return [first[cid] for cid in order[:limit]]
+
+
+def _minmax(xs: list[float]) -> list[float]:
+    lo, hi = min(xs), max(xs)
+    if hi - lo < 1e-12:
+        return [0.0] * len(xs)  # no spread: this query can't discriminate the pool
+    return [(x - lo) / (hi - lo) for x in xs]
+
+
+def blend_scores(question_scores: list[float], rewrite_scores: list[float], weight: float) -> list[float]:
+    """weight * minmax(question) + (1 - weight) * minmax(rewrite), aligned to input.
+
+    Min-max per query first: scores against a short research-style rewrite run
+    systematically higher than against a casual question, so raw scores can't be mixed
+    directly. Normalizing maps each query's best chunk in the pool to 1.0. Pure function.
+    """
+    if len(question_scores) != len(rewrite_scores):
+        raise ValueError("score lists must be aligned to the same chunks")
+    if not question_scores:
+        return []
+    nq, nr = _minmax(question_scores), _minmax(rewrite_scores)
+    return [weight * a + (1.0 - weight) * b for a, b in zip(nq, nr, strict=True)]
 
 
 def apply_per_paper_cap(

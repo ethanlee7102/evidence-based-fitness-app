@@ -31,6 +31,8 @@ def _chunks_to_json(chunks: list[ChunkResponse]) -> list[dict]:
             "token_count": c.token_count,
             "similarity": c.similarity,
             "rerank_score": c.rerank_score,
+            "score_question": c.score_question,
+            "score_rewrite": c.score_rewrite,
             "title": c.title,
             "authors": c.authors,
             "year": c.year,
@@ -57,6 +59,8 @@ async def _insert_trace(
     generation_time_ms: float,
     rerank_time_ms: float = 0.0,
     error: Optional[str] = None,
+    retrieval_rewrite: Optional[str] = None,
+    rewrite_time_ms: float = 0.0,
 ) -> None:
     """Insert a trace row into rag_traces. Catches all exceptions."""
     try:
@@ -78,6 +82,8 @@ async def _insert_trace(
             "generation_time_ms": round(generation_time_ms),
             "total_time_ms": round(total_time_ms),
             "error": error,
+            "retrieval_rewrite": retrieval_rewrite,
+            "rewrite_time_ms": round(rewrite_time_ms),
         }
         # Only include message_id if we have one (not set on error)
         if message_id:
@@ -107,6 +113,8 @@ def log_trace(
     generation_time_ms: float,
     rerank_time_ms: float = 0.0,
     error: Optional[str] = None,
+    retrieval_rewrite: Optional[str] = None,
+    rewrite_time_ms: float = 0.0,
 ) -> None:
     """Log a RAG trace as a fire-and-forget async task.
 
@@ -128,5 +136,7 @@ def log_trace(
             generation_time_ms=generation_time_ms,
             rerank_time_ms=rerank_time_ms,
             error=error,
+            retrieval_rewrite=retrieval_rewrite,
+            rewrite_time_ms=rewrite_time_ms,
         )
     )

@@ -2,7 +2,8 @@
 
 Given a user question (and optional conversation history):
 1. Rewrite the query if history exists (so follow-ups retrieve well)
-2. Retrieve relevant chunks via vector search
+2. Retrieve relevant chunks: deep vector fetch + rerank, where the reranker also
+   scores against an LLM research-term rewrite of the question (see retrieve_reranked)
 3. Format chunks into a citation-aware prompt
 4. Generate a cited answer via the LLM
 
@@ -239,6 +240,8 @@ async def rag_query(
         generation_time_ms=gen_time_ms,
         model=config.LLM_MODEL,
         grounded=grounded,
+        retrieval_rewrite=retrieval_result.retrieval_rewrite,
+        rewrite_time_ms=retrieval_result.rewrite_time_ms,
     )
 
 
@@ -306,4 +309,6 @@ async def rag_query_stream(
         model=config.LLM_MODEL,
         grounded=grounded,
         stream=stream,
+        retrieval_rewrite=retrieval_result.retrieval_rewrite,
+        rewrite_time_ms=retrieval_result.rewrite_time_ms,
     )
