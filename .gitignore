@@ -86,6 +86,10 @@ apps/api/results/*
 !apps/api/results/run3_binary_baseline_hydrogen.json
 !apps/api/results/run3_judgecheck_oldfixture_hydrogen.json
 !apps/api/results/deterministic_checks_hydrogen_rerank3.json
+# Eval v3 (100 real questions): canonical answer fixture + baseline report. The working
+# folder results/eval_v3/ (corpus snapshot, candidates, agent batches) stays local.
+!apps/api/results/rag_outputs_fixture_v3.json
+!apps/api/results/run_v3_production_haiku.json
 !apps/api/results/noise_review/
 apps/api/results/noise_review/*
 !apps/api/results/noise_review/final_verdict.json
