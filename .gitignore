@@ -90,6 +90,8 @@ apps/api/results/*
 # folder results/eval_v3/ (corpus snapshot, candidates, agent batches) stays local.
 !apps/api/results/rag_outputs_fixture_v3.json
 !apps/api/results/run_v3_production_haiku.json
+!apps/api/results/rag_outputs_fixture_v3_shipped.json
+!apps/api/results/run_v3_shipped_haiku.json
 !apps/api/results/noise_review/
 apps/api/results/noise_review/*
 !apps/api/results/noise_review/final_verdict.json

@@ -124,6 +124,11 @@ class Config:
     # same price; rerank-2.5 moved to legacy). The cap margin (0.15) was calibrated
     # on rerank-2.5 scores; it is range-normalized, so it should transfer, but
     # re-validate it on the next eval baseline. RERANK_MODEL=rerank-2.5 reverts.
+    # Dec 2026 (eval v3): top-5 -> top-10 and per-paper cap 2 -> 3, shipped together with
+    # SYSTEM_PROMPT rule 4 (per-part "research doesn't cover this"): more chunks alone made the
+    # bot answer uncovered parts instead of flagging them. On 100 real questions the gold chunk
+    # reaches the generator for 46% -> 58% of expected facts and the answer score rises
+    # 50.3% -> 58.1% (+8.7 +/-2.5). Evidence: apps/api/results/EVAL_V3_REPORT.md.
     RERANK_ENABLED: bool = os.getenv("RERANK_ENABLED", "true").lower() == "true"
     RERANK_PROVIDER: str = os.getenv("RERANK_PROVIDER", "voyage")
     RERANK_MODEL: str = os.getenv("RERANK_MODEL", "rerank-3")
@@ -136,7 +141,7 @@ class Config:
     RERANK_EF_SEARCH: int = min(int(os.getenv("RERANK_EF_SEARCH", "1000")), 1000)
     # Per-paper cap base. Combined with the score gate below, a paper may exceed this cap
     # only when its extra chunk is clearly better than any new-paper alternative. 0 = no cap.
-    RERANK_PER_PAPER_CAP: int = int(os.getenv("RERANK_PER_PAPER_CAP", "2"))
+    RERANK_PER_PAPER_CAP: int = int(os.getenv("RERANK_PER_PAPER_CAP", "3"))
     # Score-gated cap margin. When > 0 (and cap > 0), a paper may exceed the cap if its
     # over-cap chunk outscores the best new-paper alternative by more than this margin
     # ("diversify only when nearly free"). 0 = plain hard cap. Within-query relative, so
@@ -146,7 +151,7 @@ class Config:
     # When true, RERANK_CAP_MARGIN is a FRACTION of the query's score range, not a raw
     # score gap (calibration-robust — reranker score spreads vary across queries).
     RERANK_CAP_NORMALIZE: bool = os.getenv("RERANK_CAP_NORMALIZE", "true").lower() == "true"
-    RERANK_TOP_N: int = int(os.getenv("RERANK_TOP_N", "5"))
+    RERANK_TOP_N: int = int(os.getenv("RERANK_TOP_N", "10"))
     # Max tokens a LOCAL cross-encoder reads per (query, chunk) pair (FlashRank only;
     # ignored by the Voyage API, which truncates server-side). FlashRank's default 128
     # truncates our ~800-token chunks; 512 is the MiniLM trained ceiling.
