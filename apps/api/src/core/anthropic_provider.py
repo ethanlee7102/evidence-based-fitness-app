@@ -22,7 +22,8 @@ ANTHROPIC_VERSION = "2023-06-01"
 
 # Shared client — reuses TCP connections across calls.
 # Cleaned up via FastAPI lifespan hook in app.py.
-client = httpx.AsyncClient(timeout=60.0)
+# 180 s: a judge call at high effort can think for a while before answering.
+client = httpx.AsyncClient(timeout=180.0)
 
 
 DEFAULT_MODEL = "claude-haiku-5-5"
@@ -34,6 +35,8 @@ async def generate(
     temperature: float | None = None,
     max_tokens: int = 8192,
     model: str = DEFAULT_MODEL,
+    effort: str | None = None,
+    json_schema: dict | None = None,
 ) -> str:
     """Generate a full response from the Anthropic Messages API.
 
@@ -41,7 +44,11 @@ async def generate(
     and the 4.6+ families) reject sampling parameters with a 400 ("`temperature`
     is deprecated for this model"); only legacy models like Haiku 4.5 accept it.
     Thinking is left at the model default (adaptive on Haiku 5.5); thinking
-    blocks are dropped below, only text blocks are returned.
+    blocks are dropped below, only text blocks are returned. `effort` (low..max), when
+    set, is sent as output_config.effort and controls how much the model thinks;
+    None leaves the model default (medium on Haiku 5.5). `json_schema`, when set, is sent
+    as output_config.format (structured outputs): the reply is guaranteed to be JSON
+    matching it, returned here as the raw text.
 
     Raises ValueError if the API key is unset. On a non-200 response, raises
     RuntimeError with the status code in the message — the eval judge's
@@ -57,6 +64,13 @@ async def generate(
     }
     if temperature is not None:
         payload["temperature"] = temperature
+    output_config: dict = {}
+    if effort:
+        output_config["effort"] = effort
+    if json_schema:
+        output_config["format"] = {"type": "json_schema", "schema": json_schema}
+    if output_config:
+        payload["output_config"] = output_config
     if system:
         payload["system"] = system
 
@@ -84,7 +98,7 @@ async def generate(
 
     usage = data.get("usage", {})
     logger.info(
-        f"Anthropic generate ({model}): "
+        f"Anthropic generate ({model}{', effort ' + effort if effort else ''}): "
         f"{usage.get('input_tokens', '?')} input tokens, "
         f"{usage.get('output_tokens', '?')} output tokens"
     )

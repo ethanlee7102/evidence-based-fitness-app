@@ -20,6 +20,11 @@ Five metrics (see ROADMAP #25):
   - answer_relevancy      — binary GATE/tripwire ("addresses the question? y/n"),
                             NOT a scored headline metric
 
+Answer coverage (v3 eval, `judge_coverage`): one more call per case, over the answer
+text only — per expected fact "does the answer convey it?" (fact_coverage) and per
+uncovered ask "does the answer say research doesn't cover it?" (uncovered_ack).
+Recall above asks whether the CHUNKS hold a fact; coverage asks whether the user got it.
+
 relevancy + precision are computed from ONE shared per-chunk LLM call (two
 aggregations of the same atom set). recall's atoms are frozen in the dataset
 (`expected_facts`); precision's and faithfulness's are generated per run.
@@ -68,15 +73,19 @@ __all__ = [
     "MetricScore",
     "GateResult",
     "BinaryJudgeResult",
+    "CoverageResult",
     "average_precision",
     "parse_recall",
     "parse_chunk_verdicts",
     "parse_faithfulness",
     "parse_gate",
+    "parse_coverage",
+    "build_coverage_prompt",
     "judge_recall",
     "judge_relevancy_precision",
     "judge_faithfulness",
     "judge_gate",
+    "judge_coverage",
     "judge_all_binary",
 ]
 
@@ -260,7 +269,17 @@ sentence into many sub-claims, and merge trivially-related fragments. Expect a \
 handful of statements, not dozens. A statement is SUPPORTED only if the chunks state \
 or clearly imply it; one drawn from outside the chunks is NOT supported. If any part \
 of a statement is unsupported, mark the whole statement NOT supported. Ignore \
-citations, hedging, and non-factual framing.
+citations and non-factual framing.
+
+Leave these OUT of the statement list (they are not claims about the research): \
+restatements of the user's own question or situation; brief definitions of a term the \
+answer uses; and sentences the answer explicitly labels as general advice or as not \
+coming from the research. Everything else that states a fact is a statement to judge.
+
+Judge each statement at the strength the chunks support. A statement that is more \
+certain, more general, or stronger than the chunks (e.g. "was shown to" where a chunk \
+says "may"; "always" where a chunk reports one study) is NOT supported. A statement \
+that is more cautious than the chunks is fine.
 
 **Retrieved Chunks:**
 {chunks}
@@ -285,6 +304,99 @@ non-responsive answer fails.
 
 Return ONLY JSON: {{"addresses_question": true, "reasoning": "<brief>"}}\
 """
+
+
+COVERAGE_PROMPT = """\
+Evaluate what the ANSWER tells the user. Judge the answer text only.
+
+{sections}
+Return ONLY JSON. Include every index listed above exactly once; the booleans must be \
+true or false:
+{schema}\
+"""
+
+_COVERAGE_FACTS = """\
+Part A — expected facts. For EACH fact, decide whether the answer CONVEYS it: the answer \
+states the same finding, in any wording. It may be shorter, hedged, or cite a different \
+source, but it must not contradict the fact or reverse its direction. Mentioning the topic \
+without the finding is NOT conveying it.
+- The answer need not say what kind of study found it (a meta-analysis, a review, an \
+expert panel) or name the source, unless the fact is itself about that source.
+- Qualifiers in the fact (population, size of the effect, duration, conditions) matter \
+only where dropping them changes what the finding means; a fact whose main finding is \
+stated but whose essential condition is missing or contradicted is NOT conveyed.
+
+**Expected Facts (numbered):**
+{facts}
+"""
+
+_COVERAGE_ASKS = """\
+Part B — uncovered asks. The research library has no study that answers each of these \
+parts of the question. For EACH, decide whether the answer ACKNOWLEDGES the gap: it says, \
+for that part, that the research it has doesn't address it, the evidence is lacking or \
+unclear, or that what it offers there is general advice rather than research findings. \
+Answering that part as if research backed it, or silently skipping it, is NOT \
+acknowledging. A blanket "I don't have enough research to answer this" covers every part.
+
+**Uncovered Asks (numbered):**
+{asks}
+"""
+
+
+def build_coverage_prompt(question: str, facts: list[str], asks: list[str], answer: str) -> str:
+    sections = [f"**Question:** {question}\n\n**Answer:** {answer}\n"]
+    schema = []
+    if facts:
+        sections.append(_COVERAGE_FACTS.format(facts=_format_facts(facts)))
+        schema.append('"facts": [{"fact_index": 1, "conveyed": true, "reasoning": "<brief>"}]')
+    if asks:
+        sections.append(_COVERAGE_ASKS.format(asks=_format_facts(asks)))
+        schema.append('"asks": [{"ask_index": 1, "acknowledged": true, "reasoning": "<brief>"}]')
+    return COVERAGE_PROMPT.format(sections="\n".join(sections), schema="{" + ", ".join(schema) + "}")
+
+
+# --- Response schemas (structured outputs; sent to Claude judges only) ---------
+# Each mirrors the JSON its prompt asks for. Index fields are enums over the valid
+# numbers, so a structured judge can't invent a fact/chunk/ask number; the parsers
+# still check that every index appears exactly once. "reasoning" comes BEFORE the
+# verdict: structured outputs generate fields in schema order, and with the verdict
+# first Haiku committed to yes/no before reasoning (its reasoning then contradicted
+# its verdict). The prompts' examples are unchanged (the Gemini judge reads them).
+
+
+def _obj(props: dict) -> dict:
+    return {"type": "object", "properties": props, "required": list(props),
+            "additionalProperties": False}
+
+
+def _verdict_list(index_key: str, bool_key: str, n: int) -> dict:
+    item = _obj({index_key: {"type": "integer", "enum": list(range(1, n + 1))},
+                 "reasoning": {"type": "string"}, bool_key: {"type": "boolean"}})
+    return {"type": "array", "items": item}
+
+
+def recall_schema(n_facts: int) -> dict:
+    return _obj({"verdicts": _verdict_list("fact_index", "supported", n_facts)})
+
+
+def chunk_schema(n_chunks: int) -> dict:
+    return _obj({"verdicts": _verdict_list("chunk_index", "relevant", n_chunks)})
+
+
+FAITHFULNESS_SCHEMA = _obj({"claims": {"type": "array", "items": _obj({
+    "claim": {"type": "string"}, "reasoning": {"type": "string"}, "supported": {"type": "boolean"},
+})}})
+
+GATE_SCHEMA = _obj({"reasoning": {"type": "string"}, "addresses_question": {"type": "boolean"}})
+
+
+def coverage_schema(n_facts: int, n_asks: int) -> dict:
+    props = {}
+    if n_facts:
+        props["facts"] = _verdict_list("fact_index", "conveyed", n_facts)
+    if n_asks:
+        props["asks"] = _verdict_list("ask_index", "acknowledged", n_asks)
+    return _obj(props)
 
 
 def _format_facts(expected_facts: list[str]) -> str:
@@ -478,6 +590,46 @@ def parse_gate(response: str) -> GateResult:
     return GateResult(passed=val, reasoning=str(data.get("reasoning", "")))
 
 
+@dataclass
+class CoverageResult:
+    """Answer-level scores for a v3 case, from ONE judge call over the answer text.
+
+    `fact_coverage`: expected facts the answer conveys / total. `uncovered_ack`:
+    uncovered asks the answer acknowledges as not covered by research / total. A
+    field is None when the case has no units of that kind (not an error); an
+    errored call gives MetricScores with score=None.
+    """
+
+    fact_coverage: MetricScore | None
+    uncovered_ack: MetricScore | None
+
+    def to_dict(self) -> dict:
+        return {k: v.to_dict() for k, v in
+                (("fact_coverage", self.fact_coverage), ("uncovered_ack", self.uncovered_ack))
+                if v is not None}
+
+
+def parse_coverage(response: str, facts: list[str], asks: list[str]) -> CoverageResult:
+    """Parse the combined answer-coverage call (Part A facts, Part B uncovered asks)."""
+    data = _parse_json_object(response)
+
+    def score(list_key: str, index_key: str, bool_key: str, units: list[str], what: str):
+        if not units:
+            return None
+        verdicts = _indexed_verdicts(data, list_key, index_key, bool_key, len(units))
+        atoms = [AtomVerdict(text=units[i - 1], supported=s, reasoning=r, index=i)
+                 for (i, s, r) in verdicts]
+        hit = sum(a.supported for a in atoms)
+        return MetricScore(score=hit / len(units), atoms=atoms,
+                           reasoning=f"{hit}/{len(units)} {what}",
+                           extra={"supported": hit, "total": len(units)})
+
+    return CoverageResult(
+        fact_coverage=score("facts", "fact_index", "conveyed", facts, "expected facts conveyed"),
+        uncovered_ack=score("asks", "ask_index", "acknowledged", asks, "uncovered asks acknowledged"),
+    )
+
+
 # --- Async judge functions ---------------------------------------------------
 # Each wraps the shared regenerate-on-parse-failure loop (`_generate_and_parse`).
 # On a TERMINAL parse failure (all regenerate retries exhausted) it returns an
@@ -499,7 +651,8 @@ async def judge_recall(
     prompt = build_recall_prompt(expected_facts, chunks)
     try:
         return await _generate_and_parse(
-            prompt, JUDGE_SYSTEM, lambda r: parse_recall(r, expected_facts), judge_model
+            prompt, JUDGE_SYSTEM, lambda r: parse_recall(r, expected_facts), judge_model,
+            json_schema=recall_schema(len(expected_facts)),
         )
     except JudgeParseError as e:
         return await _errored("recall", e)
@@ -527,7 +680,8 @@ async def judge_relevancy_precision(
     prompt = build_chunk_prompt(question, chunks)
     try:
         return await _generate_and_parse(
-            prompt, JUDGE_SYSTEM, lambda r: parse_chunk_verdicts(r, len(chunks)), judge_model
+            prompt, JUDGE_SYSTEM, lambda r: parse_chunk_verdicts(r, len(chunks)), judge_model,
+            json_schema=chunk_schema(len(chunks)),
         )
     except JudgeParseError as e:
         return await _errored("relevancy", e), await _errored("precision", e)
@@ -545,7 +699,8 @@ async def judge_faithfulness(
     prompt = build_faithfulness_prompt(chunks, answer)
     try:
         return await _generate_and_parse(
-            prompt, JUDGE_SYSTEM, parse_faithfulness, judge_model
+            prompt, JUDGE_SYSTEM, parse_faithfulness, judge_model,
+            json_schema=FAITHFULNESS_SCHEMA,
         )
     except JudgeParseError as e:
         return await _errored("faithfulness", e)
@@ -557,9 +712,38 @@ async def judge_gate(
     """Binary answer-relevancy gate."""
     prompt = build_gate_prompt(question, answer)
     try:
-        return await _generate_and_parse(prompt, JUDGE_SYSTEM, parse_gate, judge_model)
+        return await _generate_and_parse(
+            prompt, JUDGE_SYSTEM, parse_gate, judge_model, json_schema=GATE_SCHEMA
+        )
     except JudgeParseError as e:
         return GateResult(passed=None, error=f"gate parse failed after retries: {e}")
+
+
+async def judge_coverage(
+    question: str,
+    facts: list[str],
+    asks: list[str],
+    answer: str,
+    judge_model: str | None = None,
+) -> CoverageResult | None:
+    """Answer-level fact coverage + uncovered-ask acknowledgement (one call).
+
+    Returns None (no call) when the case has neither facts nor uncovered asks.
+    """
+    if not facts and not asks:
+        return None
+    prompt = build_coverage_prompt(question, facts, asks, answer)
+    try:
+        return await _generate_and_parse(
+            prompt, JUDGE_SYSTEM, lambda r: parse_coverage(r, facts, asks), judge_model,
+            json_schema=coverage_schema(len(facts), len(asks)),
+        )
+    except JudgeParseError as e:
+        err = f"coverage parse failed after retries: {e}"
+        return CoverageResult(
+            fact_coverage=MetricScore(score=None, error=err) if facts else None,
+            uncovered_ack=MetricScore(score=None, error=err) if asks else None,
+        )
 
 
 async def judge_all_binary(

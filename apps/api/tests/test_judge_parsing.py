@@ -147,3 +147,113 @@ def test_dispatch_defaults_none_to_gemini(monkeypatch):
     assert out == "gemini-response"
     assert calls["anthropic"] == 0
     assert calls["gemini"] == 1
+
+
+def test_claude_judge_passes_configured_effort(monkeypatch):
+    seen = {}
+
+    async def fake_anthropic(**kwargs):
+        seen.update(kwargs)
+        return "ok"
+
+    monkeypatch.setattr("src.core.anthropic_provider.generate", fake_anthropic)
+    monkeypatch.setattr(config, "JUDGE_EFFORT", "high")
+    asyncio.run(_generate_with_retry("p", "sys", judge_model="claude-haiku-5-5"))
+    assert seen["effort"] == "high"
+    monkeypatch.setattr(config, "JUDGE_EFFORT", "")
+    asyncio.run(_generate_with_retry("p", "sys", judge_model="claude-haiku-5-5"))
+    assert seen["effort"] is None  # model default
+
+
+def test_anthropic_payload_effort(monkeypatch):
+    import httpx
+
+    from src.core import anthropic_provider
+
+    sent = {}
+
+    async def fake_post(url, headers=None, json=None):
+        sent.update(json)
+        return httpx.Response(200, json={"content": [{"type": "text", "text": "x"}], "usage": {}})
+
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "k")
+    monkeypatch.setattr(anthropic_provider.client, "post", fake_post)
+    asyncio.run(anthropic_provider.generate("p", effort="medium"))
+    assert sent["output_config"] == {"effort": "medium"}
+    sent.clear()
+    asyncio.run(anthropic_provider.generate("p"))
+    assert "output_config" not in sent and "temperature" not in sent
+
+
+def test_schema_sent_to_claude_only(monkeypatch):
+    seen = {}
+
+    async def fake_anthropic(**kwargs):
+        seen["claude"] = kwargs.get("json_schema")
+        return "{}"
+
+    async def fake_gemini(**kwargs):
+        seen["gemini_kwargs"] = set(kwargs)
+        return "{}"
+
+    monkeypatch.setattr("src.core.anthropic_provider.generate", fake_anthropic)
+    monkeypatch.setattr("src.core.llm_provider.generate", fake_gemini)
+    schema = {"type": "object"}
+    asyncio.run(_generate_with_retry("p", "s", judge_model="claude-haiku-5-5", json_schema=schema))
+    asyncio.run(_generate_with_retry("p", "s", judge_model="gemini-4-hydrogen", json_schema=schema))
+    assert seen["claude"] == schema
+    assert "json_schema" not in seen["gemini_kwargs"]  # Gemini request unchanged
+
+
+def test_judge_schemas_are_valid_and_strict():
+    from src.core.eval.binary_judge import (
+        FAITHFULNESS_SCHEMA,
+        GATE_SCHEMA,
+        chunk_schema,
+        coverage_schema,
+        recall_schema,
+    )
+
+    def walk(s):
+        if s.get("type") == "object":
+            assert s["additionalProperties"] is False and set(s["required"]) == set(s["properties"])
+            for v in s["properties"].values():
+                walk(v)
+        if s.get("type") == "array":
+            walk(s["items"])
+
+    for s in (recall_schema(3), chunk_schema(10), FAITHFULNESS_SCHEMA, GATE_SCHEMA,
+              coverage_schema(2, 1), coverage_schema(0, 2), coverage_schema(3, 0)):
+        walk(s)
+    assert recall_schema(3)["properties"]["verdicts"]["items"]["properties"]["fact_index"]["enum"] == [1, 2, 3]
+    assert set(coverage_schema(0, 2)["properties"]) == {"asks"}
+
+
+def test_anthropic_payload_merges_effort_and_schema(monkeypatch):
+    import httpx
+
+    from src.core import anthropic_provider
+
+    sent = {}
+
+    async def fake_post(url, headers=None, json=None):
+        sent.update(json)
+        return httpx.Response(200, json={"content": [{"type": "text", "text": "{}"}], "usage": {}})
+
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "k")
+    monkeypatch.setattr(anthropic_provider.client, "post", fake_post)
+    asyncio.run(anthropic_provider.generate("p", effort="medium", json_schema={"type": "object"}))
+    assert sent["output_config"] == {"effort": "medium",
+                                     "format": {"type": "json_schema", "schema": {"type": "object"}}}
+
+
+def test_schemas_put_reasoning_before_verdict():
+    from src.core.eval.binary_judge import FAITHFULNESS_SCHEMA, GATE_SCHEMA, coverage_schema
+
+    def order(s):
+        return list(s["properties"])
+
+    item = coverage_schema(2, 1)["properties"]["facts"]["items"]
+    assert order(item) == ["fact_index", "reasoning", "conveyed"]
+    assert order(FAITHFULNESS_SCHEMA["properties"]["claims"]["items"]) == ["claim", "reasoning", "supported"]
+    assert order(GATE_SCHEMA) == ["reasoning", "addresses_question"]

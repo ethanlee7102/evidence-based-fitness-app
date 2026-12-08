@@ -64,8 +64,25 @@ class Config:
     # - JUDGE_MODEL: the eval judge, pinned separately from LLM_MODEL so a
     #   generator swap can't silently change the judge (which is what the Dec
     #   2026 gemini-2.5-flash reroute did). A judge change = a new baseline.
-    JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "gemini-4-hydrogen")
+    #   Dec 2026 (eval v3, ROADMAP #37): Claude Haiku 5.5 @ medium effort with structured
+    #   (reasoning-first) outputs replaced Gemini 4 Hydrogen @ low: a different model
+    #   family from the generator, free Anthropic credits, 0 parse failures; coverage
+    #   verdicts agree with Hydrogen 91-96% (kappa 0.82-0.91), planted errors caught
+    #   28/30. JUDGE_MODEL=gemini-4-hydrogen reverts (JUDGE_THINKING_LEVEL applies then).
+    JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "claude-haiku-5-5")
     JUDGE_THINKING_LEVEL: str = os.getenv("JUDGE_THINKING_LEVEL", "low")
+    # Effort for Claude judges (`--judge-model claude-*`): output_config.effort, one of
+    # low|medium|high|xhigh|max. "" = the model's default (medium on Claude Haiku 5.5).
+    # Pinned explicitly (a model-default change must not move the baseline); high
+    # tested no better than medium. Part of the pinned judge configuration.
+    JUDGE_EFFORT: str = os.getenv("JUDGE_EFFORT", "medium").strip().lower()
+    # Gemini service tier for NON-streaming calls (eval runs: answer capture, judge). "" =
+    # standard. "flex" = half price, but best-effort: each call can take minutes and may be
+    # shed with 429/503 (Gemini Flex inference, preview). EVAL ONLY: never set it for the
+    # API server. The chat streams its answers (streaming never sends a tier), but its
+    # follow-up query rewrite and session titles use non-streaming calls and would stall.
+    # Set it only on the command line of an eval script: GEMINI_SERVICE_TIER=flex python -m ...
+    GEMINI_SERVICE_TIER: str = os.getenv("GEMINI_SERVICE_TIER", "").strip().lower()
 
     # Anthropic: the retrieval query rewriter (chat path) and the eval cross-validation
     # judge. Never required at startup: without a key the rewriter is skipped and

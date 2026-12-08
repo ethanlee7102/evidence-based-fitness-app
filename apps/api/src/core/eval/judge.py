@@ -120,6 +120,7 @@ async def _generate_with_retry(
     judge_model: str | None = None,
     max_retries: int = 3,
     temperature: float = 0.0,
+    json_schema: dict | None = None,
 ) -> str:
     """Generate with retry on transient transport errors (429 + 5xx).
 
@@ -131,10 +132,14 @@ async def _generate_with_retry(
     falls back to `config.JUDGE_MODEL` — pinned separately from the generator
     (`config.LLM_MODEL`) so a generator swap never silently changes the judge.
 
-    Gemini judges run at `config.JUDGE_THINKING_LEVEL`, part of the pinned judge
-    configuration. Claude judges get no `temperature` (current Claude models
+    Gemini judges run at `config.JUDGE_THINKING_LEVEL`, Claude judges at
+    `config.JUDGE_EFFORT`; both are part of the pinned judge configuration. Claude judges get no `temperature` (current Claude models
     reject sampling params); their parse-retry diversity comes from sampling
     under adaptive thinking instead of a temperature nudge.
+
+    `json_schema` is sent to Claude judges only (structured outputs: the reply is always
+    valid JSON of that shape). Gemini judges ignore it, so the pinned Gemini judge's
+    requests stay byte-identical and its results comparable.
     """
     delays = [2.0, 5.0, 10.0]
     model = judge_model or config.JUDGE_MODEL
@@ -148,6 +153,8 @@ async def _generate_with_retry(
                     system=system,
                     max_tokens=_JUDGE_MAX_TOKENS,
                     model=model,
+                    effort=config.JUDGE_EFFORT or None,
+                    json_schema=json_schema,
                 )
             return await llm_provider.generate(
                 prompt=prompt,
@@ -185,6 +192,7 @@ async def _generate_and_parse(
     system: str,
     parse_fn,
     judge_model: str | None = None,
+    json_schema: dict | None = None,
 ):
     """Generate a judge response and parse it, regenerating on parse failure.
 
@@ -200,7 +208,7 @@ async def _generate_and_parse(
     last_err: JudgeParseError | None = None
     for attempt, temperature in enumerate(_PARSE_RETRY_TEMPERATURES):
         response = await _generate_with_retry(
-            prompt, system, judge_model, temperature=temperature
+            prompt, system, judge_model, temperature=temperature, json_schema=json_schema
         )
         try:
             return parse_fn(response)

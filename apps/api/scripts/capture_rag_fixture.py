@@ -40,7 +40,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-DEFAULT_DATASET = Path(__file__).resolve().parent.parent / "tests" / "eval" / "test_dataset.json"
+DEFAULT_DATASET = Path(__file__).resolve().parent.parent / "tests" / "eval" / "test_dataset_v3.json"
 DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "results" / "rag_outputs_fixture.json"
 
 # Match the custom runner's inter-case rate limit (Gemini-friendly).
@@ -85,6 +85,19 @@ def parse_args() -> argparse.Namespace:
         "freeze a reranked POOL that cap variants can be applied to offline, noise-free).",
     )
     parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        help="Cases captured at once (default 1 = sequential with --inter-case-delay). "
+        "Use ~8 with GEMINI_SERVICE_TIER=flex, where a single call can take minutes.",
+    )
+    parser.add_argument(
+        "--category-filter",
+        action="store_true",
+        help="Restrict retrieval to each case's category (off by default, like the chat "
+        "with no category picked; v3 gold often sits outside the case's category).",
+    )
+    parser.add_argument(
         "--inter-case-delay",
         type=float,
         default=INTER_CASE_DELAY,
@@ -101,6 +114,7 @@ async def capture_case(
     cap_margin: float | None = None,
     cap_normalize: bool = False,
     top_n: int | None = None,
+    category_filter: bool = False,
 ) -> dict:
     """Run the RAG pipeline for one case and build a fixture entry.
 
@@ -110,23 +124,22 @@ async def capture_case(
     """
     question = test_case["question"]
     category = test_case.get("category")
+    retrieval_category = category if category_filter else None
+    # Pass the whole test case through (v3 cases carry gold ids, asks, stratum), so the
+    # fixture alone is enough to judge it.
+    meta = {k: v for k, v in test_case.items() if not k.startswith("_")}
 
     if retrieval_only:
         retr = await retrieve_reranked(
             question,
             top_n=top_n,
-            category=category,
+            category=retrieval_category,
             per_paper_cap=per_paper_cap,
             cap_margin=cap_margin,
             cap_normalize=cap_normalize,
         )
         return {
-            "id": test_case["id"],
-            "question": question,
-            "category": category,
-            "expected_facts": test_case.get("expected_facts", []),
-            "difficulty": test_case.get("difficulty", "unknown"),
-            "tags": test_case.get("tags", []),
+            **meta,
             "answer": "",  # no generation — generation metrics must be skipped (--metrics retrieval)
             "grounded": len(retr.chunks) > 0,
             "rewritten_query": None,
@@ -136,18 +149,14 @@ async def capture_case(
             "rerank_time_ms": round(retr.rerank_time_ms, 1),
             "generation_time_ms": 0.0,
             "chunks": [c.model_dump(mode="json") for c in retr.chunks],
+            "candidate_ids": retr.candidate_ids,
         }
 
-    rag_result = await _rag_query_with_retry(question, category)
+    rag_result = await _rag_query_with_retry(question, retrieval_category)
 
     return {
         # Pass-through test metadata (so consumers need only the fixture)
-        "id": test_case["id"],
-        "question": question,
-        "category": category,
-        "expected_facts": test_case.get("expected_facts", []),
-        "difficulty": test_case.get("difficulty", "unknown"),
-        "tags": test_case.get("tags", []),
+        **meta,
         # Frozen RAG outputs
         "answer": rag_result.answer,
         "grounded": rag_result.grounded,
@@ -159,6 +168,8 @@ async def capture_case(
         # Full chunk objects — custom judge rebuilds ChunkResponse(**c);
         # Ragas reads c["chunk_text"] as retrieved_contexts.
         "chunks": [c.model_dump(mode="json") for c in rag_result.chunks],
+        # The ranked candidate pool the top-k was cut from (for in-pool metrics).
+        "candidate_ids": rag_result.candidate_ids,
     }
 
 
@@ -171,32 +182,40 @@ async def main() -> None:
 
     print(f"\nCapturing RAG fixture for {len(dataset)} cases (model={config.LLM_MODEL})...\n")
     start = time.time()
-    entries: list[dict] = []
+    results: dict[str, dict] = {}
     failures: list[str] = []
+    sem = asyncio.Semaphore(max(1, args.concurrency))
 
-    for i, test_case in enumerate(dataset):
+    async def one(i: int, test_case: dict) -> None:
         case_id = test_case["id"]
-        try:
-            entry = await capture_case(
-                test_case,
-                args.retrieval_only,
-                args.per_paper_cap,
-                args.cap_margin,
-                args.cap_normalize,
-                args.top_n,
-            )
-            entries.append(entry)
-            print(
-                f"  [{case_id}] {len(entry['chunks'])} chunks, "
-                f"grounded={entry['grounded']}, answer={len(entry['answer'])} chars"
-            )
-        except Exception as e:  # noqa: BLE001 — capture is best-effort per case
-            logger.error(f"[{case_id}] capture failed: {e}")
-            failures.append(case_id)
+        async with sem:
+            try:
+                entry = await capture_case(
+                    test_case,
+                    args.retrieval_only,
+                    args.per_paper_cap,
+                    args.cap_margin,
+                    args.cap_normalize,
+                    args.top_n,
+                    args.category_filter,
+                )
+                results[case_id] = entry
+                print(
+                    f"  [{case_id}] {len(entry['chunks'])} chunks, "
+                    f"grounded={entry['grounded']}, answer={len(entry['answer'])} chars",
+                    flush=True,
+                )
+            except Exception as e:  # noqa: BLE001 — capture is best-effort per case
+                logger.error(f"[{case_id}] capture failed: {type(e).__name__}: {e}")
+                failures.append(case_id)
+            # Sequential runs keep the Gemini rate-limit pause; concurrent runs rely on
+            # the per-call retries instead (as the eval runner does).
+            if args.concurrency <= 1 and not args.retrieval_only and i < len(dataset) - 1:
+                await asyncio.sleep(args.inter_case_delay)
 
-        # Generation needs the Gemini rate-limit pause; retrieval-only doesn't.
-        if not args.retrieval_only and i < len(dataset) - 1:
-            await asyncio.sleep(args.inter_case_delay)
+    await asyncio.gather(*(one(i, tc) for i, tc in enumerate(dataset)))
+    # Dataset order, regardless of completion order.
+    entries = [results[tc["id"]] for tc in dataset if tc["id"] in results]
 
     fixture = {
         "metadata": {
@@ -216,6 +235,8 @@ async def main() -> None:
             "captured_cases": len(entries),
             "failed_cases": len(failures),
             "failed_ids": failures,
+            "gemini_service_tier": config.GEMINI_SERVICE_TIER or "standard",
+            "category_filter": args.category_filter,
         },
         "cases": entries,
     }
