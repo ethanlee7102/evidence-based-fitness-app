@@ -105,6 +105,7 @@ def test_standard_tier_sends_no_service_tier(monkeypatch):
         sent.update(json=json, timeout=timeout)
         return _ok()
 
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")  # CI has no key
     monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "")
     monkeypatch.setattr(llm_provider.client, "post", fake_post)
     assert asyncio.run(llm_provider.generate("q")) == "hi"
@@ -121,6 +122,7 @@ def test_flex_sets_tier_long_timeout_and_retries_shed_requests(monkeypatch):
     async def no_sleep(_):
         return None
 
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")  # CI has no key
     monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "flex")
     monkeypatch.setattr(llm_provider.client, "post", fake_post)
     monkeypatch.setattr(llm_provider.asyncio, "sleep", no_sleep)
@@ -135,6 +137,7 @@ def test_flex_gives_up_after_retries(monkeypatch):
     async def no_sleep(_):
         return None
 
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")  # CI has no key
     monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "flex")
     monkeypatch.setattr(llm_provider.client, "post", fake_post)
     monkeypatch.setattr(llm_provider.asyncio, "sleep", no_sleep)
