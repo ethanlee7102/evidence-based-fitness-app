@@ -60,3 +60,38 @@ retrieved but ranked out of the top 5.
 See the protocol, section "Running the v3 eval". A full run on the Gemini Flex tier
 (`GEMINI_SERVICE_TIER=flex`, eval scripts only) costs ~$1.30 Gemini (answers) + ~$1 Voyage + ~$0.25
 Anthropic (judge); cheap prompt trials on frozen passages: `scripts/prompt_trial.py`.
+
+## Improvement 1: 10 passages + per-part "research doesn't cover this" (shipped Dec 2026)
+Config: `RERANK_TOP_N` 5 → 10, `RERANK_PER_PAPER_CAP` 2 → 3, and `SYSTEM_PROMPT` rule 4 rewritten to check
+each part of the question against the sources and flag uncovered parts. Report: `run_v3_shipped_haiku.json`
+(fresh end-to-end run, hole-filled), canonical fixture `rag_outputs_fixture_v3_shipped.json`.
+
+Shipped minus previous config, paired per case, all 100 questions (Haiku judge):
+| answer score | facts | gaps acknowledged | gold hit | in-pool | faithfulness |
+|---|---|---|---|---|---|
+| **+8.7 ±2.5** (42 better / 18 worse) | +5.4 ±2.8 | +15.1 ±4.1 | +11.2 ±2.3 | −1.1 ±1.2 | −0.1 ±1.6 |
+
+| Answer score | Before | After |
+|---|---|---|
+| All | 50.3% | 58.1% |
+| Direct | 63.6% | 69.2% |
+| Personal | 47.8% | 58.3% |
+| Partial | 42.3% | 46.8% |
+| No-study | 70.0% | 85.0% |
+
+How it was found:
+- Rank diagnostic on the baseline: for ~13% of facts the best gold passage sat at ranks 6–10 or was cut by the
+  per-paper cap. 10 passages alone (cap 3): gold reaching the generator +13.5 pts, facts in answers +8.5, but
+  the bot stopped flagging uncovered parts (−15.8): with more loosely related passages it answered them instead.
+  Net answer score flat (Gemini Hydrogen judge, before the judge switch).
+- Prompt fix tuned cheaply on frozen passages (`scripts/prompt_trial.py`): four rule-4 variants developed on
+  half A of a stratified split, checked on half B. The chosen variant (honesty +21, facts −5 vs the old prompt
+  on half B) beat a stricter one that didn't generalise and a lean one that lost most of the honesty gain.
+  Half B informed that choice, so the full-set run above is the result to cite.
+- Cross-check under the previous judge (Gemini 4 Hydrogen): answer +6.6 ±2.2, same direction. Hydrogen's
+  faithfulness −3.4 came from sentences labelled "General advice (not from the research)", which the current
+  judge's rules exempt.
+
+Known costs and limits: per-part honesty instructions cost some facts whatever the wording; the generator
+often states hedged findings more firmly than its sources (visible in faithfulness, unchanged by this
+change; a candidate prompt fix). ~5k more generator input tokens per answer (~$0.002).
