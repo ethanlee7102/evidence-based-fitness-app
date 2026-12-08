@@ -113,6 +113,10 @@ class RetrievalResult:
     # attempt still has rewrite_time_ms > 0 (how long the request waited for it).
     retrieval_rewrite: str | None = None
     rewrite_time_ms: float = 0.0
+    # Chunk ids of the whole ranked candidate pool `chunks` was cut from (reranked order;
+    # equal to the chunk ids on the vector-only path). Lets the eval tell a ranking miss
+    # (gold in the pool, not in the top-k) from a recall miss (gold not in the pool).
+    candidate_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -135,6 +139,7 @@ class RAGResult:
     grounded: bool
     retrieval_rewrite: str | None = None
     rewrite_time_ms: float = 0.0
+    candidate_ids: list[str] = field(default_factory=list)  # see RetrievalResult
 
 
 @dataclass

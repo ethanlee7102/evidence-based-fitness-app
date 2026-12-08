@@ -14,11 +14,11 @@ change shows up in the PR diff.
 
 from pathlib import Path
 
-# The shipped config: Gemini 4 Hydrogen (thinking low) + Voyage rerank-3 +
-# score-gated per-paper cap (sgnorm@0.15), captured 2026-12-02. Previous
-# canonical (rerank-2.5 + Gemini 2.5 Flash, 2026-06-29):
-# "rag_outputs_fixture_sgnorm015_full.json". Update this one line on a re-capture.
-CURRENT_FIXTURE = "rag_outputs_fixture_hydrogen_rerank3.json"
+# The shipped config on the eval v3 dataset (100 real questions): Gemini 4 Hydrogen
+# (thinking low) + query rewrite + Voyage rerank-3 + score-gated cap 2 -> top-5, captured
+# 2026-12-06 (unfiltered by category). Previous canonical (v1 dataset):
+# "rag_outputs_fixture_hydrogen_rerank3.json". Update this one line on a re-capture.
+CURRENT_FIXTURE = "rag_outputs_fixture_v3.json"
 
 # .../apps/api/src/core/eval/fixtures.py -> parents[3] == .../apps/api
 RESULTS_DIR = Path(__file__).resolve().parents[3] / "results"

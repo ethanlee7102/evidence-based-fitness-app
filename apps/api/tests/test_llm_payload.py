@@ -76,3 +76,74 @@ def test_api_key_never_in_url(monkeypatch):
         assert "SECRET-KEY-123" not in url
         assert "key=" not in url
     assert _gemini_headers()["x-goog-api-key"] == "SECRET-KEY-123"
+
+
+# --- Flex tier (eval only) ---------------------------------------------------
+
+import asyncio  # noqa: E402
+
+import httpx  # noqa: E402
+
+from src.core import llm_provider  # noqa: E402
+
+
+def _ok(text="hi"):
+    return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}],
+                                     "usageMetadata": {}})
+
+
+def test_payload_builder_never_sets_a_tier():
+    """The tier is added only by generate(); the shared builder (also used by the
+    streaming chat path) must never carry it."""
+    assert "service_tier" not in _build_gemini_payload("hello")
+
+
+def test_standard_tier_sends_no_service_tier(monkeypatch):
+    sent = {}
+
+    async def fake_post(url, headers=None, json=None, timeout=None):
+        sent.update(json=json, timeout=timeout)
+        return _ok()
+
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")  # CI has no key
+    monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "")
+    monkeypatch.setattr(llm_provider.client, "post", fake_post)
+    assert asyncio.run(llm_provider.generate("q")) == "hi"
+    assert "service_tier" not in sent["json"] and sent["timeout"] is None
+
+
+def test_flex_sets_tier_long_timeout_and_retries_shed_requests(monkeypatch):
+    calls = []
+
+    async def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append((json.get("service_tier"), timeout))
+        return httpx.Response(503, text="busy") if len(calls) < 3 else _ok("done")
+
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")  # CI has no key
+    monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "flex")
+    monkeypatch.setattr(llm_provider.client, "post", fake_post)
+    monkeypatch.setattr(llm_provider.asyncio, "sleep", no_sleep)
+    assert asyncio.run(llm_provider.generate("q")) == "done"
+    assert calls == [("flex", llm_provider.FLEX_TIMEOUT_S)] * 3
+
+
+def test_flex_gives_up_after_retries(monkeypatch):
+    async def fake_post(url, headers=None, json=None, timeout=None):
+        return httpx.Response(503, text="busy")
+
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")  # CI has no key
+    monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "flex")
+    monkeypatch.setattr(llm_provider.client, "post", fake_post)
+    monkeypatch.setattr(llm_provider.asyncio, "sleep", no_sleep)
+    try:
+        asyncio.run(llm_provider.generate("q"))
+    except RuntimeError as e:
+        assert "503" in str(e)
+    else:
+        raise AssertionError("expected RuntimeError")

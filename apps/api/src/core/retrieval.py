@@ -258,4 +258,5 @@ async def retrieve_reranked(
         rerank_time_ms=rerank_time_ms,
         retrieval_rewrite=rewrite.text if rewrite else None,
         rewrite_time_ms=rewrite_time_ms,
+        candidate_ids=[c.chunk_id for c in reranked],
     )

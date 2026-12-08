@@ -36,18 +36,23 @@ def eval_results():
 
     from src.core.eval.fixtures import current_fixture_path
     from src.core.eval.report import compute_aggregates
+    from src.core.eval.report_v3 import compute_v3_aggregates
     from src.core.eval.runner import EvalRunner
 
     with open(current_fixture_path()) as f:
         cases = json.load(f)["cases"]
 
+    # Lean judge (answer coverage + faithfulness + gate) with the pinned judge
+    # (config.JUDGE_MODEL / JUDGE_EFFORT), as in the v3 baselines; gold metrics are
+    # deterministic. Concurrent: the per-call retries handle rate limits.
     runner = EvalRunner(
-        min_delay=7.0,
         verbose=True,
-        inter_call_delay=5.0,
+        metrics="generation",
         fixture_map={c["id"]: c for c in cases},
+        concurrency=8,
     )
 
     report = asyncio.run(runner.run(cases))
     report = compute_aggregates(report)
+    report = compute_v3_aggregates(report)
     return report

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from collections.abc import AsyncGenerator
@@ -13,6 +14,13 @@ GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 # Shared client — reuses TCP connections across calls.
 # Cleaned up via FastAPI lifespan hook in app.py.
 client = httpx.AsyncClient(timeout=60.0)
+
+# Flex tier (config.GEMINI_SERVICE_TIER == "flex", eval only): a call can take 1-15 min and
+# may be shed with 429/503 under load, and nothing falls back to standard automatically.
+# So flex calls get a long timeout and their own retries with long backoff.
+FLEX_TIMEOUT_S = 900.0
+FLEX_RETRY_DELAYS_S = (30.0, 60.0, 120.0, 240.0)
+_FLEX_RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
 def _gemini_url(stream: bool = False, model: str | None = None) -> str:
@@ -108,6 +116,26 @@ def _build_gemini_payload(
     return payload
 
 
+async def _post_flex(url: str, payload: dict) -> httpx.Response:
+    """POST on the flex tier: long timeout, and retries with long backoff on shed/overload
+    statuses and timeouts. Returns the last response (the caller raises on non-200)."""
+    for attempt, delay in enumerate((*FLEX_RETRY_DELAYS_S, None)):
+        try:
+            response = await client.post(
+                url, headers=_gemini_headers(), json=payload, timeout=FLEX_TIMEOUT_S
+            )
+            if response.status_code not in _FLEX_RETRY_STATUS or delay is None:
+                return response
+            reason = f"HTTP {response.status_code}"
+        except httpx.TimeoutException as e:
+            if delay is None:
+                raise
+            reason = type(e).__name__
+        logger.warning(f"Gemini flex call failed ({reason}), retry {attempt + 1} in {delay:.0f}s")
+        await asyncio.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 async def generate(
     prompt: str,
     system: str | None = None,
@@ -135,13 +163,19 @@ async def generate(
     if not config.GOOGLE_API_KEY:
         raise ValueError("GOOGLE_API_KEY not configured")
 
-    response = await client.post(
-        _gemini_url(stream=False, model=model),
-        headers=_gemini_headers(),
-        json=_build_gemini_payload(
-            prompt, system, temperature, max_tokens, messages, thinking_level
-        ),
+    payload = _build_gemini_payload(
+        prompt, system, temperature, max_tokens, messages, thinking_level
     )
+    flex = config.GEMINI_SERVICE_TIER == "flex"
+    if flex:
+        payload["service_tier"] = "flex"
+        response = await _post_flex(_gemini_url(stream=False, model=model), payload)
+    else:
+        response = await client.post(
+            _gemini_url(stream=False, model=model),
+            headers=_gemini_headers(),
+            json=payload,
+        )
 
     if response.status_code != 200:
         raise RuntimeError(

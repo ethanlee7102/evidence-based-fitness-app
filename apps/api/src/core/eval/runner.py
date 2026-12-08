@@ -6,6 +6,11 @@ Gemini rate limits (free tier: 20 RPD; paid tier: 2000 RPD).
 Uses the binary/decomposed judge (`binary_judge.py`): four LLM calls per scored
 case (recall, relevancy+precision shared, faithfulness, answer-relevancy gate),
 each a proportion in [0, 1] computed from binary atoms — or `None` when errored.
+
+v3 cases (expected facts with gold chunk ids, `uncovered_asks`) also get a `v3`
+block: deterministic gold-chunk metrics (`gold.py`: hit@k, in-pool) and one more
+judge call for answer coverage (facts conveyed, uncovered asks acknowledged). That
+call also runs for no-fact cases, where acknowledging the gap IS the expected answer.
 """
 
 import asyncio
@@ -17,7 +22,9 @@ from src.core.eval.binary_judge import (
     SCORED_METRICS,
     BinaryJudgeResult,
     judge_all_binary,
+    judge_coverage,
 )
+from src.core.eval.gold import case_gold, fact_texts, has_gold
 from src.schema.rag import ChunkResponse, RAGResult
 from src.utils.config import config
 
@@ -37,6 +44,8 @@ class EvalTestResult:
     overall_score: float | None = None
     rag_result: dict | None = None
     error: str | None = None
+    stratum: str | None = None
+    v3: dict | None = None  # {"gold": CaseGold dict, "coverage": CoverageResult dict}
 
 
 async def _rag_query_with_retry(
@@ -90,6 +99,9 @@ def _rag_result_from_fixture(entry: dict, query: str) -> RAGResult:
         generation_time_ms=entry.get("generation_time_ms", 0.0),
         model=entry.get("model", config.LLM_MODEL),
         grounded=entry.get("grounded", len(chunks) > 0),
+        retrieval_rewrite=entry.get("retrieval_rewrite"),
+        # Older fixtures recorded no pool: in-pool metrics are then n/a, not 0.
+        candidate_ids=entry.get("candidate_ids") or [],
     )
 
 
@@ -106,6 +118,9 @@ def _rag_result_to_dict(result: RAGResult) -> dict:
         "generation_time_ms": round(result.generation_time_ms, 1),
         "model": result.model,
         "rewritten_query": result.rewritten_query,
+        "retrieval_rewrite": result.retrieval_rewrite,
+        "chunk_ids": [c.chunk_id for c in result.chunks],
+        "candidate_ids": result.candidate_ids,
     }
 
 
@@ -151,6 +166,7 @@ class EvalRunner:
         metrics: str | None = None,
         fixture_map: dict | None = None,
         concurrency: int = 1,
+        category_filter: bool = False,
     ):
         self.min_delay = min_delay
         self.verbose = verbose
@@ -166,14 +182,46 @@ class EvalRunner:
         # The per-call pacing was a free-tier RPM workaround; under bounded
         # concurrency it is redundant, so drop it when running concurrently.
         self.inter_call_delay = 0.0 if self.concurrency > 1 else inter_call_delay
+        # Restrict retrieval to the case's category. Off by default: the chat sends a
+        # category only when the user picks one, and v3 gold often sits in another
+        # category than the case's label (159 of 377 facts), so a filter would hide it.
+        self.category_filter = category_filter
+
+    def _v3_block(self, test_case: dict, rag_result: RAGResult) -> dict | None:
+        """Deterministic gold metrics for a v3 case (None for a v1 case)."""
+        if not (has_gold(test_case) or "uncovered_asks" in test_case):
+            return None
+        block: dict = {}
+        if has_gold(test_case):
+            block["gold"] = case_gold(
+                test_case,
+                top_ids=[c.chunk_id for c in rag_result.chunks],
+                pool_ids=rag_result.candidate_ids,
+            ).to_dict()
+        return block
+
+    async def _add_coverage(self, block: dict | None, test_case: dict, rag_result: RAGResult) -> None:
+        """Answer-coverage judge call (generation group) into the v3 block."""
+        if block is None or self.metrics == "retrieval":
+            return
+        coverage = await judge_coverage(
+            question=test_case["question"],
+            facts=fact_texts(test_case.get("expected_facts")),
+            asks=test_case.get("uncovered_asks") or [],
+            answer=rag_result.answer,
+            judge_model=self.judge_model,
+        )
+        if coverage is not None:
+            block["coverage"] = coverage.to_dict()
 
     async def evaluate_single(self, test_case: dict) -> EvalTestResult:
         """Evaluate a single test case: RAG query + judge scoring."""
         case_id = test_case["id"]
         question = test_case["question"]
         category = test_case.get("category")
-        expected_facts = test_case.get("expected_facts", [])
-        difficulty = test_case.get("difficulty", "unknown")
+        expected_facts = fact_texts(test_case.get("expected_facts"))
+        stratum = test_case.get("stratum")
+        difficulty = test_case.get("difficulty") or "unknown"
         tags = test_case.get("tags", [])
         # A case is out-of-scope when tagged OR carrying zero expected_facts (same
         # definition as deterministic_checks.check_refusal). The 0-fact clause also
@@ -190,11 +238,15 @@ class EvalRunner:
             if fixture_entry is not None:
                 rag_result = _rag_result_from_fixture(fixture_entry, query=question)
             else:
-                rag_result = await _rag_query_with_retry(question, category)
+                rag_result = await _rag_query_with_retry(
+                    question, category if self.category_filter else None
+                )
             rag_dict = _rag_result_to_dict(rag_result)
+            v3 = self._v3_block(test_case, rag_result)
 
             # For out-of-scope questions, just check grounded flag
             if is_oos:
+                await self._add_coverage(v3, test_case, rag_result)
                 if self.verbose:
                     grounded = rag_result.grounded
                     print(f"         OOS → grounded={grounded}")
@@ -208,6 +260,8 @@ class EvalRunner:
                     overall_score=None,
                     rag_result=rag_dict,
                     error=None,
+                    stratum=stratum,
+                    v3=v3,
                 )
 
             # 2. Run binary judge scoring (up to 4 calls: recall,
@@ -223,6 +277,7 @@ class EvalRunner:
                 metrics=self.metrics,
             )
 
+            await self._add_coverage(v3, test_case, rag_result)
             scores_dict = judge_result.to_dict()
             overall = _compute_overall(scores_dict, self.metrics)
 
@@ -240,9 +295,14 @@ class EvalRunner:
                 overall_score=overall,
                 rag_result=rag_dict,
                 error=None,
+                stratum=stratum,
+                v3=v3,
             )
 
         except Exception as e:
+            # Some exceptions (e.g. network timeouts) have an empty message; an empty
+            # error string would read as "no error" downstream, so always name the type.
+            e = RuntimeError(f"{type(e).__name__}: {e}")
             logger.error(f"[{case_id}] Error: {e}")
             if self.verbose:
                 print(f"         ERROR: {e}")
@@ -253,6 +313,7 @@ class EvalRunner:
                 difficulty=difficulty,
                 tags=tags,
                 error=str(e),
+                stratum=stratum,
             )
 
     async def _run_sequential(self, dataset: list[dict]) -> list[EvalTestResult]:
@@ -306,8 +367,13 @@ class EvalRunner:
                 # judge thinking-level change means a new baseline, not a regression.
                 "judge_thinking_level": (
                     None
-                    if (self.judge_model or "").startswith("claude-")
+                    if (self.judge_model or config.JUDGE_MODEL).startswith("claude-")
                     else config.JUDGE_THINKING_LEVEL
+                ),
+                "judge_effort": (
+                    (config.JUDGE_EFFORT or "model default")
+                    if (self.judge_model or config.JUDGE_MODEL).startswith("claude-")
+                    else None
                 ),
                 "rerank_model": config.RERANK_MODEL if config.RERANK_ENABLED else None,
                 "top_k": config.RAG_TOP_K,
@@ -319,18 +385,22 @@ class EvalRunner:
                 "metrics_filter": self.metrics,
                 "concurrency": self.concurrency,
                 "from_fixture": self.fixture_map is not None,
+                "category_filter": self.category_filter,
+                "gemini_service_tier": config.GEMINI_SERVICE_TIER or "standard",
             },
             "results": [
                 {
                     "id": r.id,
                     "question": r.question,
                     "category": r.category,
+                    "stratum": r.stratum,
                     "difficulty": r.difficulty,
                     "tags": r.tags,
                     "scores": r.scores,
                     "overall_score": r.overall_score,
                     "rag_result": r.rag_result,
                     "error": r.error,
+                    "v3": r.v3,
                 }
                 for r in results
             ],
