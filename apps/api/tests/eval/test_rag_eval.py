@@ -11,20 +11,20 @@ and excluded from CI: a regression tripwire run on demand.
 
 import pytest
 
-# Set ~0.10 below the v3 baseline of the shipped config under the pinned judge
-# (results/run_v3_production_haiku.json, 2026-12-07):
-#   answer 0.503 / facts 0.488 / uncovered asks 0.537 / honest refusal 0.583 (7/12) /
-#   gold hit 0.464 / faithfulness 0.854 / gate 1.0.
+# Set ~0.10 below the v3 shipped baseline under the pinned judge
+# (results/run_v3_shipped_haiku.json, 2026-12-07):
+#   answer 0.581 / facts 0.537 / uncovered asks 0.683 / honest refusal 0.75 (9/12) /
+#   gold hit 0.581 / faithfulness 0.853 / gate 1.0.
 # Faithfulness under Haiku counts over-claiming (answer more certain than its source), so
 # its absolute level is lower than the old Hydrogen judge's; compare it between configs.
 V3_THRESHOLDS = {
-    "answer_score": 0.40,
-    "fact_coverage": 0.39,
-    "uncovered_ack": 0.44,
-    "gold_hit": 0.37,
+    "answer_score": 0.48,
+    "fact_coverage": 0.44,
+    "uncovered_ack": 0.58,
+    "gold_hit": 0.48,
 }
 FAITHFULNESS_MIN = 0.75
-HONEST_REFUSAL_MIN = 0.40  # 12 no-study cases: ±14 pts per run, so a wide margin
+HONEST_REFUSAL_MIN = 0.50  # 12 no-study cases: ±13 pts per run, so a wide margin
 GATE_MIN_PASS_RATE = 0.95
 MAX_COVERAGE_ERRORS = 3  # the judge occasionally repeats an index; parse retries, then errors
 
