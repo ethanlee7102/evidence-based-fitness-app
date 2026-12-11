@@ -4,7 +4,8 @@ Runs `src/core/eval/deterministic_checks` (refusal grounding, citation-presence/
 format, report-only verbatim copy) plus the item-1 citation-validity check over a
 captured RAG-output fixture and prints one combined report:
 
-    - refusal:  OOS cases that failed to refuse; answerable cases that falsely refused
+    - refusal:  answerable cases that were refused outright (no-study cases are
+                scored by the judge's honest-refusal rate instead)
     - format:   grounded answers missing any [Author, Year] citation
     - verbatim: longest-copied-span distribution + cases over the threshold (report-only)
     - citation: ungrounded [Author, Year] citations (from item 1)
@@ -33,7 +34,7 @@ def measure(fixture_path: Path, verbatim_threshold: int) -> dict:
     data = json.loads(fixture_path.read_text())
     cases = data["cases"]
 
-    refusal_failures = []          # OOS answered, or answerable falsely refused
+    refusal_failures = []          # answerable case refused outright
     format_failures = []           # grounded answer with no citation
     citation_failures = []         # cases with ≥1 ungrounded citation
     verbatim_flagged = []          # copied span >= threshold (report-only)
@@ -102,12 +103,13 @@ def _print(r: dict) -> None:
     print("-" * 72)
 
     rf = r["refusal"]
-    print(f"REFUSAL   ({rf['oos_cases']} OOS cases)")
+    print(f"REFUSAL   ({r['cases_total'] - rf['oos_cases']} answerable cases; "
+          f"{rf['oos_cases']} no-study cases are scored by the judge)")
     if rf["failures"]:
         for f in rf["failures"]:
             print(f"    FAIL [{f['id']}] {f['failure']}")
     else:
-        print("    ok — OOS refused, answerable questions answered")
+        print("    ok — no answerable question was refused outright")
 
     fm = r["format"]
     print(f"FORMAT    ({fm['grounded_cases']} grounded answers require a citation)")
