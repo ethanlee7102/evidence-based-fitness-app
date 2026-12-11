@@ -117,6 +117,12 @@ class RetrievalResult:
     # equal to the chunk ids on the vector-only path). Lets the eval tell a ranking miss
     # (gold in the pool, not in the top-k) from a recall miss (gold not in the pool).
     candidate_ids: list[str] = field(default_factory=list)
+    # LLM relevance check (relevance_check.py). retrieval_asks: the question's asks (None:
+    # check off or the split failed). relevance_applied: the final chunks were chosen by
+    # the grades (False: check off or failed -> the reranker's own selection).
+    retrieval_asks: list[str] | None = None
+    relevance_applied: bool = False
+    relevance_time_ms: float = 0.0
 
 
 @dataclass
@@ -140,6 +146,9 @@ class RAGResult:
     retrieval_rewrite: str | None = None
     rewrite_time_ms: float = 0.0
     candidate_ids: list[str] = field(default_factory=list)  # see RetrievalResult
+    retrieval_asks: list[str] | None = None                 # see RetrievalResult
+    relevance_applied: bool = False
+    relevance_time_ms: float = 0.0
 
 
 @dataclass

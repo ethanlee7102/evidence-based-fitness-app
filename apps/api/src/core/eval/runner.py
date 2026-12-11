@@ -102,6 +102,9 @@ def _rag_result_from_fixture(entry: dict, query: str) -> RAGResult:
         retrieval_rewrite=entry.get("retrieval_rewrite"),
         # Older fixtures recorded no pool: in-pool metrics are then n/a, not 0.
         candidate_ids=entry.get("candidate_ids") or [],
+        retrieval_asks=entry.get("retrieval_asks"),
+        relevance_applied=entry.get("relevance_applied", False),
+        relevance_time_ms=entry.get("relevance_time_ms", 0.0),
     )
 
 
@@ -121,6 +124,9 @@ def _rag_result_to_dict(result: RAGResult) -> dict:
         "retrieval_rewrite": result.retrieval_rewrite,
         "chunk_ids": [c.chunk_id for c in result.chunks],
         "candidate_ids": result.candidate_ids,
+        "retrieval_asks": result.retrieval_asks,
+        "relevance_applied": result.relevance_applied,
+        "relevance_time_ms": round(result.relevance_time_ms, 1),
     }
 
 

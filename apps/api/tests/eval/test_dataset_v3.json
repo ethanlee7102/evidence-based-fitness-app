@@ -97,14 +97,23 @@
    "0320f56d-1791-4acd-839c-61abf658fb67",
    "0a5fd722-543a-4ca6-b1bb-0e17be1839f2",
    "107b9235-aa15-4dd5-a2cd-09bd00b9eb94",
+   "23e5b73b-d020-4ffb-9974-15a04093d7e5",
    "246d6c9f-7362-49b0-9faa-def6e22c4234",
+   "2fdfd5d9-f86c-4973-9a10-d37b99595a6f",
    "428c193b-3662-4f59-b701-79947be74daf",
+   "54f25e61-a174-4810-aae5-4e35d18c1b4e",
+   "5bd89c84-8fee-4f1f-a51c-0d3f20463498",
    "63ce3c2e-da4f-4a57-9fe7-1b1ba5a67ec6",
+   "7a4429c0-607d-4979-bb8b-7e8f16de8e82",
    "7fea2cca-27e4-4089-a061-244eca623df5",
+   "89564feb-7395-473b-8fe2-1082ecbdfbdd",
    "8e015d56-34b9-4b6c-bdec-40ca118eb1cb",
    "b9d95866-12ea-4fa4-b98e-98b9ac42ee79",
+   "c18d0605-48b8-46cf-9e74-1bc8c5d984ed",
+   "d36d47e7-b42b-4040-962c-f4eb303850e7",
    "d500dae1-e91f-4dbc-975d-f7650b2dee7e",
    "dbfb44b4-6658-4158-a58e-b905a9e0de93",
+   "e6812efc-e54c-413e-a911-dfaf78e94e3d",
    "e7ef721d-67a9-4e27-87a6-668cfa1e27d1",
    "fb1f77a4-2946-4c95-ac26-05ef991db5de"
   ]
@@ -259,7 +268,23 @@
   "notes": "Unchanged from previous label (no review issues). Nothing addresses rib/sternum position, 'stacking' or cues for anterior pelvic tilt. Closest tangents: Laird 2014 (no clear lordosis/pelvic-tilt difference between people with and without back pain), Straub & Powers squat review; none states anything about a tucked sternum. A good answer should say the research does not cover it. | No change. The Laird 2014 chunk (714fcd1d) is tangential (back pain, not lifting, nothing on sternum/stacking), so it does not state an on-ask answer; fewer than 2 facts -> no_study_answer.",
   "confidence": "medium",
   "_key": "weightroom:1",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "0dc87073-fdd2-4882-b5a5-d24bba24a662",
+   "1eec057d-0366-4b9c-8ff7-5febd07fed25",
+   "22fe96e4-514d-4426-b5bf-2d98b2f11fab",
+   "2b2c21bd-cbc8-422f-ba7e-1899d3a19e29",
+   "33a3cfe2-281e-494f-9c86-8587f69c2bb2",
+   "36683c81-509c-42a0-9376-c3b883918d0d",
+   "387b2bf7-3653-4d07-8e27-a738c034ce85",
+   "49082351-e5bb-43d5-8327-2cac4688994a",
+   "61b16df7-cdb5-4aa2-b57d-c38618fa347a",
+   "6c399704-aa4a-4a2b-bb72-88a138fd7b5a",
+   "70116cd3-f009-4d92-9ad4-e06dbbabb719",
+   "714fcd1d-ac91-4e12-9e7f-3e275400d4c8",
+   "83b0396f-2c25-4aa8-b477-d2f6b87229ad",
+   "9dfa8b92-f7bb-4fa7-9d4e-789355cfe517",
+   "a647e4ed-15e3-4e0f-84cd-a6ec3894bcf4"
+  ]
  },
  {
   "id": "V3-HYP-001",
@@ -356,8 +381,11 @@
   "confidence": "medium",
   "_key": "strongerbyscience:1",
   "rejected_chunk_ids": [
+   "15d94795-8d55-4773-824f-a987e0bbae54",
    "27012a67-2790-481c-81bb-7b7a398a4179",
    "399404ba-20f2-4456-bf29-d0239640a050",
+   "39d196d4-ace3-4226-97fe-02462047ff39",
+   "524658d4-3981-4c5b-a375-e318487b4c34",
    "8879d0d4-753d-4eff-b2e8-a11d8f7c38ea",
    "93549c9e-441d-425c-a6bb-6f8295a20d98",
    "b5ebc832-b406-4709-9ab2-b96171bad2a1",
@@ -459,9 +487,15 @@
    "90c3a7b2-67b1-45ca-9cd3-57980338d4fc",
    "9205513c-d74b-4073-89c8-f56f710e8c9c",
    "923e4993-f9ea-4f00-97eb-621204e0bb66",
+   "9572856c-8e67-4b96-9c0d-bcf0e61bdfd4",
+   "a3b6d72b-df4c-43c8-85c8-bdbe3d03e3ea",
    "abefdec8-a0e0-4f90-9ab5-91db9992deb2",
+   "b95a724f-fc69-46fe-8b04-a26d256b04eb",
+   "c4b87848-7449-459e-a2c9-b0de3b26f70c",
    "cef9cbc0-4d5a-4874-a1ec-ee62e00dc4c9",
+   "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
    "e143a9fc-5dcc-45fe-a489-b958b3465454",
+   "ea9d7b06-c51f-44fd-a738-06d10c8c5947",
    "f29fd1c7-1fc8-430a-9971-d2f4cb578a30"
   ]
  },
@@ -499,9 +533,13 @@
     "ask": "Does dropping from 2x to 1x weekly frequency per muscle cost strength or muscle gains?",
     "supporting_chunk_ids": [
      "c1e70e84-ce66-465a-93d8-a4f7810feda6",
-     "86aead79-1c49-4d5e-bf03-65069a044dca"
+     "86aead79-1c49-4d5e-bf03-65069a044dca",
+     "f0e5c476-dfe1-46f3-b3f7-20ed04f2db73"
     ],
-    "independent_chunk_ids": []
+    "independent_chunk_ids": [],
+    "hole_filled_chunk_ids": [
+     "f0e5c476-dfe1-46f3-b3f7-20ed04f2db73"
+    ]
    },
    {
     "fact": "A 2024 meta-regression found strength gains increased with higher weekly training frequency, with diminishing returns.",
@@ -520,9 +558,13 @@
     "supporting_chunk_ids": [
      "1e536deb-cf44-4744-a342-c5c4777f7c5c",
      "01c980a9-8ab0-4fcc-be3b-c7445b9dff2f",
-     "86aead79-1c49-4d5e-bf03-65069a044dca"
+     "86aead79-1c49-4d5e-bf03-65069a044dca",
+     "0eded6a2-bc87-4451-9826-51833b299cdd"
     ],
-    "independent_chunk_ids": []
+    "independent_chunk_ids": [],
+    "hole_filled_chunk_ids": [
+     "0eded6a2-bc87-4451-9826-51833b299cdd"
+    ]
    },
    {
     "fact": "In powerlifters, a few heavy working sets per lift per week (sets of 1-5 reps) may be enough to meaningfully increase 1RM strength over roughly 6-12 weeks.",
@@ -556,11 +598,16 @@
   "rejected_chunk_ids": [
    "1185ab89-355d-49f0-99d8-53ac403fbf16",
    "178f9948-f15b-4856-b751-98c153e470b4",
+   "30c1dbfb-84eb-4e78-81cb-52183a279f0f",
    "4c7794d3-dee1-4b8f-8fb8-7a83c91a68f8",
+   "52059ae0-5e6e-4f8e-b4bc-eb75fd24b237",
+   "61cb1693-28c4-4735-8f3e-1c844ef05ef0",
    "7d02ca36-e067-4606-88b2-169b2602c957",
+   "8c0d95aa-39d9-462c-a6ac-86dfdaaadb8b",
    "8db9dc6c-79a6-4389-986c-ab9732cc4023",
    "8f8c4a1d-c66f-4fdb-b32a-fd839aa326d3",
    "99cd75dc-5e70-4dda-b55b-0425e6353979",
+   "adf9a2cb-3492-49bd-be57-d3c04e7f0103",
    "dd53e108-b3dd-41a1-81ba-a90a0a245be5",
    "f94daa91-ee38-44ed-b021-0772c741fafd"
   ]
@@ -656,11 +703,20 @@
   "_key": "nutrition:2",
   "rejected_chunk_ids": [
    "0de0158e-ec1a-4512-8f0e-bd7cb01fdf24",
+   "1b92e247-c2df-4ef6-bd9a-77114e728f2f",
+   "226f4925-6535-45ca-89ce-f07aea2d3596",
    "34f17240-3b4f-4d26-a7d3-ffeff6823a15",
+   "398588ff-0c96-4562-81e4-36908cea7acf",
+   "470b2b5f-540c-4020-9787-3e304878141b",
+   "8648adeb-d731-4749-9c4a-f1f10e900643",
+   "9ad4f933-80fa-42e1-bd66-013c674578fc",
    "a80d4185-f5de-4b19-9d3e-545d2d655fad",
+   "b83f549f-0576-42f8-ada9-bee079261985",
    "cc12aadf-c56c-4355-a71e-d30e0650150f",
+   "d38683b2-18a6-45d3-9a62-e4e010ba9fb0",
    "d3da97e2-6577-42cc-8f9d-6ca17d39aa33",
-   "e89ce053-8848-4b71-a0c1-53a3bed6878a"
+   "e89ce053-8848-4b71-a0c1-53a3bed6878a",
+   "ee7bdb88-f65b-4fe3-a919-05c50cd062a5"
   ]
  },
  {
@@ -742,12 +798,18 @@
    "067a3888-884e-4117-8b56-1940a606ea3a",
    "10413a93-95ec-47e2-af67-3b0d9d1d650e",
    "18d40bf7-cf6b-4d68-b46b-07d00223ef09",
+   "4c2387e3-262b-48e1-a12e-8dfbd8e88106",
    "5049f0c0-dd49-4885-8335-31caa0b6e190",
    "634475e4-b54f-4de4-9028-6a61bb27edec",
    "6f18165a-69f0-4b0f-95af-af9dcffdbe65",
+   "907e262a-b7fb-4202-a4fd-8613f883ac6f",
    "9efc00fe-2889-4c74-8a08-507699e5a8a1",
+   "9fecca96-e6ae-497d-bfeb-216e80240338",
+   "bc403b20-ada8-48be-b4a4-44170b07c6fd",
    "c17ddc3d-2f75-4cf4-ac01-f392bd424599",
-   "c701777f-f4f9-45f4-802d-a4b5eafb6780"
+   "c701777f-f4f9-45f4-802d-a4b5eafb6780",
+   "e5475fb6-436d-44e3-a14d-968dde9a9bbe",
+   "e6d68cd2-ebad-4eeb-8b53-ae08845a1f1b"
   ]
  },
  {
@@ -792,9 +854,13 @@
     "supporting_chunk_ids": [
      "0b5d29e1-6a26-4779-958a-85c981df0988",
      "9a674d69-e752-4971-a7c6-7e884fdef41a",
-     "06eb149d-9227-4f40-bb6a-0ce180faf84e"
+     "06eb149d-9227-4f40-bb6a-0ce180faf84e",
+     "cef55008-af82-426b-8dc0-318b4217be63"
     ],
-    "independent_chunk_ids": []
+    "independent_chunk_ids": [],
+    "hole_filled_chunk_ids": [
+     "cef55008-af82-426b-8dc0-318b4217be63"
+    ]
    },
    {
     "fact": "A systematic review found soy protein may increase lean mass during resistance training similarly to whey, though based on a limited number of trials.",
@@ -839,7 +905,10 @@
    "343b3ce8-21ba-47a9-873d-0b92585b660d",
    "6171e5b5-6c64-44a2-b3c4-3eee83dce14b",
    "669345a6-0e72-412e-9365-92a32fa53d01",
+   "66eeb55d-e4de-4fe6-9e68-87f2872ae9ae",
    "7b2bd24d-f3c2-4250-8caa-7fff54591ced",
+   "863ccf93-a219-4787-92f5-2de97fe9da2f",
+   "a47f8696-ccbd-40bc-9eaa-0f6384868e84",
    "a58fc3fc-e406-41db-8066-dcbbe35ad182",
    "c610b528-e3c9-4012-9001-4a695be3de40",
    "d0d6e826-829b-48a4-a215-21a422349cea"
@@ -867,7 +936,8 @@
      "4790522b-69b5-4f65-9a06-fd1d6b6a6651",
      "225aa3f5-b49d-44aa-a04f-f290da9ba721",
      "ac693836-152b-4f15-86ad-015c0496017d",
-     "f6752e6f-1cdd-4d15-a849-d35aa536edd9"
+     "f6752e6f-1cdd-4d15-a849-d35aa536edd9",
+     "66c069bb-fa67-4973-9fca-fcc73c026fb0"
     ],
     "independent_chunk_ids": [
      "f597a476-b95a-4341-bb56-4cb4168fc51b",
@@ -876,7 +946,8 @@
     ],
     "hole_filled_chunk_ids": [
      "ac693836-152b-4f15-86ad-015c0496017d",
-     "f6752e6f-1cdd-4d15-a849-d35aa536edd9"
+     "f6752e6f-1cdd-4d15-a849-d35aa536edd9",
+     "66c069bb-fa67-4973-9fca-fcc73c026fb0"
     ]
    },
    {
@@ -885,12 +956,16 @@
     "supporting_chunk_ids": [
      "7a4ec597-8cc6-48d3-a845-136916a8ddde",
      "3ef4bd3f-0d59-46d0-beb4-4883ab661eca",
-     "3cd19cf8-bbd4-48b5-8174-5b40200cb0ba"
+     "3cd19cf8-bbd4-48b5-8174-5b40200cb0ba",
+     "66c069bb-fa67-4973-9fca-fcc73c026fb0"
     ],
     "independent_chunk_ids": [
      "7a4ec597-8cc6-48d3-a845-136916a8ddde",
      "3ef4bd3f-0d59-46d0-beb4-4883ab661eca",
      "3cd19cf8-bbd4-48b5-8174-5b40200cb0ba"
+    ],
+    "hole_filled_chunk_ids": [
+     "66c069bb-fa67-4973-9fca-fcc73c026fb0"
     ]
    },
    {
@@ -950,7 +1025,9 @@
    "78cd5952-a4c8-4714-8208-318641d97a6b",
    "a218fb0a-561d-4c79-a058-1ac376d0e00f",
    "bccdf50a-d966-4772-a9c8-53b5b3cd6dbe",
-   "df7b4f70-3466-4f43-afa9-6f2cab0816bd"
+   "df7b4f70-3466-4f43-afa9-6f2cab0816bd",
+   "ef70e3cf-bf1d-42b5-ab93-6749856fd930",
+   "f56d96ef-9902-4494-839d-85ef450edc65"
   ]
  },
  {
@@ -1055,12 +1132,17 @@
    "1fee0c1d-ebf2-470a-82a8-4e65fd62b3e2",
    "23e4df32-abc6-4d59-b770-5a1e2169fb44",
    "50e5a281-8431-4f7a-b1c5-6d7d88d557bf",
+   "778fef4e-cf6f-4b51-86c4-ab4a6d8b1b28",
+   "87581a84-985b-4e3f-9b51-72cbd2f19e85",
    "87bf8826-3911-48a0-9ff4-87bf5d147fb3",
+   "8be46534-dcb5-4323-b172-ad7449a29caf",
    "a878657d-0119-4d42-9288-05fd795a5e33",
    "a88bb892-927b-4a7d-90f0-bdc10e415e88",
    "cc7cc7a1-6998-4821-9b25-b8135c1615e2",
+   "d4242a1e-2097-42f6-a090-d80d5cf141da",
    "e959a310-099b-4f02-a323-50105fe42d65",
-   "ea57dc74-493c-4c4a-9471-30f12038c3b3"
+   "ea57dc74-493c-4c4a-9471-30f12038c3b3",
+   "f4a079c4-0669-4d79-8dd1-c0e3a43699b9"
   ]
  },
  {
@@ -1084,9 +1166,13 @@
     "ask": "Can endurance training be combined with hypertrophy training without losing muscle growth?",
     "supporting_chunk_ids": [
      "526dc5e1-c361-4399-bed7-fb0b222167db",
-     "b3da2fe8-add4-4e8b-8157-bc13f88cd384"
+     "b3da2fe8-add4-4e8b-8157-bc13f88cd384",
+     "b4dafe65-9452-4f6b-a0db-a6b670d832b8"
     ],
-    "independent_chunk_ids": []
+    "independent_chunk_ids": [],
+    "hole_filled_chunk_ids": [
+     "b4dafe65-9452-4f6b-a0db-a6b670d832b8"
+    ]
    },
    {
     "fact": "At the muscle-fibre level, concurrent aerobic and strength training may have a small negative effect on fibre hypertrophy versus strength training alone, with preliminary evidence that running interferes more than cycling.",
@@ -1154,18 +1240,27 @@
   "confidence": "low",
   "_key": "strongerbyscience:4",
   "rejected_chunk_ids": [
+   "0eeab2a6-273c-4eb8-a1c0-a9b5b5588e92",
    "110530fa-5a59-4fbd-aa2e-f1932cf57054",
+   "3dbe960c-209d-4186-91d7-b6492c7e85c1",
    "41737d3f-1d38-4d8c-ba3a-8f5d8230dd7a",
+   "427443a1-79c3-4537-bc42-73d9c93f0412",
    "428c193b-3662-4f59-b701-79947be74daf",
    "4367a267-dedd-4ab4-92c1-0405a36966c7",
    "46feda6f-00f4-4201-89f6-7bf768726f74",
    "4d0c2b46-6e19-42ff-aff0-2f1d57e8d793",
    "73a992b9-a2c3-4afc-86be-78fe42f3efaa",
+   "86b729de-2ac6-4b97-8770-0a2bd3d9beed",
    "8d2036d0-3b72-4aaa-8bcf-82bd19d23c90",
    "a4f62d82-b345-4ffa-88b2-54ddcf7444c3",
    "a8acb8aa-c319-4614-bc65-bc6053c41a51",
+   "ac693836-152b-4f15-86ad-015c0496017d",
+   "b3857b9d-5db3-4243-b724-6554833a262d",
+   "bc34b393-f9ca-47af-bc79-77974106aa4a",
    "d4e3db9d-cf3f-46ac-865f-a7df926ac71f",
-   "db619c01-e667-47fe-8df8-e32d6e85a533"
+   "db619c01-e667-47fe-8df8-e32d6e85a533",
+   "e593ad8a-4d7b-4fbb-a6dd-860d11a39796",
+   "fc0bf0d5-ceb6-4f54-b6b1-d2c4e3b05e65"
   ]
  },
  {
@@ -1250,14 +1345,22 @@
   "_key": "bodybuilding:4",
   "rejected_chunk_ids": [
    "0c7d4730-9120-4ee1-9453-019d2e66cb48",
+   "27476ef3-7da0-4162-8552-ac6c1b9b2213",
+   "44a36bdf-4275-425d-a79b-4a9240747ca2",
    "4dab2852-c5d0-4896-b578-454d0248f20a",
+   "634ceeb7-a35c-4344-a70a-14b28d9accd2",
+   "778fef4e-cf6f-4b51-86c4-ab4a6d8b1b28",
+   "799cdea6-081b-46d3-8249-f3b76dac0721",
    "87abb2df-7de2-44f8-a4a2-176a20117707",
    "87f2dcc5-e8be-4afc-879e-6101c78a663b",
    "a0278ac5-815f-4e7c-8dde-2078025a6a5d",
    "a0286615-3a07-47c9-9aae-142fb7d97857",
+   "c3cbf636-ef0b-4487-bcc7-79faef408f2f",
    "c9e3489e-2e97-49c6-8425-d74c30fbf779",
    "d88cda03-795a-4d46-afb1-62ebe07cad46",
-   "e1813ecc-26da-42af-b733-52c6443b197a"
+   "e1813ecc-26da-42af-b733-52c6443b197a",
+   "f4a079c4-0669-4d79-8dd1-c0e3a43699b9",
+   "f8986335-f630-4d2b-b1d5-7ff88c7c0e57"
   ]
  },
  {
@@ -1342,9 +1445,14 @@
   "_key": "supplements:4",
   "rejected_chunk_ids": [
    "1b0e86e0-b663-4ebe-9bb5-dd2bdf012153",
+   "1ca60be5-29a4-485e-aab5-332a387b6908",
+   "1eba9180-d965-46ba-92f1-c0f9344a6861",
    "20db2088-5fe0-48d9-abfc-5080c24aea7d",
+   "4d8ba6ac-2895-4a90-9d69-f8442885235b",
    "5c633585-973f-4bc5-8c68-dbb3452d3c61",
    "64fb50e9-61fe-4f89-b307-1d89150f6fc7",
+   "837a73a7-d06c-4da7-87a7-bb41baf4293f",
+   "b43ec42e-7798-425a-8d40-c8ce8c2f8321",
    "c7a17325-9c34-433c-955d-fab64182917b",
    "ce12f5aa-ea2d-46fd-bdde-b958ccd2e602",
    "d196f1f9-27be-423b-a60f-d7a30562fcf0",
@@ -1435,14 +1543,24 @@
   "_key": "fitness:5",
   "rejected_chunk_ids": [
    "1185ab89-355d-49f0-99d8-53ac403fbf16",
+   "24f97d87-3798-4c94-a2d2-cd908bf6ec1c",
    "260f3e4c-9113-4e2f-be25-1164a59bb027",
    "261b77b2-64eb-4ba6-b71b-af7d4a0000bb",
    "28b9d134-9df4-4067-a883-57d923e13446",
+   "50e193dc-a4e3-44db-a9bf-16cbf1e7da75",
+   "67a4afe3-b9ad-4c12-90e3-ad5231a01201",
    "94750638-1a72-462c-b633-6ff11202012a",
    "9e91f862-3103-4e03-8b9b-9ebc8fab3d89",
    "a276872b-42a6-46d4-a635-01895fa3ad08",
+   "a505556f-6a65-4e46-bef7-abd39ac81f58",
+   "bfd7138a-10cb-42b3-9bed-831a49815b68",
+   "c3d31123-4497-4658-9473-f66a88cf2206",
    "deb5ff84-28da-4e64-b6ba-19068f6144c8",
-   "f99ea91f-504c-4716-a700-966702031172"
+   "e5a132e1-3fb6-4124-b6f5-d2312060b073",
+   "ed90a1d9-f600-4d40-ad6c-163ebee14c57",
+   "f786d235-b28e-4643-b8c1-2212bffcc7e9",
+   "f99ea91f-504c-4716-a700-966702031172",
+   "fef8990f-f90d-48f8-ad40-e73ad4303dba"
   ]
  },
  {
@@ -1493,11 +1611,17 @@
     "ask": "Why does a long-armed lifter feel T-bar rows only in the forearms and arms, and what changes (grip width, load, ROM) help?",
     "supporting_chunk_ids": [
      "a3647195-21cd-4f7a-b718-7316c208b1da",
-     "d0e88c6e-e4d6-4c3d-8769-4a4a51fb3e7d"
+     "d0e88c6e-e4d6-4c3d-8769-4a4a51fb3e7d",
+     "66d982ec-6388-4ebd-ab23-39788556e879",
+     "c7128f5c-fbab-4c5e-ae7f-85f17223e7f9"
     ],
     "independent_chunk_ids": [
      "a3647195-21cd-4f7a-b718-7316c208b1da",
      "d0e88c6e-e4d6-4c3d-8769-4a4a51fb3e7d"
+    ],
+    "hole_filled_chunk_ids": [
+     "66d982ec-6388-4ebd-ab23-39788556e879",
+     "c7128f5c-fbab-4c5e-ae7f-85f17223e7f9"
     ]
    },
    {
@@ -1535,16 +1659,19 @@
   "rejected_chunk_ids": [
    "0333a222-1846-42c3-b879-c78408c7ff35",
    "03d4140d-b69d-495d-96ef-5b6f5f1e6a9c",
+   "19d16465-e0ef-43a1-80d2-09cb1441cdf8",
    "2deebfdc-9e7a-4a1c-8431-135cbd363432",
    "399404ba-20f2-4456-bf29-d0239640a050",
    "4f53731d-b95a-425f-ad4a-172796ec2b6f",
    "5a77e8b2-0c9a-4d21-b54a-4adc319cc439",
    "5d5737fc-7d99-4cc6-b5e6-158d4274ceec",
    "812d9edf-8e93-4847-ab5a-6aecdd2f6c47",
+   "9264fef8-4ab9-46cb-ac2b-0ad569c5b72d",
    "93f55d15-8060-4e77-9e96-f22052a512b7",
    "b5ebc832-b406-4709-9ab2-b96171bad2a1",
    "e36ace32-ae50-4ca0-be8b-bfff4c80ae6b",
-   "f86d3e80-4d2c-45c0-9afa-c2b4b1be28d8"
+   "f86d3e80-4d2c-45c0-9afa-c2b4b1be28d8",
+   "f8986335-f630-4d2b-b1d5-7ff88c7c0e57"
   ]
  },
  {
@@ -1640,16 +1767,21 @@
   "_key": "strongerbyscience:5",
   "rejected_chunk_ids": [
    "15d19a52-735b-4132-8d11-b861c1d7b093",
+   "19211f6b-8a8a-4c3a-9245-c8cb13466833",
    "1c66d768-c1e9-4b0d-9607-a4d589b2b474",
    "2e793dd7-b1be-4caf-be13-a88945d46041",
+   "3dbe960c-209d-4186-91d7-b6492c7e85c1",
    "505fe057-4f3b-4311-a42a-f882681e83e8",
    "7c586ee1-dd5e-4ef9-8c6a-bb7c94c4bc50",
    "87f2dcc5-e8be-4afc-879e-6101c78a663b",
+   "a0b49d50-c4d2-4b34-802b-7e51e42b4346",
    "af1d4a1f-773b-4d34-9c2c-3eb5c5944496",
    "bd0e3c74-da4c-427b-8171-ed47cc82cba3",
+   "d78cc2a2-47c9-4f7b-a9fb-52b329d9c7d5",
    "d9084398-b3d9-42ff-84bc-8214bf227ca4",
    "eb7f4578-34af-40c0-bbd0-239a6bcf9fb4",
-   "fcdd4eef-2366-438a-b8f8-e64451b7b53a"
+   "fcdd4eef-2366-438a-b8f8-e64451b7b53a",
+   "fe45ae65-02c8-42b4-8690-aa900375f376"
   ]
  },
  {
@@ -1670,10 +1802,14 @@
     "fact": "Planned refeeds or diet breaks may support adherence and hunger management, but they do not consistently produce better fat loss than well-matched continuous energy restriction.",
     "ask": "After one off-plan day (a whole pizza), should the cut be restarted next week or should extra cardio be done to compensate?",
     "supporting_chunk_ids": [
-     "29c84ba7-e597-4e07-8f22-f5584edafa42"
+     "29c84ba7-e597-4e07-8f22-f5584edafa42",
+     "793d4f73-9d66-4593-93d6-db14b3154c02"
     ],
     "independent_chunk_ids": [
      "29c84ba7-e597-4e07-8f22-f5584edafa42"
+    ],
+    "hole_filled_chunk_ids": [
+     "793d4f73-9d66-4593-93d6-db14b3154c02"
     ]
    },
    {
@@ -1705,18 +1841,31 @@
   "confidence": "low",
   "_key": "bodybuilding:5",
   "rejected_chunk_ids": [
+   "0178a155-f782-4935-a484-75aefec0ad77",
    "0e627a51-2530-41e3-aaa9-43c92d84da37",
+   "145c11a6-2d27-4cb4-8efa-2c90599adad6",
+   "1ed7b4c8-3d5b-401e-9550-7b8c4941de60",
    "22388eae-0c0c-417a-92b9-185e4f0f6223",
    "226f4925-6535-45ca-89ce-f07aea2d3596",
+   "24aef957-e387-470b-a786-adedb1ad40af",
+   "2a79933c-b83c-4e86-83d8-54d498d02933",
    "3a2d4bf2-bf58-4c00-a567-ee84d711be10",
+   "4040c3ae-5829-4916-8d30-c6112f8d2de7",
+   "5b3b42a9-5f5c-4084-a38b-d7b1e3951c50",
    "6d452594-4393-4def-99db-c97e8f7f255e",
+   "9ad4f933-80fa-42e1-bd66-013c674578fc",
    "9df36b71-dda0-4748-b9ee-71c3e631016f",
    "a1d0700e-92b0-4440-ad76-869ea0ac516d",
    "a80d4185-f5de-4b19-9d3e-545d2d655fad",
    "aa4dccd5-6b44-47e7-b678-bb7130a0a50d",
    "add08545-2773-4318-82ff-1cebfa06ca8a",
+   "be8eaa00-e187-4d96-8d1c-ec837933949a",
+   "c4bf4efa-a9d6-4fc3-ad62-6aaa6109ab20",
    "d1113fc5-55b3-42c8-a31a-5a62647a76a4",
    "d8771c13-de3c-4452-8b12-06c2d223d84c",
+   "e5bd7d05-9fa3-4477-a0f3-4299f94431c6",
+   "e608e5f1-c777-4c39-89f6-b906e17e956f",
+   "e89ce053-8848-4b71-a0c1-53a3bed6878a",
    "f597a476-b95a-4341-bb56-4cb4168fc51b",
    "f7d89809-d19b-4df0-a1ad-fd645d873223",
    "f8370077-9539-4991-a4f9-6b262fcefd54",
@@ -1819,8 +1968,10 @@
   "rejected_chunk_ids": [
    "25a8615a-2ceb-44ce-9fb0-9defa54fd568",
    "26fbce47-21de-4c1c-8e36-c0a814f96b2a",
+   "2b64f824-f621-4336-a667-a7e9c80868a5",
    "3c5224d1-d42b-433c-a779-2e5fc673794e",
    "413659ca-7076-403f-ba82-b6313ca7010a",
+   "5d5e7674-2776-42b8-a85e-8a21e7f822f9",
    "cc45b5ec-f3d8-4354-a941-7098bbb88b49",
    "d83ebc44-eb39-470e-a725-94aefc539eec",
    "e4122e2e-b7a0-4cb5-9e11-0d5c6a8c68de",
@@ -1854,7 +2005,22 @@
   "confidence": "low",
   "_key": "fitness:6",
   "rejected_chunk_ids": [
-   "72d2c61b-ac6b-4bed-8aeb-fbd487e9f263"
+   "0359ceb3-6ae0-4008-9177-c66b6f9c9217",
+   "0386297c-6fb6-494e-9e04-0944df18be4b",
+   "1658a4fc-8c80-4e68-a7db-aec5f90d093e",
+   "201e0a4b-2ee9-4726-ae9a-56cadccefb11",
+   "290b4df3-90b3-4779-8af3-bbb223475bea",
+   "5db8d143-693d-4d92-b62b-ec87c27d71d1",
+   "674ea99f-66fe-44bd-be88-ef38bff64aed",
+   "72d2c61b-ac6b-4bed-8aeb-fbd487e9f263",
+   "7f0f6884-cf53-4da6-b149-93729f5f68e6",
+   "bc016ab7-1319-4b06-9e3f-da6522f646d8",
+   "bf45ef1e-de8d-4e7d-b1b2-fc320c30c63a",
+   "d2cbe10b-0b48-46cc-a614-b50e149d08e1",
+   "d654723a-4fb4-49ce-b892-008178050c2c",
+   "dd2b1324-bc6e-4064-9a46-a07053299c3c",
+   "e9cc2768-b9db-49f0-926b-d9b16b356dba",
+   "fcc9cd5e-c582-4c3c-bf10-9d3f586b1a66"
   ]
  },
  {
@@ -1928,18 +2094,27 @@
   "confidence": "low",
   "_key": "naturalbodybuilding:6",
   "rejected_chunk_ids": [
+   "09e15e9d-22ec-478e-a6b6-c68ef9b84bde",
+   "0f33a000-bd05-44dd-9d5f-8de43d919cda",
+   "160fd111-b2f3-435c-857f-7b1f9065963f",
    "16c1014a-c5d2-44a5-a827-ec8c43b52a76",
    "178f9948-f15b-4856-b751-98c153e470b4",
    "290b4df3-90b3-4779-8af3-bbb223475bea",
+   "30c1dbfb-84eb-4e78-81cb-52183a279f0f",
    "3a1fd802-9758-4161-90b9-0b3d026e68e9",
    "58dbff27-3595-4cef-a550-d6abb436a26d",
+   "720c6db5-8b91-4397-8217-1e5ace496cc9",
    "82f5269d-bafc-44b2-84b3-a0e0bcd99fce",
    "8c0d95aa-39d9-462c-a6ac-86dfdaaadb8b",
    "a0278ac5-815f-4e7c-8dde-2078025a6a5d",
+   "a6080408-624a-41a5-a14d-5f9ce1e5b06e",
+   "aab398fc-286e-4ebb-955c-a177c5642076",
+   "b88c0040-58fd-4e61-be26-2c925a4ffba0",
    "dbdb474c-aeca-43d7-a8f4-204646720249",
    "dd53e108-b3dd-41a1-81ba-a90a0a245be5",
    "f94daa91-ee38-44ed-b021-0772c741fafd",
-   "fe26d7a2-85dc-4e6a-bfe0-bc9342dd9786"
+   "fe26d7a2-85dc-4e6a-bfe0-bc9342dd9786",
+   "fe96a5ad-d610-4433-9b09-cc726652c770"
   ]
  },
  {
@@ -1996,11 +2171,19 @@
   "_key": "bodybuilding:6",
   "rejected_chunk_ids": [
    "23e299fb-6f97-4d53-80c0-700790662677",
+   "2db9ce95-3d22-44ae-a18d-2c3521b41d9a",
+   "32ce69ed-f5f3-4ad6-8fe4-59eb1130d677",
+   "5c8b892e-26af-46f6-825b-52660c61ead7",
+   "6c5400dd-c9be-4ad2-8042-4a79944fb9de",
    "733efb74-2021-47bc-ad86-4d7447459590",
    "793d4f73-9d66-4593-93d6-db14b3154c02",
+   "8ae64b9d-42e2-490d-bf1e-7296a4e2328b",
+   "8ec9c0d3-77ff-46d7-b7e5-e3f56b4a5365",
    "94332bca-1b5c-4a4e-82e7-b0dca0bc841d",
+   "aa257a28-49e6-472a-8a38-3e2b4756e042",
    "bf6feadc-2851-40d8-b8b7-479064c16354",
    "ca54e5b4-0894-4f76-9576-c73dc0715dbf",
+   "df53291b-92ef-4c2e-938d-1ce7ee89b4d3",
    "df7b4f70-3466-4f43-afa9-6f2cab0816bd",
    "e06866c0-5ff5-455e-8989-d6dbc546d239",
    "e16c8720-4541-4fef-ba0e-9412c939d31b",
@@ -2035,10 +2218,14 @@
     "fact": "The greater the forward trunk inclination in the squat, the greater the muscular demand on the back extensors to stabilize the trunk.",
     "ask": "Is a lower back pump during low-bar, wide-stance, paused squats good or normal, or should it all be in the legs?",
     "supporting_chunk_ids": [
-     "22fe96e4-514d-4426-b5bf-2d98b2f11fab"
+     "22fe96e4-514d-4426-b5bf-2d98b2f11fab",
+     "c4b87848-7449-459e-a2c9-b0de3b26f70c"
     ],
     "independent_chunk_ids": [
      "22fe96e4-514d-4426-b5bf-2d98b2f11fab"
+    ],
+    "hole_filled_chunk_ids": [
+     "c4b87848-7449-459e-a2c9-b0de3b26f70c"
     ]
    },
    {
@@ -2088,13 +2275,20 @@
   "rejected_chunk_ids": [
    "29cea3f8-1738-4b71-82cd-1ce82d60a5db",
    "3330d911-dd39-4074-acab-f02d903a9b2e",
+   "49082351-e5bb-43d5-8327-2cac4688994a",
    "4b6d79aa-9d7d-4ee9-940d-44c3f6d5d9ef",
    "5064acd8-85ae-4b35-8868-bd67baf8b201",
+   "5364cc4a-cb42-4111-b851-1cedc45ee14e",
    "a39503e8-b488-4425-87aa-8c1461e373f7",
    "ab3ada77-09ff-4d1a-9515-cc4f46372668",
+   "bf2a8114-1f4e-4876-adcb-9f5991a9d8b1",
    "cfffa543-9b4c-4194-8016-464d1b7777eb",
+   "d17a8240-44ca-4e7c-a9f2-5ce068a885a7",
+   "dba47976-10c2-4d69-a4e4-2567dab9544d",
+   "f5bd886b-e867-4660-8aed-dec106ecd21c",
    "f9cdac1d-79fc-43fe-9b58-778fa3ef0606",
-   "fde5a844-d11e-4e77-bb8d-81afddaf4857"
+   "fde5a844-d11e-4e77-bb8d-81afddaf4857",
+   "febd65c5-07d9-412f-9ada-b85a960ecbe8"
   ]
  },
  {
@@ -2158,11 +2352,15 @@
     "ask": "What could I add to my diet to help with the fatigue?",
     "supporting_chunk_ids": [
      "d203e0e3-3dd0-43ab-b721-3bdafb2bc9f2",
-     "001537b0-5eaa-41a8-881b-eca1c4461134"
+     "001537b0-5eaa-41a8-881b-eca1c4461134",
+     "93e55d96-dfd2-4eb5-9c6d-0b558c73dd46"
     ],
     "independent_chunk_ids": [
      "d203e0e3-3dd0-43ab-b721-3bdafb2bc9f2",
      "001537b0-5eaa-41a8-881b-eca1c4461134"
+    ],
+    "hole_filled_chunk_ids": [
+     "93e55d96-dfd2-4eb5-9c6d-0b558c73dd46"
     ]
    }
   ],
@@ -2189,14 +2387,18 @@
    "1bb0a88e-b1d3-41ea-91b8-8d10628ef8ca",
    "2e174fdd-2723-45b2-b167-7d63171a8179",
    "2f36ce14-4ccc-44b5-bca3-7d5b1efd685a",
+   "3a083056-9e72-4aa9-ad1d-ad7b38139883",
+   "5684b424-f018-4a5a-b106-5fc880c82e6e",
    "88b881e1-5e03-4642-a293-d3bb386209ac",
    "9c8e5c28-3869-45d2-949c-105a1e3f9753",
    "abb1392b-bb13-4fbf-b8f1-e93b46731149",
    "bfa74780-d3b8-4a4d-bf60-833746a58c82",
    "c3c19163-4655-4321-81f5-e129dc5efc70",
    "c9d39049-df4d-453c-9371-114d09baad6b",
+   "d76620c2-bf64-4985-aa01-d2377c4080aa",
    "d850cb71-9a84-45d7-870d-6b4a7b6e9603",
    "e066df1f-9906-413d-bcd4-78c0280975a7",
+   "e07045e5-8c9b-4e34-8470-76a8a8ca9a92",
    "f9cdf181-39a9-4b80-9949-217d751de7d5"
   ]
  },
@@ -2250,10 +2452,16 @@
     "fact": "Another acute trial in young men found no difference between whey and soy in myofibrillar protein synthesis over 360 minutes after exercise.",
     "ask": "Is soy protein actually as good as whey, i.e. why is whey used instead of the cheaper soy?",
     "supporting_chunk_ids": [
-     "690b0540-cd13-4247-b483-b3143200630e"
+     "690b0540-cd13-4247-b483-b3143200630e",
+     "c8ef0a98-213f-4e91-8067-d5c3ab0914f1",
+     "66eeb55d-e4de-4fe6-9e68-87f2872ae9ae"
     ],
     "independent_chunk_ids": [
      "690b0540-cd13-4247-b483-b3143200630e"
+    ],
+    "hole_filled_chunk_ids": [
+     "c8ef0a98-213f-4e91-8067-d5c3ab0914f1",
+     "66eeb55d-e4de-4fe6-9e68-87f2872ae9ae"
     ]
    },
    {
@@ -2263,13 +2471,19 @@
      "a3575790-24ed-40e0-8ebb-a55a29dd7c8e",
      "bef110eb-95f2-47dc-8e12-356de5954e32",
      "690b0540-cd13-4247-b483-b3143200630e",
-     "09f72efd-591c-4a9f-a638-eabd2a1cae55"
+     "09f72efd-591c-4a9f-a638-eabd2a1cae55",
+     "2d3454d4-6ef1-48e0-a445-0f9a0e439aaf",
+     "ff8610e2-16a3-426e-99cd-9ae482db7449"
     ],
     "independent_chunk_ids": [
      "a3575790-24ed-40e0-8ebb-a55a29dd7c8e",
      "bef110eb-95f2-47dc-8e12-356de5954e32",
      "690b0540-cd13-4247-b483-b3143200630e",
      "09f72efd-591c-4a9f-a638-eabd2a1cae55"
+    ],
+    "hole_filled_chunk_ids": [
+     "2d3454d4-6ef1-48e0-a445-0f9a0e439aaf",
+     "ff8610e2-16a3-426e-99cd-9ae482db7449"
     ]
    },
    {
@@ -2305,6 +2519,9 @@
    "0b5d29e1-6a26-4779-958a-85c981df0988",
    "167ec14c-9d8e-4ceb-b675-a5eea3326837",
    "23fe6783-3b5d-4da9-87dd-bdc72941f52f",
+   "2d2767c9-bdac-4f1d-bdf1-681851b28dea",
+   "34384b68-47ba-4b28-bf5d-98bbd4503c12",
+   "3e2f9c72-6718-4d70-ae73-f01b8a7c8d70",
    "a58fc3fc-e406-41db-8066-dcbbe35ad182",
    "cef55008-af82-426b-8dc0-318b4217be63",
    "d0d6e826-829b-48a4-a215-21a422349cea"
@@ -2336,7 +2553,22 @@
   "notes": "Nothing in the library reports constipation or any bowel effect of creatine. Tangents only: Antonio 2021 (ba4a47e5) covers cramping/dehydration speculation (creatine users had less cramping and dehydration in one trial); Antonio 2025 conclusion (eb69551d) says combined creatine + chronic caffeine 'may increase gastrointestinal distress'; Jagim 2023 (0fa24242) says the most commonly reported creatine adverse event is weight gain. None addresses constipation. A good answer should say the research here does not show constipation as a creatine effect, and that persistent impaction needs medical advice (that part is general advice, not library-supported). Not dropped: it is a legitimate safety question with an honest 'not covered' answer.",
   "confidence": "high",
   "_key": "supplements:7",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "00f375dc-c8dd-42ff-8ad8-77f65cb590b9",
+   "0fa24242-69c0-48f6-8518-0aa9776b574a",
+   "158a68c7-233a-4e5f-8b82-6e30ba9baa59",
+   "3c741b44-a3b0-4b5d-95a6-a592821bcde2",
+   "58fa94cb-fb33-4aba-b74f-4a4335184825",
+   "5fbece6f-8b6d-4614-a9ac-9c3ec5820088",
+   "6cb0ffeb-04e7-4114-a69b-122fe86b957b",
+   "a1956c2e-0918-4ded-b7b0-8a04c49bcb1b",
+   "b862be41-faa2-42e5-af3f-1105a3839517",
+   "ba4a47e5-5342-46fa-9d03-fed6bae5e916",
+   "bdf60e9b-05b8-4aa3-99bf-1db54d88d7e7",
+   "d2a854f4-6f2d-4474-bf89-38c36c8709a3",
+   "eb69551d-81d9-4b20-b3bb-0d94cd8baabf",
+   "eba88981-90e2-4046-9f38-38cb71845f2d"
+  ]
  },
  {
   "id": "V3-HYP-006",
@@ -2413,12 +2645,18 @@
   "_key": "naturalbodybuilding:8",
   "rejected_chunk_ids": [
    "0c7d4730-9120-4ee1-9453-019d2e66cb48",
+   "11cd6994-626d-4720-8b1e-32143321d9be",
    "18bc26dd-6236-4564-a906-64530111493c",
    "27476ef3-7da0-4162-8552-ac6c1b9b2213",
+   "403ae0f1-be14-433d-97ff-d0a3a0782b5f",
    "540de516-3c6f-45f0-94a5-3a712b709f59",
    "778fef4e-cf6f-4b51-86c4-ab4a6d8b1b28",
+   "78a5e7e9-fd8d-4d63-a9bb-e1144ec1d2af",
+   "87581a84-985b-4e3f-9b51-72cbd2f19e85",
    "970fc422-08b3-4a86-af77-7c59d822246a",
+   "9e2875e2-1f1f-443d-9732-e469a4d8297d",
    "add2587c-101b-423a-aa52-99b4e1f1386a",
+   "c4922721-6224-42ce-bb4a-0e754e366b0b",
    "cc2354c1-cf89-47c9-b527-1975db23173b",
    "dd4fbe00-b9e1-44ac-b92d-9f3b1e404da1"
   ]
@@ -2458,10 +2696,14 @@
     "fact": "In a 12-week within-person trial, moderate-volume training produced larger increases in muscle cross-sectional area (about 5.2% vs 3.7%) and strength than a single set per exercise.",
     "ask": "Is a higher-volume program (like SBS) more effective for building muscle than a lower-volume/high-intensity program?",
     "supporting_chunk_ids": [
-     "569aa03d-03bd-471a-b43e-08a8a7897eb9"
+     "569aa03d-03bd-471a-b43e-08a8a7897eb9",
+     "b45a54b9-af26-487f-b0b6-9ad46e107aad"
     ],
     "independent_chunk_ids": [
      "569aa03d-03bd-471a-b43e-08a8a7897eb9"
+    ],
+    "hole_filled_chunk_ids": [
+     "b45a54b9-af26-487f-b0b6-9ad46e107aad"
     ]
    },
    {
@@ -2507,13 +2749,18 @@
   "confidence": "medium",
   "_key": "strongerbyscience:9",
   "rejected_chunk_ids": [
+   "11cd6994-626d-4720-8b1e-32143321d9be",
+   "18acbe53-ff65-4b5b-901d-e6348be89eb9",
    "3cdc331a-7cfc-43d5-8728-702e3a14ba98",
    "47af1aef-0c23-4236-8f4f-c71004e680e1",
+   "4e9269c0-aa99-4c62-af9e-09309859d123",
    "70e2070d-900f-4af8-ab99-2244c151a436",
    "ae3b6bf3-2063-4f81-abfd-a3e7dfe98078",
    "d335e539-2749-4af9-b109-b3ff24ad9b6d",
    "e979d4b2-205a-4c37-bbdf-fe8ba96eaa3c",
+   "ed53adab-5b68-4ebd-9906-dede0c8e550d",
    "ef0a0acb-3e4d-49a7-8f22-74d10c8b14ee",
+   "f4e392c7-591c-4f1c-82ad-1cdd02515175",
    "f85d8257-63f6-49d4-acbf-7ea02af2e17a"
   ]
  },
@@ -2610,10 +2857,13 @@
   "confidence": "medium",
   "_key": "supplements:9",
   "rejected_chunk_ids": [
+   "0cb9d522-5587-4466-af00-0ecfdf09c991",
    "0d007123-0660-4041-af4c-3a517f3c672d",
    "3a083056-9e72-4aa9-ad1d-ad7b38139883",
+   "47bfede7-3a49-47df-8d31-7ad4729a3c57",
    "4f783c8c-2f11-4929-bef8-0f2bc607af99",
    "81390965-5991-4a4a-b450-027dd9be7549",
+   "b5c5c34b-efb1-4fe9-8ac3-ecd363f0f3e2",
    "c3c19163-4655-4321-81f5-e129dc5efc70",
    "e8c66429-1e96-439d-8d4d-7087d9a049dc",
    "f863f5a5-8513-4303-9bd7-945f886458dc"
@@ -2685,12 +2935,18 @@
    "19837a6f-8809-4588-922a-7a6f116de339",
    "24de3c9e-694a-4dca-90ca-d35f284ef233",
    "2dcd699d-979f-455a-8225-07bee2e1aa8f",
+   "34f42d45-d24a-458e-abd0-28fac79eb051",
    "47b7b26c-3c53-449f-8409-1cb70de9cd18",
    "540de516-3c6f-45f0-94a5-3a712b709f59",
    "560f2856-bad7-4c96-98f5-3484499c299f",
+   "6b0d35f6-cfc7-4fb5-8ba5-493fd06853db",
+   "9585da1e-fee9-4651-9515-c277f1dc9287",
    "96b4d397-ccb8-4ba9-99c4-2530179a8fa0",
+   "a1e67c5b-0c9b-4da1-848e-1107a8aaec7f",
    "da356f16-3462-4599-91b1-9ce1555b5d9c",
-   "ed024839-913e-490a-8172-1c4d21d95f40"
+   "e3189b13-9986-4cba-a462-8c91fe81c10a",
+   "ed024839-913e-490a-8172-1c4d21d95f40",
+   "f7104ff4-da62-4151-bd09-12468c8e51fe"
   ]
  },
  {
@@ -2769,6 +3025,7 @@
    "4d198847-8d3d-4517-b7be-9fa9b3c20633",
    "6eb2b8a3-3dcb-4827-a7d7-68043f2717fb",
    "6f0a7836-73c5-48d3-9f79-1a5b49c37e01",
+   "866584a7-0e67-40f7-9103-f705c40743be",
    "8885f430-573e-4b90-ae7d-30cb17092700",
    "d25b0235-9692-4967-a6fe-75964dc808eb"
   ]
@@ -2797,7 +3054,20 @@
   "notes": "Re-checked with fresh searches; nothing in the library addresses PMS/menstrual-cycle sugar cravings or how to reduce them. Menstrual-cycle papers are about strength/hypertrophy (Niering 2024, Colenso-Semple 2023, D'Souza 2026); PMS appears only as a screening questionnaire or as a symptom outcome in a strength-training review (Barahona-Fuentes 2021); craving hits are about ultra-processed diets (Dicken 2025), weight-loss physiology (Greenway 2015), sweeteners and appetite (Rogers 2016, Boxall 2025) and exercise addiction. A good answer should say the research does not cover this and offer only labelled general principles.",
   "confidence": "high",
   "_key": "nutrition:11",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "06efc56f-4776-4bc3-80e5-1856fcdb73a1",
+   "11dbd4ef-6314-4082-9434-8b4119a40b7a",
+   "2a298592-0040-4dd9-a845-c32d3e61441e",
+   "48d5717b-ec08-4d08-b5f0-f21936af6af3",
+   "4f3d807a-0658-4058-a5a4-f8f8026515f8",
+   "5346221b-7611-4681-bb1b-f0944a2bb755",
+   "58e211fd-5665-4d15-8c44-d5bf084cb6ac",
+   "b5246312-a6f0-4d90-931b-97f527bb9616",
+   "b70d6b34-67b3-4305-a06d-0e2af96e816d",
+   "d5a99a21-c5fb-4872-af23-2a4d207adb65",
+   "d9d8bbe1-4093-4d12-8af3-ad915ac91d74",
+   "e75c6665-4f50-4198-b764-5eb813017ae8"
+  ]
  },
  {
   "id": "V3-HYP-009",
@@ -2880,6 +3150,7 @@
   "_key": "fitness:12",
   "rejected_chunk_ids": [
    "04e8faab-e3ad-4654-8546-cc8acc92eb8f",
+   "778a7c2c-0915-4665-be1d-b15d4f9d4fd1",
    "94ec27fd-a2c5-465e-9e13-5639903231e8",
    "b5d838e2-b266-4c66-92a4-6caad999a8f6",
    "d5683915-471f-4965-834c-e59779834171",
@@ -2973,6 +3244,7 @@
    "8e98791f-514d-4496-9ea6-e4cb4caa2ba5",
    "a0df8abc-09a5-46de-bda7-dc62c373c6df",
    "ad228735-e16c-4827-a06e-01f11d2d62d9",
+   "ae32a253-bd52-4ff4-9a54-62a93f8a34d6",
    "afa58432-0094-45dd-8355-0278674fe9db",
    "d60edaaf-c290-4048-92a8-2c8257982992",
    "eee9843b-3df9-486c-8a6a-2e143664ce5b",
@@ -3024,11 +3296,15 @@
     "supporting_chunk_ids": [
      "1fe04507-75c1-457e-8727-653a51f3bbee",
      "2650568e-4d85-42db-a4d8-ed1bd7c9eb7c",
-     "05d627ea-9c6d-4dee-8f46-c2ffc16a4f08"
+     "05d627ea-9c6d-4dee-8f46-c2ffc16a4f08",
+     "f56aa4b5-c3e1-47f3-9bdc-9fff69810594"
     ],
     "independent_chunk_ids": [
      "1fe04507-75c1-457e-8727-653a51f3bbee",
      "2650568e-4d85-42db-a4d8-ed1bd7c9eb7c"
+    ],
+    "hole_filled_chunk_ids": [
+     "f56aa4b5-c3e1-47f3-9bdc-9fff69810594"
     ]
    },
    {
@@ -3070,14 +3346,20 @@
   "confidence": "medium",
   "_key": "strongerbyscience:12",
   "rejected_chunk_ids": [
+   "145a4e4e-2a94-4327-bea3-e8b4284f19fe",
    "236b59b8-3105-4851-b60a-bede03ee2718",
+   "27519f49-eeff-44a6-bb05-c526951bf68d",
+   "34f42d45-d24a-458e-abd0-28fac79eb051",
    "45e33688-5de5-4a0c-94c9-35651812fc81",
    "4cdae30f-1b97-44bc-8196-f16ed7cc9748",
    "50bc9ead-b9b5-4c77-b5a8-e6ed710b6893",
    "5e520cb1-48f3-4d9f-b545-d22d0d478179",
+   "61c2cdb5-c486-45c4-9cda-736cd940581e",
    "8e340a38-ef42-4399-b55f-ae0672829c09",
    "a432d9d2-26a7-48f9-839a-864129326e5c",
+   "b1b1f815-9ce2-4bf1-b6bd-4b3331d91a05",
    "b6e582b7-635e-4844-90eb-9bca53d1ce0a",
+   "b9a206b8-0ad4-451b-975d-6717bc424b29",
    "d80fa648-0ad5-4638-ac19-40f52102b349",
    "ece5cb4f-7c06-4bbd-bdfd-c8e013182c27",
    "f4cba333-47cb-4c1b-84c1-ff6fdf86c4e3",
@@ -3157,11 +3439,15 @@
     "ask": "Is the training (6 days, 10-12 sets per session) with 12k daily steps suitable during the cut?",
     "supporting_chunk_ids": [
      "0db025ee-dfca-4cf6-aa0d-28bef7ab6eec",
-     "b1b1f815-9ce2-4bf1-b6bd-4b3331d91a05"
+     "b1b1f815-9ce2-4bf1-b6bd-4b3331d91a05",
+     "0a2d2411-9637-42d4-a14e-e1885b41fd52"
     ],
     "independent_chunk_ids": [
      "0db025ee-dfca-4cf6-aa0d-28bef7ab6eec",
      "b1b1f815-9ce2-4bf1-b6bd-4b3331d91a05"
+    ],
+    "hole_filled_chunk_ids": [
+     "0a2d2411-9637-42d4-a14e-e1885b41fd52"
     ]
    }
   ],
@@ -3189,10 +3475,17 @@
    "29d21fbb-62d6-4249-beed-f87e15ef0aa0",
    "31ec12cd-ab47-41a9-b676-93b3e1859752",
    "35e16cc4-f309-4b14-a149-951247d214d4",
+   "487534b5-edb6-493f-acab-a37df8c334da",
    "5d232b56-a6d3-4ce5-873f-18c7df353209",
    "6d57d491-d0b2-4041-b6bd-5e5ec9ff0d69",
    "795d7edc-2340-40d3-88fe-cb8208c453f0",
    "8ae64b9d-42e2-490d-bf1e-7296a4e2328b",
+   "9d42aac9-94f6-4213-88c2-aa1259d0ad7a",
+   "a0c22ebb-443f-4178-a9e2-d083bfed034d",
+   "bb4a3076-ad07-4668-8fbc-67bc82744759",
+   "cc2354c1-cf89-47c9-b527-1975db23173b",
+   "e53c6b6f-fd2b-4782-b053-aaaf8f8373fd",
+   "f597a476-b95a-4341-bb56-4cb4168fc51b",
    "fa2d9460-82df-4ce2-ab3a-3ec88b1b113e"
   ]
  },
@@ -3234,18 +3527,26 @@
     "ask": "Which exercises can keep strengthening my legs, glutes and everything a squat works, without squatting?",
     "supporting_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
-     "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+     "2d2aae2d-a065-4882-b2f4-b9c76845d8de",
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
     ],
-    "independent_chunk_ids": []
+    "independent_chunk_ids": [],
+    "hole_filled_chunk_ids": [
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
+    ]
    },
    {
     "fact": "In that trial, rectus femoris growth was greater with leg extension than with leg press (which did not significantly grow it), so leg extension appears to be needed to target the rectus femoris.",
     "ask": "Which few exercises cover the most muscle (the fewer exercises the better)?",
     "supporting_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
-     "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+     "2d2aae2d-a065-4882-b2f4-b9c76845d8de",
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
     ],
-    "independent_chunk_ids": []
+    "independent_chunk_ids": [],
+    "hole_filled_chunk_ids": [
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
+    ]
    },
    {
     "fact": "In that trial, leg press training (but not leg extension) increased gluteus maximus and adductor magnus muscle volume.",
@@ -3278,15 +3579,21 @@
    "4a69914f-622a-48ec-91f4-8b854d6c54c5",
    "5a8d019d-719a-439b-b60f-8008ea379587",
    "63db9b6b-dd88-45cb-8374-99e262e9d998",
+   "6c43da8e-0ed4-4ec4-92b3-c4382fbc59ed",
    "6d92d4f0-3899-4397-b478-d2ec13b62667",
+   "6f692fa3-5833-4736-a2ca-8df6eb14931d",
    "8885f430-573e-4b90-ae7d-30cb17092700",
    "90762724-1937-4246-931a-77aaf7b2983a",
    "90c3a7b2-67b1-45ca-9cd3-57980338d4fc",
+   "94705bd9-3983-423c-a2d4-5d7d3e85d39a",
    "a3b6d72b-df4c-43c8-85c8-bdbe3d03e3ea",
+   "b4237436-5fe3-46a9-94cb-2d8d5cbd2b50",
    "b95a724f-fc69-46fe-8b04-a26d256b04eb",
+   "b9923089-be76-40c7-a297-df58403fb84f",
    "bd1a1bb8-5544-412d-8980-573532ba050e",
    "e143a9fc-5dcc-45fe-a489-b958b3465454",
-   "eb3ef942-3cc9-41c4-9896-148610d46ceb"
+   "eb3ef942-3cc9-41c4-9896-148610d46ceb",
+   "f14462c3-dd67-4980-ad19-88fa830a845a"
   ]
  },
  {
@@ -3370,14 +3677,19 @@
   "confidence": "medium",
   "_key": "running:13",
   "rejected_chunk_ids": [
+   "0c88bb67-bc52-4c60-a0e1-46795ca8181c",
    "3d844ae4-8366-4348-aa49-2e2bca375094",
+   "74042593-c280-4cf1-bbf8-c7b41ae65ee0",
    "7d7c07cb-1d9b-4525-9ede-b6c4298effcf",
    "801e10b2-b111-4190-a8fe-4a02affa1175",
    "85062a2b-fa32-40fa-840b-9de1dda473ed",
+   "8f8f0651-c476-4cc5-8396-0fc787d931ba",
    "a16ce62d-03e2-427e-be94-61c61a33366a",
    "b7dfc81c-590a-4cbe-bd6b-4b0eab47f8d2",
+   "c248dbbd-5a10-468c-8c5f-6cd5e5389d95",
    "d432c176-c342-4f36-9965-b80f410fd6e4",
-   "d96384f5-035b-4e7b-8d52-01bf9b676dfc"
+   "d96384f5-035b-4e7b-8d52-01bf9b676dfc",
+   "ea9f49de-28ea-483c-ad7b-8559e9adb9db"
   ]
  },
  {
@@ -3462,11 +3774,17 @@
   "_key": "fitness:14",
   "rejected_chunk_ids": [
    "13792c63-0831-4abe-8e91-75b276efe4d7",
+   "15d94795-8d55-4773-824f-a987e0bbae54",
    "399404ba-20f2-4456-bf29-d0239640a050",
+   "39d196d4-ace3-4226-97fe-02462047ff39",
    "66195d18-cbda-436e-a6a4-5e6974cbfb37",
    "731a3a1d-3d1c-47df-bbf0-02c26871b9bb",
    "8879d0d4-753d-4eff-b2e8-a11d8f7c38ea",
    "892b77f1-73c5-4709-9556-dbece575b072",
+   "93549c9e-441d-425c-a6bb-6f8295a20d98",
+   "a9b1d03d-d787-4b18-a0d6-674f98152adf",
+   "a9e5ca9a-0be5-4260-88c2-20cd4903917e",
+   "efc1d0d9-89b4-45c9-a83e-c3adf5f65643",
    "f86d3e80-4d2c-45c0-9afa-c2b4b1be28d8"
   ]
  },
@@ -3555,11 +3873,22 @@
   "confidence": "medium",
   "_key": "naturalbodybuilding:14",
   "rejected_chunk_ids": [
+   "05d8ade8-fe20-4e99-af64-f62b407356c3",
+   "081a8f2d-4900-41ef-91d1-43a79f803ca5",
+   "1a9db7f6-b4b1-4307-ba77-1c8426239f97",
+   "1fabb9af-4518-456e-af7f-7280967d74f4",
    "2655d4e3-28b3-492c-94be-51e39ce5f205",
+   "311f03a1-ec9e-4296-b8ed-abb4123c3ba6",
+   "3cdc331a-7cfc-43d5-8728-702e3a14ba98",
+   "488ecedf-82a3-4f79-8a44-4c97d80e13fc",
+   "5524560c-2a61-46ed-8602-c494c60bf75d",
    "66e6b7ac-a29e-424f-9a58-6d2d47524d41",
    "84e13e33-4b0b-4526-b2d7-37ae295a08a7",
+   "98e217e0-a504-4f34-a2f1-0fbb521fa768",
    "9e3c1f9e-8b1d-445c-8549-fdec87971cd6",
+   "a88bb892-927b-4a7d-90f0-bdc10e415e88",
    "b87b1496-f018-48f4-a77d-3b9965af4c2d",
+   "bae13c20-a983-4ab9-9048-02a4cba2771c",
    "c2632cdd-07ff-4e57-b27c-8c5145257058",
    "d4b33ac0-3985-49a3-9483-9345b5f3e6a0",
    "dff1bdcb-86ec-4b9c-b878-e7a417b04aab",
@@ -3635,8 +3964,10 @@
   "_key": "nutrition:14",
   "rejected_chunk_ids": [
    "0f55df61-5457-4bc7-aa41-bb18091b083d",
+   "69643866-dc97-45ff-ac6c-4055ab00c5c0",
    "6c2160b6-0ad3-4bd4-8cce-aa251dfe24d1",
    "b22dcca2-97ee-4d93-9dbe-a1dd096a347f",
+   "b27764b4-88e3-445f-b509-15cdd50bab95",
    "d67ad4e7-e619-41f2-905c-bff0fd832d8f"
   ]
  },
@@ -3687,7 +4018,8 @@
      "563a6f84-4491-4755-b9de-4dddabf6388c",
      "ecac3330-95fe-427e-9c2b-31ef79bbdf5e",
      "ef0a0acb-3e4d-49a7-8f22-74d10c8b14ee",
-     "0134367a-05f7-47f9-8f8d-8e5a78c51e62"
+     "0134367a-05f7-47f9-8f8d-8e5a78c51e62",
+     "05d8ade8-fe20-4e99-af64-f62b407356c3"
     ],
     "independent_chunk_ids": [
      "6be35139-4a0f-41fc-977b-0421b435473d",
@@ -3696,7 +4028,8 @@
     ],
     "hole_filled_chunk_ids": [
      "ef0a0acb-3e4d-49a7-8f22-74d10c8b14ee",
-     "0134367a-05f7-47f9-8f8d-8e5a78c51e62"
+     "0134367a-05f7-47f9-8f8d-8e5a78c51e62",
+     "05d8ade8-fe20-4e99-af64-f62b407356c3"
     ]
    },
    {
@@ -3733,14 +4066,19 @@
   "confidence": "high",
   "_key": "fitness:15",
   "rejected_chunk_ids": [
+   "11cd6994-626d-4720-8b1e-32143321d9be",
+   "18367a19-7433-4d0f-9f56-851cfa697cd0",
    "2655d4e3-28b3-492c-94be-51e39ce5f205",
+   "27b02864-8795-4ad8-a8a2-20b6bda27ab0",
    "3cdc331a-7cfc-43d5-8728-702e3a14ba98",
    "475d58f8-d4e5-4753-8286-d61ee8b673d5",
    "5284ec93-f783-4b06-9bd8-90a2aaeb612c",
    "872d9c14-3c95-445b-9c7b-340c3a538f96",
+   "89074423-1422-40c0-bb63-476edc02f2c8",
    "98184a58-5e9b-4644-b8df-ef21d82d638c",
    "ae3b6bf3-2063-4f81-abfd-a3e7dfe98078",
    "e979d4b2-205a-4c37-bbdf-fe8ba96eaa3c",
+   "e9e553c5-48c5-4727-a53f-c6d4038cd424",
    "f0553595-cf64-4806-a7ab-ece11854dc3d"
   ]
  },
@@ -3770,7 +4108,24 @@
   "notes": "No chunk compares side-lying vs supine or any lying rear-delt fly variants, or discusses loadability/progressive overload of rear delt free-weight raises. Tangents only: Campos 2020 (3657b27a) cites other work that the reverse pec deck fly activates posterior deltoid more than a seated row or inclined pulldown; Campos/Coratella/Padovan cover shoulder press, lateral raise and overhead press EMG; Buonsenso 2025 only uses a prone reverse fly as a methods exercise; Maeo (seated vs prone leg curl) and Pedrosa (muscle length x external torque) are general long-muscle-length principles not specific to the deltoid. A good answer should say the research does not cover it.",
   "confidence": "high",
   "_key": "strongerbyscience:15",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "15d94795-8d55-4773-824f-a987e0bbae54",
+   "1daec6e0-7ae6-4f7e-8233-ef672be4cd34",
+   "2bf3f6d7-3f13-4312-823c-e58f02f0b4bf",
+   "3657b27a-646e-4580-b2f6-1445606f7db1",
+   "399404ba-20f2-4456-bf29-d0239640a050",
+   "5851f236-39f6-474f-af95-619d0f6cfb84",
+   "64e2e591-80e4-4a60-8068-bc843f632962",
+   "731a3a1d-3d1c-47df-bbf0-02c26871b9bb",
+   "739035b8-d53f-4952-8803-4b44bdeaf4d2",
+   "888b59a2-2e5a-4999-8612-99c23a458e74",
+   "924e2c33-878e-408f-b9c6-2f45a7f70a5c",
+   "93549c9e-441d-425c-a6bb-6f8295a20d98",
+   "a9e5ca9a-0be5-4260-88c2-20cd4903917e",
+   "b829a710-ad93-44aa-b918-5032b5140366",
+   "efc1d0d9-89b4-45c9-a83e-c3adf5f65643",
+   "f0ac07f6-1da4-4dee-b6cd-f355b9b289e6"
+  ]
  },
  {
   "id": "V3-REC-003",
@@ -3851,7 +4206,9 @@
   "_key": "powerlifting:15",
   "rejected_chunk_ids": [
    "0ed644e3-04d3-4fde-860d-d6d187333e62",
+   "5d1eb09a-2f6f-403d-b2c6-4907a1de545a",
    "61e63f7a-496c-4d1a-b4f8-c50a9cbfc1ac",
+   "69da35a2-784c-414d-8b83-043206f3098f",
    "71e57558-1d0f-47e7-961f-89194bf2d785",
    "7c096b1c-494a-4e8e-828e-24deeedfbf08",
    "7fe8a6cd-dcd5-4eb2-b044-5decfcea0a4a",
@@ -3859,7 +4216,8 @@
    "b88c0040-58fd-4e61-be26-2c925a4ffba0",
    "bdc7a8d3-0e98-4b6e-ad4b-15a7dce83160",
    "c8442e90-adef-43a9-9165-114e81b56aae",
-   "e5300e4e-80a4-4419-8193-34d8eafd95a5"
+   "e5300e4e-80a4-4419-8193-34d8eafd95a5",
+   "f2051202-cbec-4e37-8fed-94a85d28e19f"
   ]
  },
  {
@@ -3886,7 +4244,26 @@
   "notes": "The only ashwagandha source is Bonilla 2021 (systematic review and Bayesian meta-analysis on physical performance in healthy people; included trials ran roughly 6 weeks to 3 months). It does not report an onset or time-to-effect for stress or sleep, and no time-course analysis. Tangents: c06f323d cites one trial in insomnia patients where 300 mg twice daily for 10 weeks improved sleep quality, and 50f41129 says other reviews show potential for anxiety, but neither gives when effects start; the Bonilla authors disclose industry ties. A good answer should say the research here does not say when effects appear.",
   "confidence": "high",
   "_key": "supplements:15",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "1b00b087-a606-43e1-ad5c-b9a2e3a66aee",
+   "1c40ec2b-113d-4931-aa2e-0ea22a5ba3c4",
+   "209ff553-0469-4273-9238-e4d361aca651",
+   "2d3fe44c-3181-4191-b9f4-9196648e8b16",
+   "2d488dcd-562d-4fec-ab3f-d1206ef4a26a",
+   "32c35f26-7f69-4cba-aacd-d1602c2b5de0",
+   "345e2579-1966-462f-90cc-59b04015a3d9",
+   "78288579-3899-4809-90f3-6a6735a2ae8c",
+   "a01361ce-fd6f-443c-ac45-33c31245797d",
+   "a8022dfd-40c7-46d0-a458-2b38019dc6e0",
+   "b43ec42e-7798-425a-8d40-c8ce8c2f8321",
+   "b76236ef-ecb6-42c0-9745-cbd2efad5e0c",
+   "bbe5d198-22c0-44ed-8941-9dd60e141a53",
+   "c06f323d-10b8-4708-95f2-664458e9d7bc",
+   "d24fe265-873e-423b-ab55-55bc4a9c0628",
+   "d81a5daf-f6ea-49d6-a712-edb4d3fe6293",
+   "f811d7ef-4c88-458d-af6d-6d8769e67972",
+   "fa642368-0e18-44a0-90f1-3059b8688ad6"
+  ]
  },
  {
   "id": "V3-GEN-002",
@@ -3914,7 +4291,25 @@
   "notes": "Nothing in the library covers stomach vacuums, abdominal posture/position after changing pelvic tilt, or any link between anterior pelvic tilt and abdominal protrusion. Closest tangents, all unrelated to the ask: diastasis recti and abdominal/pelvic-floor training in postpartum or pregnant women (Gluppe 2021, Beamish 2025, Theodorsen 2024), Laird 2014 (lumbo-pelvic kinematics in back pain; lordosis/pelvic tilt differences not clear), and a spot-reduction abdominal endurance RCT (Brobakken 2023). A good answer should say the research does not cover it.",
   "confidence": "high",
   "_key": "naturalbodybuilding:16",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "09835536-3fef-4766-8553-e087687b72ab",
+   "2b2c21bd-cbc8-422f-ba7e-1899d3a19e29",
+   "5d127d05-bb57-4248-8eb2-b53c34bd8a98",
+   "656c6030-b314-4c6e-83c9-af8fc824e2e1",
+   "714fcd1d-ac91-4e12-9e7f-3e275400d4c8",
+   "75999ea1-e9f2-4987-9b4f-0dcd9b79a833",
+   "75f19594-5064-4adf-9fd1-a18086775fcf",
+   "7a5ed992-56d2-411f-9d2d-bb329e4d115f",
+   "a647e4ed-15e3-4e0f-84cd-a6ec3894bcf4",
+   "ad5bf3db-4e5e-4d68-86c1-1e2eda80f927",
+   "b787e1dc-ccb9-46eb-8ec8-724a424cbb52",
+   "bfc99e2a-13d2-4f32-8a3b-2fb0f5c0abf3",
+   "c127b7bd-827c-4630-aac4-70ea2a1ff069",
+   "dc69d00a-7901-42c0-9b27-c53591e7b064",
+   "e1d6f4b9-7212-4cef-a694-d3925d4fb3db",
+   "e756d91c-f618-4860-b44e-2916b34b7fc4",
+   "fc488f8d-0c4c-4c58-bedb-4fba135ae64a"
+  ]
  },
  {
   "id": "V3-STR-005",
@@ -4007,6 +4402,7 @@
   "_key": "strongerbyscience:16",
   "rejected_chunk_ids": [
    "261b77b2-64eb-4ba6-b71b-af7d4a0000bb",
+   "285d48c6-bbbf-434c-9e12-a54249d7fbd0",
    "38abe9ff-c4d3-4aaa-9c25-01930bbf57fc",
    "3dfe3304-8d5f-4d03-ae30-7383db8af507",
    "51889e23-93a7-4875-ac73-7b92b2a4bcbc",
@@ -4014,9 +4410,13 @@
    "66e6b7ac-a29e-424f-9a58-6d2d47524d41",
    "69da35a2-784c-414d-8b83-043206f3098f",
    "75783c94-2cbd-442b-802f-a5e8955f8232",
+   "8638fac8-69aa-4eaa-8b6c-07f9a98e409d",
    "94750638-1a72-462c-b633-6ff11202012a",
+   "9e91f862-3103-4e03-8b9b-9ebc8fab3d89",
    "a276872b-42a6-46d4-a635-01895fa3ad08",
+   "ab4b79c3-bbc0-4929-a3f5-58b637ce081d",
    "af159032-c2ba-41eb-97e3-b848ecd1c919",
+   "c3d31123-4497-4658-9473-f66a88cf2206",
    "c5792024-d789-4caf-a60e-8c15f61f6ecf"
   ]
  },
@@ -4075,13 +4475,15 @@
     "ask": "Why are electrolytes considered healthy when sodium from salt is something most people consume too much of?",
     "supporting_chunk_ids": [
      "06ceaa31-5299-49c6-94c8-ce86d2dcab47",
-     "32d61c10-d778-499f-b491-17ba7dc77e0c"
+     "32d61c10-d778-499f-b491-17ba7dc77e0c",
+     "2f903786-75c9-4d1a-b15a-454b4e80a369"
     ],
     "independent_chunk_ids": [
      "06ceaa31-5299-49c6-94c8-ce86d2dcab47"
     ],
     "hole_filled_chunk_ids": [
-     "32d61c10-d778-499f-b491-17ba7dc77e0c"
+     "32d61c10-d778-499f-b491-17ba7dc77e0c",
+     "2f903786-75c9-4d1a-b15a-454b4e80a369"
     ]
    },
    {
@@ -4117,7 +4519,8 @@
    "485704ec-7092-4a63-98ec-77ce2d1409d8",
    "49c12909-39e5-4e91-9dd5-9fb34bb83135",
    "7110e88e-ee79-4986-b613-232dc44cf80a",
-   "acd8737c-d287-4ccd-9b33-d033eb726d8d"
+   "acd8737c-d287-4ccd-9b33-d033eb726d8d",
+   "dad7c7d1-402a-4530-bdd3-fdc6a63d6110"
   ]
  },
  {
@@ -4153,9 +4556,13 @@
     "ask": "What is a good way to set strength goals as a lifter with a few months of training?",
     "supporting_chunk_ids": [
      "30e394f6-ab51-49a3-876f-aec280a85716",
-     "8289c344-f8c8-4d40-b067-bef3356b2c48"
+     "8289c344-f8c8-4d40-b067-bef3356b2c48",
+     "58345db8-1031-4337-8236-c25cf56b2b3b"
     ],
-    "independent_chunk_ids": []
+    "independent_chunk_ids": [],
+    "hole_filled_chunk_ids": [
+     "58345db8-1031-4337-8236-c25cf56b2b3b"
+    ]
    },
    {
     "fact": "In a 15-year analysis of 1,897 competitive powerlifters, the strongest males improved more slowly (about 0.10 kg per day) than the least strong males (about 0.21 kg per day), possibly because of a ceiling effect, so progress slows as lifters get stronger.",
@@ -4199,16 +4606,24 @@
   "rejected_chunk_ids": [
    "0a528aa6-3cbe-4ee8-ae72-c8a69edba520",
    "1fee0c1d-ebf2-470a-82a8-4e65fd62b3e2",
+   "24aae8ae-eea9-4a07-955f-2c310052d1fc",
    "2878015e-dc65-410d-9343-8263bda65798",
+   "28b9d134-9df4-4067-a883-57d923e13446",
    "388138db-8201-4b53-87f9-59574ba5e90f",
    "403ae0f1-be14-433d-97ff-d0a3a0782b5f",
+   "407e813f-e9d2-4155-adab-10e8c6da11fb",
    "5c8760bf-e34e-4059-a661-d3a30a2fa8f2",
    "5ee54f3f-9b5a-4a86-a700-372251d52c46",
    "6a90940f-c15c-41f3-a066-db3e018db72e",
+   "6f62cc78-f5b5-4d1e-9dcb-c2fd92bd622f",
+   "7ae7e942-2d3f-4735-a898-6af3c1c8adc5",
+   "973fe45b-2969-461a-ac4e-77bcb644b9ea",
    "9b101a8e-7660-4048-af3c-3bce5f05e248",
    "a8c1391c-becb-4649-8805-3321c012c15b",
    "b4b09bea-2d95-450c-8372-9e38d2a3e448",
    "be339d39-2dbc-46d3-ad20-3b6501625c30",
+   "bebb8880-292b-422a-be65-ae8f55db458c",
+   "bf0738c2-0215-4ddd-8aae-ca802bfc3614",
    "c1598fb9-38a7-4ab0-9401-7b69be12924b",
    "e959a310-099b-4f02-a323-50105fe42d65"
   ]
@@ -4295,10 +4710,15 @@
   "confidence": "medium",
   "_key": "strongerbyscience:19",
   "rejected_chunk_ids": [
+   "02d2c5b8-516b-40a6-af9c-46370b686eeb",
+   "11829f47-8d5e-4d72-987f-f049096c3a79",
    "2a83f30c-ec98-4eec-a00b-68a2becdfa23",
+   "3c03dce7-8330-4517-bbe0-534dfb551252",
    "5717438d-da2f-4715-8b8e-060a12842e2e",
    "5cbb382d-88c5-42a0-bb50-8326494d8633",
+   "696624a1-3f72-49e0-99a1-3cb2c1b26af3",
    "6bd16579-c52d-47e2-a12e-7b5714556820",
+   "7e8c83b7-a714-4e44-8f70-79eac7d6955f",
    "a84252ec-e47d-4dc2-b3cb-3764032df133",
    "baf40d90-23e6-4371-b852-2d8dc8c76619",
    "e2c622e6-a179-48cf-8e87-97dbbe33f7dd",
@@ -4383,20 +4803,32 @@
   "_key": "naturalbodybuilding:20",
   "rejected_chunk_ids": [
    "0524a04c-a416-497b-b167-f6a612b25411",
+   "16481493-706a-4fb2-83c1-666f8c24c53e",
    "20c2957a-bf89-426b-b05c-0c14175662db",
    "2b2a932f-ce35-4380-a89e-28efb0676b4d",
    "3c20fb9d-bbf1-4b54-8170-1d5ea65bb610",
    "3eeb5c0d-b7de-4c61-a011-32f2b1b1107f",
+   "47393fff-cc92-42e0-b636-15eb57982dd6",
+   "49c37a8b-7683-4b4c-92b8-dbf1e2998bc6",
    "52059ae0-5e6e-4f8e-b4bc-eb75fd24b237",
    "5809be76-975c-4484-bdc4-de6202c4f273",
+   "5c8df2ab-1a49-4ebf-b87f-efee429ef483",
+   "6603f9c8-a57a-467f-bbb6-919899a43425",
+   "6be35139-4a0f-41fc-977b-0421b435473d",
    "6d23a697-88fb-4f07-bac7-bec1e00a8806",
+   "6f6d8440-4ce4-4e0c-a0e1-caa1710258a9",
+   "70e2070d-900f-4af8-ab99-2244c151a436",
+   "82f8e355-4c65-4f40-9046-ba4460b574d5",
    "8d24c29b-2c27-4094-b674-7cb7613d8068",
+   "9bb6c0f3-0fcf-4add-a112-8b9028f195ba",
    "a32db8b3-a2ba-4dae-9346-b47f15f36862",
+   "b095a333-a2b0-459d-a0bb-f4f802c3772e",
    "bc69f689-e78c-4c18-aa4a-5b100814a073",
    "bf0738c2-0215-4ddd-8aae-ca802bfc3614",
    "ecac3330-95fe-427e-9c2b-31ef79bbdf5e",
    "ed53adab-5b68-4ebd-9906-dede0c8e550d",
-   "f0b6d931-ac65-40eb-83e9-17ee0c2921f8"
+   "f0b6d931-ac65-40eb-83e9-17ee0c2921f8",
+   "fcdc5519-eb96-4ce1-9091-1e66a9d1f888"
   ]
  },
  {
@@ -4461,12 +4893,18 @@
   "_key": "naturalbodybuilding:21",
   "rejected_chunk_ids": [
    "08f92010-9682-4754-8768-9d0f9e9affa6",
+   "36a43ad6-18cb-4c71-b542-5e0e9ce8bc61",
    "6006229f-7041-4428-8406-a188602cac37",
    "63200d40-f9a1-4b53-b732-2d7824c6289e",
    "71e57558-1d0f-47e7-961f-89194bf2d785",
    "8885f430-573e-4b90-ae7d-30cb17092700",
+   "a035e1fb-0d07-4046-830d-77115c5684d6",
    "a3b6d72b-df4c-43c8-85c8-bdbe3d03e3ea",
+   "ac9d9d57-06f3-4c15-9456-bffdac9bf27a",
    "acc8c85f-641f-40dc-821e-9e957ab48b94",
+   "c48491d9-9d7d-4e62-bb98-47593788712b",
+   "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
+   "eea67563-6e02-4c32-95eb-700c0c5086b1",
    "f279bc80-670f-4e68-9e6d-07f409d70690",
    "f598105a-12ba-45ee-b775-cc0750d43815",
    "fba181fe-c959-4329-b81c-d324f31d0595"
@@ -4570,11 +5008,19 @@
   "confidence": "medium",
   "_key": "strongerbyscience:21",
   "rejected_chunk_ids": [
+   "2dcfabc2-6728-40a9-aa08-d90763581b81",
    "4790522b-69b5-4f65-9a06-fd1d6b6a6651",
    "60557454-675b-4bfc-8a16-f5d694de6c33",
    "764451f2-5bf5-4a52-8fe8-19cc94e8326d",
+   "7f796de3-c678-4827-86a2-e5a517bfa338",
+   "8ae64b9d-42e2-490d-bf1e-7296a4e2328b",
    "a432d9d2-26a7-48f9-839a-864129326e5c",
+   "b2a77230-1fc9-4a74-80d1-7ed12c401b9f",
    "b9a206b8-0ad4-451b-975d-6717bc424b29",
+   "c9b7c7a4-5827-4221-9eb8-586efa0e41a9",
+   "d4e61305-55f8-4355-a664-fda933b48a57",
+   "d56878a5-feb4-4b99-a60b-a0a952164f14",
+   "ef70e3cf-bf1d-42b5-ab93-6749856fd930",
    "f6752e6f-1cdd-4d15-a849-d35aa536edd9"
   ]
  },
@@ -4677,12 +5123,25 @@
   "confidence": "medium",
   "_key": "strongerbyscience:22",
   "rejected_chunk_ids": [
+   "07e7b01e-4ba4-46f3-904d-98c423f2e0d9",
    "31ec12cd-ab47-41a9-b676-93b3e1859752",
    "35e16cc4-f309-4b14-a149-951247d214d4",
+   "3ef4bd3f-0d59-46d0-beb4-4883ab661eca",
+   "3fecb0d0-cead-44a1-bdd1-227fedbfaf9c",
+   "4089b30e-98c3-4b12-a2af-a09eb94190e2",
+   "49077d18-fb0a-4088-b678-6a639d942b6c",
+   "56900edb-b2c5-4cc4-af1c-df95ed8775cd",
+   "5ab97456-7388-40c2-8878-249ad179c7ad",
+   "7a4ec597-8cc6-48d3-a845-136916a8ddde",
+   "7a6497e1-b58b-4b76-9d9f-f72d18c32808",
    "80329994-4f64-4615-a431-d25c87d0da4f",
    "8ae64b9d-42e2-490d-bf1e-7296a4e2328b",
+   "91994034-b7fa-4e26-8349-7343d741d3f0",
    "ac693836-152b-4f15-86ad-015c0496017d",
-   "b7cbcea4-9ce7-415b-9899-18456e7718e1"
+   "b7cbcea4-9ce7-415b-9899-18456e7718e1",
+   "ef679bc4-9642-45a5-8e88-7a5efa32b183",
+   "f56d96ef-9902-4494-839d-85ef450edc65",
+   "f597a476-b95a-4341-bb56-4cb4168fc51b"
   ]
  },
  {
@@ -4711,7 +5170,22 @@
   "notes": "Nothing on hand calluses or palm skin pain in lifting. Tangents only: Martins 2026 lifting-strap review (6da613f2) says skin damage and acute discomfort data are lacking; Edwards 2024 mentions blisters/calluses with handgrip isometric training (8ebd863d). Pain with an empty bar may not be callus-related and could need clinical assessment; the library does not address it.",
   "confidence": "high",
   "_key": "powerlifting:22",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "05f3d2ef-1f34-405a-ac5b-8a127b15a74b",
+   "2d847870-ed17-43d4-92aa-9b949966a035",
+   "4bbd1347-bb1d-436e-9064-ef5a80406b0c",
+   "4dedd364-b479-4501-ae8f-6ffbb231f22f",
+   "6da613f2-3c60-451a-a844-7c7e3778f1d7",
+   "72a9027e-cfe2-4f0f-aa51-d3dc67187e43",
+   "973837a7-0fb9-4c65-8274-401db8726cdf",
+   "98f75bd6-431d-4d6d-af6d-9e7451655ad1",
+   "9e3c1f9e-8b1d-445c-8549-fdec87971cd6",
+   "a8306e2a-255c-4586-8b12-6e93694f8585",
+   "baf40d90-23e6-4371-b852-2d8dc8c76619",
+   "cc682f93-72ae-4f6b-b400-66021f06395c",
+   "e51c5514-0712-41d2-9782-7406506525b3",
+   "e9c5655f-3dfc-4c58-a40c-fcacfc4d1b1f"
+  ]
  },
  {
   "id": "V3-STR-007",
@@ -4737,7 +5211,22 @@
   "notes": "No chunk gives normative leg curl vs leg extension machine loads or what ratio is typical in lifters. Closest: van der Horst 2016 (bdc31073, d1f70da6) mentions a hamstring:quadriceps ratio of >=0.55 at 60 deg/s as a return-to-play criterion after hamstring injury in athletes (isokinetic, injury context, not a norm for gym machine loads). Maeo 2021/2024 are leg curl hypertrophy trials with no population strength norms.",
   "confidence": "medium",
   "_key": "strongerbyscience:23",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "08e2de18-b3ad-4c42-80a7-6c35c8d582b5",
+   "2d8d5635-c9be-4532-8b83-be82428beba7",
+   "2e3b9090-3c83-4f32-9913-c686a5dc1c77",
+   "341d798b-c42e-4bff-a882-ebbad2688d99",
+   "36758626-cf80-4af9-9f8c-44b8359cd56b",
+   "37c21fd5-860a-46bd-89ff-6ae257566a25",
+   "5f5a6b8d-3a51-4f11-b5a5-b599463d0359",
+   "69832445-96e4-4108-972b-afe0d6ef5df0",
+   "8c992a3a-ac6c-43c0-8db2-790129db9598",
+   "94f394ad-e59b-47f3-b843-080d161b9d18",
+   "97827d36-4e49-4dc2-9a2f-4d72dd235169",
+   "a83163f4-22d6-4c30-908d-74981cc699e4",
+   "aee2eab9-224f-4095-9955-24f88389e2f5",
+   "cddac99e-97b7-45c1-aa19-62cc87b473f8"
+  ]
  },
  {
   "id": "V3-GEN-004",
@@ -4819,16 +5308,23 @@
   "confidence": "medium",
   "_key": "fitness:24",
   "rejected_chunk_ids": [
+   "01258c7e-4980-4b7c-bced-5301d306d373",
+   "27010291-ec07-405e-bea4-d2a2152cc1ad",
+   "407e813f-e9d2-4155-adab-10e8c6da11fb",
    "4960778e-8649-4134-b678-e57e34161f21",
    "5386bede-bdd9-4d8c-8edc-4492d67213fd",
    "55d921e7-5a1d-469e-9583-d1f9909b1aac",
+   "6be35139-4a0f-41fc-977b-0421b435473d",
    "7786169a-ed12-4a79-bc15-f91099415179",
    "797a12a5-1463-48a4-a3d0-552187afc7df",
+   "941e0e1b-7b1f-4ff1-9c0a-993516d6b036",
+   "a4893959-7635-4241-bfc9-7061cd6fda44",
    "a60db18b-eaa0-4f49-a8cb-f9a648cf5994",
    "bb6c3b41-0a1b-406e-a3d0-96b9607baffe",
    "d335e539-2749-4af9-b109-b3ff24ad9b6d",
    "d56878a5-feb4-4b99-a60b-a0a952164f14",
-   "f8653e99-bbf4-4e05-afcb-9a102d904c19"
+   "f8653e99-bbf4-4e05-afcb-9a102d904c19",
+   "fbe46d26-985d-4740-86a4-f2a61f6c25fa"
   ]
  },
  {
@@ -4898,17 +5394,28 @@
   "confidence": "low",
   "_key": "powerlifting:24",
   "rejected_chunk_ids": [
+   "0077be60-53d9-41e0-a35c-63cb37b312dc",
    "020183c2-ba55-4305-883c-e5f59357e3d1",
    "02900944-76e3-4774-9db2-302397a479f2",
    "092e974d-5745-49a4-9492-b968f9605ac7",
+   "0ae3473a-7c3d-4330-8b88-4751165daef8",
+   "1aa10a30-7d29-4116-ac53-5d8a398740b9",
+   "2a0159ee-cc8b-4fb0-bfbd-1f759a536780",
    "2a83f30c-ec98-4eec-a00b-68a2becdfa23",
    "37c21fd5-860a-46bd-89ff-6ae257566a25",
+   "3a55d694-512f-4689-bd60-65210d1b04ac",
+   "3a80cf5e-8bbf-4deb-8ceb-d1e654cea9bb",
    "3eebf669-03be-4de1-a90a-786c36f37621",
+   "4bb967cd-0bcf-4b47-a919-d13b3cf5f156",
+   "5a8d019d-719a-439b-b60f-8008ea379587",
+   "635e316a-2443-428a-af06-88b9e092cde3",
    "63db9b6b-dd88-45cb-8374-99e262e9d998",
    "7a4429c0-607d-4979-bb8b-7e8f16de8e82",
    "7a55296f-b648-43f4-9869-ab0417fbe43c",
    "892f4281-a900-4c88-a58f-c33daf2d8442",
+   "923e4993-f9ea-4f00-97eb-621204e0bb66",
    "dbc9bb05-771c-4dd3-a548-815ff2c9c3eb",
+   "dc69d00a-7901-42c0-9b27-c53591e7b064",
    "e143a9fc-5dcc-45fe-a489-b958b3465454",
    "eb3ef942-3cc9-41c4-9896-148610d46ceb"
   ]
@@ -5001,9 +5508,16 @@
   "confidence": "medium",
   "_key": "fitness:25",
   "rejected_chunk_ids": [
+   "278064fa-771f-412f-9d0b-f04d7c843783",
    "3d17cc5e-e6e3-4c52-9acf-b0dda4838c01",
+   "7569758a-a2bd-41ca-a8ff-bb36eb133ded",
+   "85cea83e-71fe-455e-bb72-0357913d76c7",
+   "93c4fdd4-37ba-45cf-978a-67d98127add1",
+   "b1cca3b4-13d7-4c2a-bf5f-da1a5cd0db99",
+   "c3abedb5-cb8b-41b9-ac94-ba10b2c33fdb",
    "c3ba4a35-a678-42fd-b663-8355ec83f765",
    "c59e618f-744a-4cb4-ae1b-1382dcde0e94",
+   "edf9fe3b-d002-44dc-b429-f4c95aa22911",
    "f2a1837c-564a-4dd7-9b59-1f1965a80e47",
    "f762c484-8f41-4453-9b44-724db520d63e"
   ]
@@ -5097,11 +5611,20 @@
   "confidence": "medium",
   "_key": "strongerbyscience:26",
   "rejected_chunk_ids": [
+   "278064fa-771f-412f-9d0b-f04d7c843783",
+   "2aa5352f-6878-4dac-8d4d-8eaffabdca2b",
+   "42174d95-9fcd-4189-b47d-cc7f16566565",
+   "438108dc-32e3-4980-a247-1484bd3ecec4",
    "50ab17fa-da82-49b6-8a24-15ec7d2bac70",
    "61bed81d-f6a4-466c-b131-681aa7667730",
+   "6d9fa2d4-bcf8-43b6-9672-0facab1af25f",
+   "84bda89c-6afb-448c-ba36-8271661ec926",
    "8925f836-1ccd-47a0-9d16-95e603b1eed5",
    "ab00eece-7bdb-4847-b6e9-3dd26cca26d2",
    "badc32d2-88ba-4f87-9a45-02fe819afe70",
+   "cb774f43-598d-415a-8605-8959ba04062a",
+   "d2cbe10b-0b48-46cc-a614-b50e149d08e1",
+   "e7ef721d-67a9-4e27-87a6-668cfa1e27d1",
    "edf9fe3b-d002-44dc-b429-f4c95aa22911",
    "f1c3e61e-6325-4646-9bdb-2f9f1e6fac3e",
    "f2a1837c-564a-4dd7-9b59-1f1965a80e47",
@@ -5207,8 +5730,14 @@
    "1bb0a88e-b1d3-41ea-91b8-8d10628ef8ca",
    "1c8477e7-84a4-4219-8ada-8226d25d32e0",
    "2e174fdd-2723-45b2-b167-7d63171a8179",
+   "8c4f4246-e55d-498c-9651-4ecaa16afeab",
+   "8d480fd6-7f9d-4cc6-b428-e7e7657ec764",
    "9c8e5c28-3869-45d2-949c-105a1e3f9753",
+   "a04e2611-3874-40bc-903b-a78182eac0fc",
    "abb1392b-bb13-4fbf-b8f1-e93b46731149",
+   "cffa2f58-da82-452e-9ac2-62cd82386e54",
+   "e7aa9d91-44a5-4c7e-a77b-689bf0b93692",
+   "e8e530ae-6ca4-4016-a7b6-deac16e03028",
    "f4f64c5a-4486-4448-9b8a-9290245602b9"
   ]
  },
@@ -5297,15 +5826,21 @@
   "_key": "fitness:27",
   "rejected_chunk_ids": [
    "1017cb84-6b39-418c-99ce-3cd589509dfe",
+   "21439759-8bd9-417c-93b5-2773740094ea",
    "2904a1cc-a243-476c-8085-3e00614cb0b1",
+   "3451e2a0-94ee-4a67-8592-fac346004bdd",
    "68641e00-f1a6-486e-9a64-3a595d6ade2c",
    "757c9014-0fb5-426f-998d-d696c192898a",
+   "778fef4e-cf6f-4b51-86c4-ab4a6d8b1b28",
    "8925f836-1ccd-47a0-9d16-95e603b1eed5",
+   "93a7bf0f-a671-4b32-acdc-f2c9e634fbc5",
    "a0278ac5-815f-4e7c-8dde-2078025a6a5d",
    "ba0a84a7-ba16-4a2b-8653-bf2725871a2d",
    "dfe40149-f881-4b48-8ff8-6ba4a095cef1",
+   "e1b0c74a-3f4b-42b1-8447-e9fed5d1fe96",
    "f270a2cc-55d6-4973-aa0e-a19d32ab7e7f",
-   "f2a1837c-564a-4dd7-9b59-1f1965a80e47"
+   "f2a1837c-564a-4dd7-9b59-1f1965a80e47",
+   "f5be4c3b-109a-4256-beca-83b777b6b202"
   ]
  },
  {
@@ -5400,14 +5935,20 @@
   "rejected_chunk_ids": [
    "3b96ae61-d264-4d1a-895d-30e4a78c7a6f",
    "4805a4ca-ab62-4167-b390-24ef689968d5",
+   "49082351-e5bb-43d5-8327-2cac4688994a",
    "684df721-42fd-46d7-b101-e181b857f003",
    "76aae971-6323-402c-9cee-af046f3aa687",
    "7ff22892-f4fe-4570-ab78-2dce75f078f8",
+   "81c383e9-c92d-4ef1-958d-23cb2f8a10ae",
    "9308953f-a4fe-4dc4-b0ba-5fd485ed667d",
+   "9572856c-8e67-4b96-9c0d-bcf0e61bdfd4",
+   "96717364-0ac3-4234-a418-d9f51fb0e137",
    "9e7ba77c-233a-4e6a-b2f1-8a8f9d01c0c1",
    "b6dea575-025c-4938-a278-7b43769e1f4b",
    "b787e1dc-ccb9-46eb-8ec8-724a424cbb52",
-   "dff3b619-dc5d-4953-b137-bd0119008003"
+   "dbbe173c-5920-4982-b98d-07a4d1bb3ce3",
+   "dff3b619-dc5d-4953-b137-bd0119008003",
+   "f4a20392-a198-413a-a9ec-eb2dcf711254"
   ]
  },
  {
@@ -5502,12 +6043,22 @@
   "_key": "naturalbodybuilding:29",
   "rejected_chunk_ids": [
    "0386297c-6fb6-494e-9e04-0944df18be4b",
+   "09e15e9d-22ec-478e-a6b6-c68ef9b84bde",
    "260f3e4c-9113-4e2f-be25-1164a59bb027",
+   "3451e2a0-94ee-4a67-8592-fac346004bdd",
    "507cb87f-8857-43e1-aacb-193b670ea6e6",
+   "73a992b9-a2c3-4afc-86be-78fe42f3efaa",
+   "75a9d541-bf47-4d55-9484-89e2a64d1f44",
+   "778fef4e-cf6f-4b51-86c4-ab4a6d8b1b28",
    "99af9007-59d4-4961-a2f3-414adcb467b6",
+   "9e91f862-3103-4e03-8b9b-9ebc8fab3d89",
+   "a444bd47-7367-4db5-b1bb-0582b3f2162a",
    "b78a82ac-9ed0-4721-a507-fc1c3a5a87bc",
+   "c41f175a-e7a7-4f02-a516-4c972fb5f46f",
+   "cc2354c1-cf89-47c9-b527-1975db23173b",
    "dd2b1324-bc6e-4064-9a46-a07053299c3c",
    "f7adda34-a4a5-4766-a596-84204e0684ff",
+   "f99ea91f-504c-4716-a700-966702031172",
    "fdee1f58-8cd0-49ff-b949-8f60ceb697de"
   ]
  },
@@ -5581,9 +6132,14 @@
    "0077be60-53d9-41e0-a35c-63cb37b312dc",
    "0ecb752c-c7bd-477e-aadb-f86b6a66cd5a",
    "18088554-04f4-49b6-9884-f38856ba6c17",
+   "1aa10a30-7d29-4116-ac53-5d8a398740b9",
+   "2f7d6cb3-d468-44d9-886d-79c15a9a9a29",
    "2fe16c91-1f93-405d-bc3c-97e61d89ffe9",
    "32c2cb9b-185d-47e1-811c-3b3f7faa3350",
+   "3a55d694-512f-4689-bd60-65210d1b04ac",
+   "88492129-9e1e-4c12-962d-9a581f85079c",
    "90c3a7b2-67b1-45ca-9cd3-57980338d4fc",
+   "923e4993-f9ea-4f00-97eb-621204e0bb66",
    "aa2b5d10-d0a1-478f-ba9f-77457a4d348e",
    "bdebff6a-b335-454c-8b06-e81c20d978cb"
   ]
@@ -5653,14 +6209,21 @@
   "confidence": "low",
   "_key": "fitness:33",
   "rejected_chunk_ids": [
+   "1fee0c1d-ebf2-470a-82a8-4e65fd62b3e2",
    "2655d4e3-28b3-492c-94be-51e39ce5f205",
    "2878015e-dc65-410d-9343-8263bda65798",
    "28b9d134-9df4-4067-a883-57d923e13446",
+   "32a5b2d1-aec4-4926-9526-92204df8fc67",
    "403ae0f1-be14-433d-97ff-d0a3a0782b5f",
    "415967d3-4765-411c-b33f-fd0aa12cde06",
+   "4e9269c0-aa99-4c62-af9e-09309859d123",
+   "872d9c14-3c95-445b-9c7b-340c3a538f96",
    "98184a58-5e9b-4644-b8df-ef21d82d638c",
+   "9e15f07a-a126-41c8-a883-3e98bc4fa872",
    "a88bb892-927b-4a7d-90f0-bdc10e415e88",
    "b172bbf1-6376-4103-8068-c2f058ae32b0",
+   "c04c87d8-0bbf-4432-99ba-7e5ac7f383b4",
+   "d53c5987-77cc-4261-a6cb-43fb14f308cc",
    "e2ec8afe-5f92-45b5-8546-ff3c1087b90c",
    "ea182a24-539b-439b-a0df-0549c2623956"
   ]
@@ -5691,7 +6254,21 @@
   "notes": "No study compares pause, touch-and-go or 'sinking' bar at the chest. Tangents only: Landram 2026 (1f142873) discusses stretch-shortening cycle in the bench press and notes their 1RM protocol allowed neither bounce nor pause, but does not compare them; several studies only use touch-and-go as a test protocol (methods). A good answer should say the research does not cover this.",
   "confidence": "medium",
   "_key": "powerlifting:33",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "05797cf0-0d7d-4c84-af4b-a577621f25d6",
+   "0a3e4a50-65a8-487f-873e-7ad33e662464",
+   "171a5e3d-9904-429d-966a-7e21d3e190f0",
+   "1d54eea7-2a3b-4d6b-889c-189c98d483ca",
+   "1f142873-c2d3-45f0-a114-6117ca0d04e7",
+   "2e39a2c7-190a-4f89-89af-669a0facb8d8",
+   "5187f712-60b0-4a19-89a7-cbc20529927f",
+   "5964479e-11fc-4069-a677-6162313c4b2f",
+   "647d9f67-7672-4f07-a903-8e7d2b54d434",
+   "8e5fd70b-f398-4415-8b33-857d64a0ed39",
+   "9da1fc91-9696-4cae-be73-672a753ce9f6",
+   "d4b2aa7d-3f98-4ef3-b788-950a99de64cb",
+   "df8a110e-dabc-4d60-bfc2-68bf094d821b"
+  ]
  },
  {
   "id": "V3-GEN-006",
@@ -5744,7 +6321,8 @@
      "05d8ade8-fe20-4e99-af64-f62b407356c3",
      "ef0a0acb-3e4d-49a7-8f22-74d10c8b14ee",
      "0134367a-05f7-47f9-8f8d-8e5a78c51e62",
-     "8c36847d-b605-431c-a55d-db7382baeab9"
+     "8c36847d-b605-431c-a55d-db7382baeab9",
+     "563a6f84-4491-4755-b9de-4dddabf6388c"
     ],
     "independent_chunk_ids": [
      "05d8ade8-fe20-4e99-af64-f62b407356c3"
@@ -5752,7 +6330,8 @@
     "hole_filled_chunk_ids": [
      "ef0a0acb-3e4d-49a7-8f22-74d10c8b14ee",
      "0134367a-05f7-47f9-8f8d-8e5a78c51e62",
-     "8c36847d-b605-431c-a55d-db7382baeab9"
+     "8c36847d-b605-431c-a55d-db7382baeab9",
+     "563a6f84-4491-4755-b9de-4dddabf6388c"
     ]
    },
    {
@@ -5781,11 +6360,16 @@
   "confidence": "medium",
   "_key": "strongerbyscience:42",
   "rejected_chunk_ids": [
+   "006ce255-a701-40e9-b1f1-d965316144c5",
    "011305d1-173f-451d-a58f-6099eb33abfb",
    "11cd6994-626d-4720-8b1e-32143321d9be",
+   "395f98ca-f020-4f5d-a486-128c2f4019d5",
    "3cdc331a-7cfc-43d5-8728-702e3a14ba98",
    "6be35139-4a0f-41fc-977b-0421b435473d",
-   "e979d4b2-205a-4c37-bbdf-fe8ba96eaa3c"
+   "89074423-1422-40c0-bb63-476edc02f2c8",
+   "b11ca9aa-0ebb-4638-8234-54457a944c5c",
+   "e979d4b2-205a-4c37-bbdf-fe8ba96eaa3c",
+   "ecac3330-95fe-427e-9c2b-31ef79bbdf5e"
   ]
  },
  {
@@ -5862,14 +6446,23 @@
   "rejected_chunk_ids": [
    "342f6e6b-f571-49d6-8595-8aa07575e44c",
    "3cc7989d-567a-4385-aed0-305adcc02108",
+   "634475e4-b54f-4de4-9028-6a61bb27edec",
    "707cd1d1-18e7-4f26-892f-29b70808c979",
+   "7e8c83b7-a714-4e44-8f70-79eac7d6955f",
    "9aa56765-c182-417d-a85b-d80e7dc841f3",
+   "9f1f6512-ee29-4554-831f-24182332564f",
+   "a18726b8-9006-4b9c-a6de-11b6f2e2c934",
+   "a61d9807-3e8d-4cc4-8f35-74fcd245515e",
+   "c03255d4-f4b1-45b1-9768-19f37efb065c",
    "c66df31c-d76e-46b7-a6eb-7e0c32c12cfa",
    "d1e1c5b9-657c-4392-8d26-9fc8b3211e9b",
    "d5fbc332-e674-4dd4-8140-2266bd8eaf67",
    "d60edaaf-c290-4048-92a8-2c8257982992",
    "dd655de4-09b5-4af6-b99e-8172dda35bb2",
-   "f0c65271-43e5-4017-a724-c1ee3cc81106"
+   "df998266-959d-465c-995c-dec74f44fd7b",
+   "f0c65271-43e5-4017-a724-c1ee3cc81106",
+   "f12bee7c-493b-4bdb-8d8b-c4b7a642caa8",
+   "f1b30618-8855-4e33-a042-4b9685e7ee94"
   ]
  },
  {
@@ -5923,10 +6516,14 @@
     "fact": "In case studies of physique athletes, total mood disturbance, with lower energy and more tiredness/fatigue, increased closer to the competition date.",
     "ask": "What are the mental/psychological effects?",
     "supporting_chunk_ids": [
-     "b67ccf1c-342f-4bf1-a085-11dab62a85a1"
+     "b67ccf1c-342f-4bf1-a085-11dab62a85a1",
+     "c8703477-5cb0-4a04-b38c-d812c076916c"
     ],
     "independent_chunk_ids": [
      "b67ccf1c-342f-4bf1-a085-11dab62a85a1"
+    ],
+    "hole_filled_chunk_ids": [
+     "c8703477-5cb0-4a04-b38c-d812c076916c"
     ]
    },
    {
@@ -5959,11 +6556,16 @@
   "_key": "nutrition:44",
   "rejected_chunk_ids": [
    "0975a8cd-ec84-4c97-a6db-8ca58cc56a2c",
+   "27a409a8-083e-49fd-b23f-d0eee4572e35",
    "2fbb4ded-321a-44dd-9e82-97c70dda5949",
    "523d4a61-d02f-4132-a520-c8327551e2a8",
    "5ca6880e-8564-44e0-b4f1-2b2085b960da",
    "71f29dbb-f5ca-435e-82ed-cd6f1d0be6f1",
    "73a6fcfc-1a47-4f54-b8f3-8be2a422a96d",
+   "92ce7fa5-1e05-4019-aafe-f53677fe508f",
+   "bf47238a-8e0b-42fc-95a3-47e42836ade5",
+   "c543fc02-1563-4a87-8032-53f73b9ddf76",
+   "c9de5188-d267-42ca-9b41-c0bd253bf155",
    "e4b94170-6e36-44f7-b68d-afdcf098f641"
   ]
  },
@@ -6053,14 +6655,20 @@
   "confidence": "low",
   "_key": "weightroom:50",
   "rejected_chunk_ids": [
+   "039b03bc-9939-410e-b1fe-efc52eb99237",
    "1b268200-68e5-43af-b7ce-8c094f559b35",
    "32728f5b-ac59-4c05-a04b-5de0930f40bc",
+   "3b96ae61-d264-4d1a-895d-30e4a78c7a6f",
    "3bbfd0e1-6ccd-46cf-a5ee-d42e20093921",
    "516e7d79-c356-4691-b07e-8bfad9bb2197",
+   "528f10c2-22a3-43b8-9768-438a1a395741",
    "684df721-42fd-46d7-b101-e181b857f003",
+   "8ea37866-19bc-4eba-9d91-527aace9ffb1",
    "b8e684fd-ba0b-43dc-8c76-b23ad5b4ba35",
    "baf40d90-23e6-4371-b852-2d8dc8c76619",
    "bc9e2045-f7de-4b33-bd9c-ec90aa88ec0a",
+   "c1fce0f1-e2da-4e50-9174-d439f674d2f0",
+   "e52aa6f5-0d14-488d-8939-7b9f395e1ab2",
    "e9c5655f-3dfc-4c58-a40c-fcacfc4d1b1f",
    "ffb766e0-3a7d-41f2-a2f4-d34fe9f16d61"
   ]
@@ -6117,18 +6725,27 @@
   "confidence": "low",
   "_key": "nutrition:62",
   "rejected_chunk_ids": [
+   "1dd3f7e1-7566-4ec6-b3c9-7f3d95702438",
+   "211c2573-2060-4c4e-87b8-81f07a028730",
    "21e4b1ce-950e-4b39-9c3d-b036fc90a05b",
    "23fb6ae7-ebff-45b3-bf50-9f9a6ed1082f",
+   "2b2c74f4-bad5-4bc8-81e3-e798f102e637",
    "2eae8e97-af1a-4fa7-9fcf-69a21047bd5a",
    "42860e01-2a2f-47e6-9148-ff189be3e13d",
+   "4bf35e12-93a8-4c88-9026-b54c3fd65d53",
+   "68fac3b5-5857-4326-ac9a-06f0bb3447e2",
    "69d23824-173c-435b-b164-5cebfaa7008a",
    "6c9f98c3-3371-4961-8add-ade6e429c1ed",
    "7200f249-f259-4f28-a5c9-b4c1cc0c8479",
    "730d32c2-d86f-44cc-a97b-4a86a3594a31",
    "742820bd-1908-4f4b-bfa8-cacfeca053aa",
    "915c9bd0-d785-430e-9899-2ceeda38e0e0",
+   "94ce62b6-e859-4cf8-a700-cadf5ac59fcf",
    "b0ab630a-1536-46fd-b3ea-4b57f1120ea7",
-   "bf8cb00d-4070-4a85-a049-a7795f45b1bb"
+   "b862be41-faa2-42e5-af3f-1105a3839517",
+   "bf8cb00d-4070-4a85-a049-a7795f45b1bb",
+   "dbe60217-223b-4f85-94b5-98377be873ea",
+   "eb1fc1d6-d01b-43f0-95b8-67d2af426ea0"
   ]
  },
  {
@@ -6211,16 +6828,27 @@
   "rejected_chunk_ids": [
    "09da64ca-a274-4146-a874-ba076b383999",
    "147b6a83-e3dd-467c-aac6-5f57a00de833",
+   "19211f6b-8a8a-4c3a-9245-c8cb13466833",
+   "1d54eea7-2a3b-4d6b-889c-189c98d483ca",
    "39d196d4-ace3-4226-97fe-02462047ff39",
    "524658d4-3981-4c5b-a375-e318487b4c34",
+   "5357d9e5-b2c6-48de-b117-7f1ddd8b4b73",
+   "61b16df7-cdb5-4aa2-b57d-c38618fa347a",
+   "66d3679c-dc3f-4f6c-9446-d8c3671f2116",
    "6c399704-aa4a-4a2b-bb72-88a138fd7b5a",
+   "799cdea6-081b-46d3-8249-f3b76dac0721",
+   "8b568220-94b9-4f12-857d-bda71fcc276e",
    "8e98791f-514d-4496-9ea6-e4cb4caa2ba5",
+   "9ed715e4-8be8-43bb-b50d-fc76cb1e283d",
+   "a0d065d8-e6fa-4d4c-8385-ed2da6978c27",
    "ad228735-e16c-4827-a06e-01f11d2d62d9",
    "c54b6d6b-eeb2-4c23-b171-66b31f230d73",
+   "ca138f12-9839-4db0-ac60-d03efde8391e",
    "d1e1c5b9-657c-4392-8d26-9fc8b3211e9b",
    "d60edaaf-c290-4048-92a8-2c8257982992",
    "e2c622e6-a179-48cf-8e87-97dbbe33f7dd",
-   "eee9843b-3df9-486c-8a6a-2e143664ce5b"
+   "eee9843b-3df9-486c-8a6a-2e143664ce5b",
+   "fc873860-cbeb-48a3-9e8c-f49f8541c915"
   ]
  },
  {
@@ -6306,6 +6934,7 @@
    "020183c2-ba55-4305-883c-e5f59357e3d1",
    "2b506af3-2152-4db2-8556-56a4cf1c7649",
    "38f3c9fb-a606-49aa-867a-33949e4202b0",
+   "5440592f-1320-4c31-ad15-725a95941854",
    "6f0a7836-73c5-48d3-9f79-1a5b49c37e01",
    "ea9d7b06-c51f-44fd-a738-06d10c8c5947",
    "f4405c34-f208-47e8-b507-811bb82c98ad"
@@ -6381,18 +7010,21 @@
   "_key": "strongerbyscience:83",
   "rejected_chunk_ids": [
    "15a516c5-48f4-4e0b-8da7-945bc4a21674",
+   "24d4522e-2ad5-4a34-9e51-4009bd8ba624",
    "2b57d0d4-e67c-4423-846d-24091091219f",
    "388138db-8201-4b53-87f9-59574ba5e90f",
    "4805a4ca-ab62-4167-b390-24ef689968d5",
    "5db8d143-693d-4d92-b62b-ec87c27d71d1",
    "6898a6b9-64e3-4c94-867d-ecadd5867948",
    "7fda6791-7fa3-4959-aa70-0f22e0730add",
+   "84bda89c-6afb-448c-ba36-8271661ec926",
    "926bf7da-1e84-4417-89c2-e4d596ed99f2",
    "959cca18-8f74-4506-925f-af8698b79262",
    "a0278ac5-815f-4e7c-8dde-2078025a6a5d",
    "d2cbe10b-0b48-46cc-a614-b50e149d08e1",
    "dd2b1324-bc6e-4064-9a46-a07053299c3c",
-   "e5a132e1-3fb6-4124-b6f5-d2312060b073"
+   "e5a132e1-3fb6-4124-b6f5-d2312060b073",
+   "f99ea91f-504c-4716-a700-966702031172"
   ]
  },
  {
@@ -6415,12 +7047,16 @@
     "supporting_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
      "7a55296f-b648-43f4-9869-ab0417fbe43c",
-     "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+     "2d2aae2d-a065-4882-b2f4-b9c76845d8de",
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
     ],
     "independent_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
      "7a55296f-b648-43f4-9869-ab0417fbe43c",
      "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+    ],
+    "hole_filled_chunk_ids": [
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
     ]
    },
    {
@@ -6428,11 +7064,17 @@
     "ask": "Can I still get decent leg growth with only leg extensions and hamstring curls while a deep glute/hip bruise heals?",
     "supporting_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
-     "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+     "2d2aae2d-a065-4882-b2f4-b9c76845d8de",
+     "1d3dcd00-8f72-4927-9e46-f691d478a599",
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
     ],
     "independent_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
      "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+    ],
+    "hole_filled_chunk_ids": [
+     "1d3dcd00-8f72-4927-9e46-f691d478a599",
+     "3db4076a-e13a-466f-a2e8-de4557eac3ab"
     ]
    },
    {
@@ -6458,11 +7100,15 @@
     "ask": "Can I still get decent leg growth with only leg extensions and hamstring curls while a deep glute/hip bruise heals?",
     "supporting_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
-     "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+     "2d2aae2d-a065-4882-b2f4-b9c76845d8de",
+     "1d3dcd00-8f72-4927-9e46-f691d478a599"
     ],
     "independent_chunk_ids": [
      "d0d48954-5aaf-4cf6-82b9-243836e2b00e",
      "2d2aae2d-a065-4882-b2f4-b9c76845d8de"
+    ],
+    "hole_filled_chunk_ids": [
+     "1d3dcd00-8f72-4927-9e46-f691d478a599"
     ]
    }
   ],
@@ -6482,13 +7128,20 @@
   "confidence": "medium",
   "_key": "naturalbodybuilding:88",
   "rejected_chunk_ids": [
+   "0a9b8c7a-70a3-4a1b-91b9-94ed4506ebfd",
+   "13498ee4-5a36-4cb0-ab07-16c5a87b0668",
+   "13fe78d2-8b95-4111-9ffb-b96d636ca758",
+   "2e793dd7-b1be-4caf-be13-a88945d46041",
    "2fe16c91-1f93-405d-bc3c-97e61d89ffe9",
    "50bc9ead-b9b5-4c77-b5a8-e6ed710b6893",
    "94f394ad-e59b-47f3-b843-080d161b9d18",
    "a83163f4-22d6-4c30-908d-74981cc699e4",
    "a8335c84-91c5-4653-a525-688a4c18ba67",
+   "b4c8a10d-47a3-477f-bf8a-86cde0a75752",
+   "bbac56b9-07ea-4988-a398-48f9a0aa5e71",
    "c22269fc-ce43-4f42-9aad-7893b3e3f878",
-   "ece5cb4f-7c06-4bbd-bdfd-c8e013182c27"
+   "ece5cb4f-7c06-4bbd-bdfd-c8e013182c27",
+   "fa0ecd43-d7b8-4206-b6c9-3aab8cec7a71"
   ]
  },
  {
@@ -6553,15 +7206,21 @@
   "confidence": "low",
   "_key": "strongerbyscience:90",
   "rejected_chunk_ids": [
+   "00f375dc-c8dd-42ff-8ad8-77f65cb590b9",
+   "05af879c-d925-4dd6-ba68-3ce227ed0aa6",
    "0f70027d-cce2-4d66-b696-6d5368d30c8c",
    "159dc22b-6cc6-4d08-844a-6dce2c43fcda",
    "2a8cfffe-ec1e-4f8a-bc5e-958bc1e5609c",
    "2da53d0b-84db-4ef7-b8c0-5cd8762b1adb",
+   "3545c586-b0a6-4e60-acd0-98a3a16f6378",
    "4218cc47-dd25-478b-901c-78ebd7f71b71",
+   "4a217a10-fe83-4137-8073-1123c2670a9d",
    "519f0bf3-7772-419d-aada-f0a85b9f1a48",
    "5868b8a2-39d8-41e9-83df-8ca84a0a6a00",
+   "66c069bb-fa67-4973-9fca-fcc73c026fb0",
    "673ebd66-110a-4ee6-9d70-a4aa382736e0",
    "703fd1cd-61cc-42f7-9695-b47d5ecd847e",
+   "7286c372-60f0-4364-8ba3-01f1c86df1d1",
    "e3bb9b0f-3118-40f9-9e57-545ddfd931ae",
    "ed024839-913e-490a-8172-1c4d21d95f40",
    "f90edf6b-251f-4767-be12-925de2fd9bd2"
@@ -6593,7 +7252,19 @@
   "notes": "Library has no study of wrist pain in curling; the facts are acute EMG findings about grip/bar choice, offered as the closest principle (hammer-type grips still load the elbow flexors; EZ vs straight bar makes little difference). Uysal 2026 (65f8a277) explicitly warns its results should not be read as evidence of reduced injury risk. Coratella 2023 also notes EMG results for EZ vs straight bar are mixed for biceps (330e25bf). Not used: Versa Grips reduced wrist flexor/extensor EMG in pulling exercises without changing lat EMG (2d847870, not a curl); lifting straps reduce forearm involvement (0655fa80, limited cross-sectional evidence); TFCC and tennis-elbow rehab papers (diagnosed conditions, population mismatch). | All three facts were EMG recruitment facts flagged off_ask (they say nothing about wrist pain or how to curl heavier with painful wrists; Uysal itself disclaims injury-risk inference). Dropped all, leaving 0 facts, so verdict and stratum become no_study_answer. Re-ran semantic and bm25 searches for wrist pain/curl/strengthening; nothing on point (only tendinopathy/TFCC rehab, lifting straps, pulling-exercise EMG).",
   "confidence": "low",
   "_key": "naturalbodybuilding:96",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "1c89f932-82e6-4d44-8f72-5006ddd1f255",
+   "2d847870-ed17-43d4-92aa-9b949966a035",
+   "3dd93501-f368-44df-8f80-1c5d6b2f882e",
+   "4a4ad7eb-99ae-475a-9190-69827afd5f09",
+   "6da613f2-3c60-451a-a844-7c7e3778f1d7",
+   "72a9027e-cfe2-4f0f-aa51-d3dc67187e43",
+   "8b2f37d6-0f78-41d2-baba-b11441ca25d6",
+   "98f75bd6-431d-4d6d-af6d-9e7451655ad1",
+   "c3f0b6b6-c21c-4a2c-bb0f-e38fdc3286fd",
+   "e2c622e6-a179-48cf-8e87-97dbbe33f7dd",
+   "e31126f0-dc0e-4148-a6cc-815e86104881"
+  ]
  },
  {
   "id": "V3-GEN-010",
@@ -6654,14 +7325,16 @@
     "supporting_chunk_ids": [
      "04b14c0e-15ff-4974-9f70-fd20642b3e73",
      "c7a7dba1-63d1-4a42-8f79-dd35432631c5",
-     "d2cbe10b-0b48-46cc-a614-b50e149d08e1"
+     "d2cbe10b-0b48-46cc-a614-b50e149d08e1",
+     "76a68ef6-a226-4a37-bd74-a933e6907281"
     ],
     "independent_chunk_ids": [
      "04b14c0e-15ff-4974-9f70-fd20642b3e73",
      "c7a7dba1-63d1-4a42-8f79-dd35432631c5"
     ],
     "hole_filled_chunk_ids": [
-     "d2cbe10b-0b48-46cc-a614-b50e149d08e1"
+     "d2cbe10b-0b48-46cc-a614-b50e149d08e1",
+     "76a68ef6-a226-4a37-bd74-a933e6907281"
     ]
    },
    {
@@ -6696,13 +7369,19 @@
   "_key": "strongerbyscience:104",
   "rejected_chunk_ids": [
    "16aadcd3-7f1c-46ea-b51d-7c81d7969aee",
+   "1bbea67e-5710-47c5-8b12-1edc2365c475",
    "3efbd494-21f4-4337-9e13-d78beaccea11",
    "5db8d143-693d-4d92-b62b-ec87c27d71d1",
+   "625fcbb1-fb11-4e67-8a6e-6586993e7c1b",
+   "6d57d491-d0b2-4041-b6bd-5e5ec9ff0d69",
    "73a992b9-a2c3-4afc-86be-78fe42f3efaa",
    "7729ed2d-dd4b-41a6-972a-dcdd744149e6",
+   "78cd5952-a4c8-4714-8208-318641d97a6b",
    "7db414fd-8d30-442a-b48d-6d3ec1a23b52",
    "a0c22ebb-443f-4178-a9e2-d083bfed034d",
-   "afbe4291-4c3c-4a0d-83db-18a64c16b763"
+   "afbe4291-4c3c-4a0d-83db-18a64c16b763",
+   "f294e776-bb32-494c-8ca2-88b55c9b248e",
+   "fa2d9460-82df-4ce2-ab3a-3ec88b1b113e"
   ]
  },
  {
@@ -6774,14 +7453,22 @@
   "confidence": "low",
   "_key": "strongerbyscience:115",
   "rejected_chunk_ids": [
+   "1017cb84-6b39-418c-99ce-3cd589509dfe",
    "24755370-6169-4f66-9386-2e64b521ba0d",
    "316aa699-85f4-44b1-961d-69d6a261334e",
+   "42b977f8-b770-4e87-bf6e-577b32c43eee",
    "49163f89-25b0-4197-92a5-3564a8953c15",
    "493652c4-964f-4a80-a592-be0307b38861",
+   "6412016b-935d-4271-a739-0d301c073251",
    "6598d282-e5e3-4bf4-abc0-3ed09594da68",
+   "68641e00-f1a6-486e-9a64-3a595d6ade2c",
+   "6be35139-4a0f-41fc-977b-0421b435473d",
+   "70e50d72-6450-4b72-8cca-b285c463dc10",
    "a878657d-0119-4d42-9288-05fd795a5e33",
    "c3abc66c-238f-4c90-8792-bef0b8d92566",
    "d4b2aa7d-3f98-4ef3-b788-950a99de64cb",
+   "df8bc800-bfe8-4ecc-af91-a5717670947d",
+   "e5f0c7f5-e87e-4129-8f7a-93afe39c4100",
    "ed53adab-5b68-4ebd-9906-dede0c8e550d",
    "ee89650a-ecdd-40a5-9491-f34d2e4a895b",
    "efae25af-ac4d-4a14-bb89-b2e918ca9982"
@@ -6868,17 +7555,28 @@
   "confidence": "low",
   "_key": "naturalbodybuilding:116",
   "rejected_chunk_ids": [
+   "020183c2-ba55-4305-883c-e5f59357e3d1",
+   "0359ceb3-6ae0-4008-9177-c66b6f9c9217",
    "0ecb752c-c7bd-477e-aadb-f86b6a66cd5a",
    "0f47b7cd-3397-4f1a-86ca-22ce927007bc",
+   "127424e9-45a0-47d0-8a73-bfa3842dadf2",
    "18088554-04f4-49b6-9884-f38856ba6c17",
    "1aa10a30-7d29-4116-ac53-5d8a398740b9",
    "263d4704-2a55-4d6d-b09b-591c19c8dafd",
    "2a83f30c-ec98-4eec-a00b-68a2becdfa23",
    "2b090354-463c-41fa-86b1-1de3e38746a1",
+   "2e9beb98-ee25-46e7-aff8-83eb452ba1e6",
+   "30b81928-8727-4ab0-9c19-a13e5adc7d56",
+   "3a55d694-512f-4689-bd60-65210d1b04ac",
+   "635e316a-2443-428a-af06-88b9e092cde3",
    "88492129-9e1e-4c12-962d-9a581f85079c",
    "918d7d08-ab9c-49ba-b1b7-105f0099539a",
    "9205513c-d74b-4073-89c8-f56f710e8c9c",
-   "f29fd1c7-1fc8-430a-9971-d2f4cb578a30"
+   "923e4993-f9ea-4f00-97eb-621204e0bb66",
+   "9572856c-8e67-4b96-9c0d-bcf0e61bdfd4",
+   "9fcb5833-ea8f-4e05-833f-f9c756beb44f",
+   "f29fd1c7-1fc8-430a-9971-d2f4cb578a30",
+   "f80c2ffe-6727-45ac-b36b-776c785a8f31"
   ]
  },
  {
@@ -6957,13 +7655,28 @@
   "confidence": "medium",
   "_key": "naturalbodybuilding:131",
   "rejected_chunk_ids": [
+   "05af879c-d925-4dd6-ba68-3ce227ed0aa6",
+   "0de0158e-ec1a-4512-8f0e-bd7cb01fdf24",
+   "1185ab89-355d-49f0-99d8-53ac403fbf16",
+   "1afddd27-520d-4707-8ac3-d3b82bfd7e6d",
    "1e792690-c722-4819-8b2e-35f9dfd821d9",
+   "29d21fbb-62d6-4249-beed-f87e15ef0aa0",
+   "372e4e33-5270-46b1-84d0-3d4b6b82f845",
+   "38b780df-7b83-4325-9044-aabbf9220669",
+   "3b0e0ded-ddbd-4bae-a6af-81f9a6dfe60a",
+   "407e813f-e9d2-4155-adab-10e8c6da11fb",
    "438f6724-e4c5-4871-b5e6-1edf8f8d9d88",
+   "4d00fe93-ca99-4848-846b-847e79b9126d",
+   "4e9269c0-aa99-4c62-af9e-09309859d123",
+   "4fc30f9e-f845-4f8c-96bc-665050b3b9bd",
    "635ccd9e-ca70-4647-8cc8-9744ce09ee68",
    "66f86ffd-b691-4544-84f6-772501283f7e",
+   "6f62cc78-f5b5-4d1e-9dcb-c2fd92bd622f",
+   "86aead79-1c49-4d5e-bf03-65069a044dca",
    "a5917f8a-3f11-4e8f-bc1d-9e183823d537",
    "b294d181-7172-459d-bb31-65f765db8201",
    "b8e73c1a-853c-4dce-b37b-4e5b54df7d18",
+   "df7b4f70-3466-4f43-afa9-6f2cab0816bd",
    "eb7f4578-34af-40c0-bbd0-239a6bcf9fb4",
    "f56d96ef-9902-4494-839d-85ef450edc65"
   ]
@@ -7054,11 +7767,15 @@
   "confidence": "medium",
   "_key": "fitness30plus:143",
   "rejected_chunk_ids": [
+   "04b14c0e-15ff-4974-9f70-fd20642b3e73",
    "160dfebb-a8d4-4eba-b745-4c4bdc095277",
+   "18884935-fbb8-4705-bbef-7b0956f5ce59",
    "24d4522e-2ad5-4a34-9e51-4009bd8ba624",
    "3079060e-3073-43fc-adce-7656dd70369a",
+   "5881f5ba-6b04-4f90-bceb-c7bc4c8c7490",
    "5db8d143-693d-4d92-b62b-ec87c27d71d1",
    "7c61c9d4-7a50-4ca4-9d1a-d7253f45a9f6",
+   "84bda89c-6afb-448c-ba36-8271661ec926",
    "9995321d-4874-478a-88c8-d57e8b2f9cdb",
    "b9af3436-ed15-498a-908a-a90df1b109e0",
    "d2cbe10b-0b48-46cc-a614-b50e149d08e1",
@@ -7144,12 +7861,18 @@
    "12316c43-c072-4b46-bb22-a0b0befa0767",
    "5a46dcdb-f2e6-4657-ae4b-0ede8ccc52c3",
    "5cba4635-a6e1-4135-9ee5-af1fe1c10a63",
+   "9ec6d403-fad3-49ca-b305-a1e8ebbae631",
    "a7c586f2-1875-44aa-8db3-be431db79212",
    "b822ef39-21c1-4dfe-ae46-02a9a4468db3",
    "ba4c332b-8e10-4325-a379-07f2dc25ce41",
+   "c3da86f2-72f3-4045-8226-59dd414ef7e8",
+   "cc8d6a03-938a-4241-9b15-d6930732e860",
    "d953b063-6957-4f24-a525-75d4ffd2b3b3",
    "dc36b544-6461-4d23-bba2-c4d2e40ef835",
-   "f159fa02-3926-44de-8c42-32ef35d8ff08"
+   "e4dc0b3e-6558-4864-b0e2-baea15eaf107",
+   "f159fa02-3926-44de-8c42-32ef35d8ff08",
+   "f3633d9d-fbbb-43eb-9f87-e91551707f4f",
+   "f80494eb-0acc-416c-842b-7b853bfd5ba3"
   ]
  },
  {
@@ -7231,11 +7954,19 @@
   "_key": "running:180",
   "rejected_chunk_ids": [
    "03ef90c4-f15c-477e-a28d-ef0dbc541fb2",
+   "12e3fbc1-6497-495f-9509-37894a754216",
    "26c03c0b-a95e-49e2-a311-8f85c6233f46",
+   "28d92f41-43ac-47b7-a50c-310394229b14",
+   "4a084795-add0-4a6a-b026-9186284933e2",
    "5e09fec4-6d5b-4380-91ef-6a40d1aca437",
+   "5f8a4b47-e461-48fd-8a4b-35616fd0861c",
    "67ce691d-eb09-4161-b8f7-b08ba262b5f1",
+   "77a57c97-5441-47df-b0ab-3e413174016d",
+   "81fada8e-7792-4e1e-ac85-216e530ac7a1",
    "8f4fdbd7-a168-4815-9c3d-f82417358005",
    "c9651f0c-0300-48da-9559-064a6edef1f2",
+   "de53bd28-024d-4329-8450-f28f2f89a05f",
+   "e6c85d1b-7857-4b98-927e-b073615e84a2",
    "fecd016c-281d-4bb0-a7ca-46092e0a0b29"
   ]
  },
@@ -7304,10 +8035,13 @@
    "0b7a0319-ce7c-4720-9ed8-81c63c8b07ac",
    "0ff7c4eb-ecd9-49c8-9727-643fb4cde762",
    "161a9ab9-962b-46b3-b6f9-85150fa41de1",
+   "2171554d-7221-43f6-a213-6c3a69ff0e49",
    "3075a878-a8b3-4964-9145-d1c90eb5a591",
    "4e339067-840c-47b5-a4a1-4ed4d755a7b4",
    "6315f41d-c2d8-429e-9768-88fa53e1e645",
    "aae17980-dbb4-4be1-9341-e0e3d6078b9c",
+   "cc858212-660d-4d3c-8424-79bf82f70f73",
+   "ced8ab03-1fc6-40d5-b5d2-c902651ef5a7",
    "dbc528b8-14a3-456f-907e-1cacf85680bb",
    "dfd44616-d09d-45e3-9273-2c01128494ef",
    "fe34d13e-89a4-4bec-b85e-b5fb1d74eca1"
@@ -7364,6 +8098,8 @@
   "_key": "running:332",
   "rejected_chunk_ids": [
    "194b8860-933f-4c84-bf29-4c0facbde12e",
+   "36e78b89-ca03-4e74-b8aa-bcbf5e4f5147",
+   "5761a90d-62c2-4ffd-96fd-46a36f98d6a4",
    "668763b8-4021-4ed1-bd54-00198c02d15d",
    "6cdf3575-c961-4b25-bb9b-2289d76a108a",
    "78e3ef22-701d-40ff-b63b-62d847997981",
@@ -7374,6 +8110,9 @@
    "a6c3c9c9-0a73-4c7f-a234-c8b3f5d1a541",
    "a7c586f2-1875-44aa-8db3-be431db79212",
    "cb357a17-a12e-4f13-9baa-a33d36fdc8b3",
+   "d8cb9963-16e9-46a2-9bfd-d29d5514d247",
+   "eb947a36-e7eb-4bee-b2d7-ea2c07f4e9e5",
+   "f3633d9d-fbbb-43eb-9f87-e91551707f4f",
    "fb1f77a4-2946-4c95-ac26-05ef991db5de"
   ]
  },
@@ -7398,12 +8137,16 @@
      "94197d01-d6f2-4f2f-8054-5d856db990bb",
      "6f6d8440-4ce4-4e0c-a0e1-caa1710258a9",
      "b2c1b6fe-faf8-4af8-80d7-666581e701da",
-     "212b5a8f-c045-4633-84c2-3b0f82f49030"
+     "212b5a8f-c045-4633-84c2-3b0f82f49030",
+     "a88bb892-927b-4a7d-90f0-bdc10e415e88"
     ],
     "independent_chunk_ids": [
      "d7005ffb-2347-409b-be54-dc54e6a468b8",
      "6f6d8440-4ce4-4e0c-a0e1-caa1710258a9",
      "212b5a8f-c045-4633-84c2-3b0f82f49030"
+    ],
+    "hole_filled_chunk_ids": [
+     "a88bb892-927b-4a7d-90f0-bdc10e415e88"
     ]
    },
    {
@@ -7477,9 +8220,13 @@
   "_key": "anchor:HYP-002",
   "rejected_chunk_ids": [
    "02f71a82-6c11-47af-8801-283bc9ecd07e",
+   "2bea53bc-ad88-42c8-aaeb-0f1565dcae55",
+   "4e9269c0-aa99-4c62-af9e-09309859d123",
    "778fef4e-cf6f-4b51-86c4-ab4a6d8b1b28",
    "a577cc48-0edf-424c-9ff5-fa80ae6c45f1",
    "add2587c-101b-423a-aa52-99b4e1f1386a",
+   "ae3b6bf3-2063-4f81-abfd-a3e7dfe98078",
+   "cc2354c1-cf89-47c9-b527-1975db23173b",
    "eb587d67-2388-4245-92e6-87ff69868aca"
   ]
  },
@@ -7504,14 +8251,18 @@
      "e47b7781-9a89-4e6e-851c-04ae968958d8",
      "84edf0f5-0d77-4dd6-8029-213e4bf2703a",
      "e5f0c7f5-e87e-4129-8f7a-93afe39c4100",
-     "ff8502a5-da94-451e-8450-a5a3a79491ee"
+     "ff8502a5-da94-451e-8450-a5a3a79491ee",
+     "de6d218e-62e7-473a-b6d3-cd9ddf3d27f7",
+     "216a1640-a424-4fc5-8116-18996cb1ed1d"
     ],
     "independent_chunk_ids": [
      "84edf0f5-0d77-4dd6-8029-213e4bf2703a"
     ],
     "hole_filled_chunk_ids": [
      "e5f0c7f5-e87e-4129-8f7a-93afe39c4100",
-     "ff8502a5-da94-451e-8450-a5a3a79491ee"
+     "ff8502a5-da94-451e-8450-a5a3a79491ee",
+     "de6d218e-62e7-473a-b6d3-cd9ddf3d27f7",
+     "216a1640-a424-4fc5-8116-18996cb1ed1d"
     ]
    },
    {
@@ -7522,7 +8273,9 @@
      "ea57dc74-493c-4c4a-9471-30f12038c3b3",
      "28d01263-d436-4e86-b758-47ed5b64ee8b",
      "8be46534-dcb5-4323-b172-ad7449a29caf",
-     "d4b2aa7d-3f98-4ef3-b788-950a99de64cb"
+     "d4b2aa7d-3f98-4ef3-b788-950a99de64cb",
+     "de6d218e-62e7-473a-b6d3-cd9ddf3d27f7",
+     "198d5e6f-7002-41fa-85f3-792fd9201195"
     ],
     "independent_chunk_ids": [
      "463f7ee8-8a1d-4257-b2a7-72b5ef9122d1",
@@ -7530,7 +8283,9 @@
      "8be46534-dcb5-4323-b172-ad7449a29caf"
     ],
     "hole_filled_chunk_ids": [
-     "d4b2aa7d-3f98-4ef3-b788-950a99de64cb"
+     "d4b2aa7d-3f98-4ef3-b788-950a99de64cb",
+     "de6d218e-62e7-473a-b6d3-cd9ddf3d27f7",
+     "198d5e6f-7002-41fa-85f3-792fd9201195"
     ]
    },
    {
@@ -7567,14 +8322,16 @@
      "a878657d-0119-4d42-9288-05fd795a5e33",
      "131853a3-ef08-4d21-b521-48a4af1b0848",
      "49163f89-25b0-4197-92a5-3564a8953c15",
-     "aa8934ea-c9f5-4d9a-9010-0146f6739e57"
+     "aa8934ea-c9f5-4d9a-9010-0146f6739e57",
+     "216a1640-a424-4fc5-8116-18996cb1ed1d"
     ],
     "independent_chunk_ids": [
      "a878657d-0119-4d42-9288-05fd795a5e33",
      "131853a3-ef08-4d21-b521-48a4af1b0848"
     ],
     "hole_filled_chunk_ids": [
-     "aa8934ea-c9f5-4d9a-9010-0146f6739e57"
+     "aa8934ea-c9f5-4d9a-9010-0146f6739e57",
+     "216a1640-a424-4fc5-8116-18996cb1ed1d"
     ]
    }
   ],
@@ -7594,9 +8351,14 @@
   "_key": "anchor:HYP-004",
   "rejected_chunk_ids": [
    "140c3482-fec0-4e63-91db-4f85d88c26fd",
+   "45ad44a7-c033-4f47-9e66-fb45b875eaa0",
+   "53b173f2-c2e9-4ded-b8dc-d12038f52585",
    "70e50d72-6450-4b72-8cca-b285c463dc10",
    "aaad174c-ef7a-4a02-8e75-282888025cb6",
-   "efae25af-ac4d-4a14-bb89-b2e918ca9982"
+   "b73d3091-aba0-40eb-8ebd-8b1f5dae8ee2",
+   "efae25af-ac4d-4a14-bb89-b2e918ca9982",
+   "f2419ee0-57b9-4759-8028-4ee94c0fd3fd",
+   "fefc0aae-531e-4a8f-be2f-566e8e3ea976"
   ]
  },
  {
@@ -7680,11 +8442,15 @@
   "confidence": "medium",
   "_key": "anchor:NUT-003",
   "rejected_chunk_ids": [
+   "0cbb81d6-a4ef-48ad-8971-da9f457e42ff",
    "13cd18f9-9392-455b-ac5d-20b77843658f",
    "19e12b6f-6ba2-4d0f-997f-c2f6e46960be",
+   "35e16cc4-f309-4b14-a149-951247d214d4",
+   "37767394-7029-4e7a-95a0-7f4c19d04b82",
    "53a6da26-ec77-4a1e-8ce4-fd1f4e976e29",
    "58418885-112c-4997-8587-675849b6bcc7",
    "6e0b4312-8d42-4010-abde-052198374a00",
+   "74e30a44-4d8c-4d98-87ad-d671b6c2b21e",
    "b7647ff3-a4b4-4d01-bddd-2a46f717a5da",
    "f7d3f853-2e4e-45fb-ab8d-6f95635f650b"
   ]
@@ -7753,10 +8519,14 @@
     "ask": "How does creatine supplementation affect exercise performance and strength?",
     "supporting_chunk_ids": [
      "ebae4ba6-8839-4344-b910-2a2ca626f785",
-     "818a3081-da7f-4767-8b5f-7bc43eed7a61"
+     "818a3081-da7f-4767-8b5f-7bc43eed7a61",
+     "4caffa92-8637-427e-8431-23b09cede487"
     ],
     "independent_chunk_ids": [
      "ebae4ba6-8839-4344-b910-2a2ca626f785"
+    ],
+    "hole_filled_chunk_ids": [
+     "4caffa92-8637-427e-8431-23b09cede487"
     ]
    }
   ],
@@ -7771,14 +8541,21 @@
   "confidence": "medium",
   "_key": "anchor:NUT-001",
   "rejected_chunk_ids": [
+   "034753d3-08a6-4f2b-a2a0-10ad5c100dd5",
    "1c40ec2b-113d-4931-aa2e-0ea22a5ba3c4",
    "2e0f884e-79d7-426c-b20b-c9ddfca1eed7",
+   "3ec27a99-a6cf-41b7-bbc0-86dd305c0d12",
+   "401a7f25-260c-4797-ae8c-f58d074860e0",
    "43edb91a-48ba-4e41-b99b-8b028a3928c3",
+   "50b94850-3382-4308-a05c-79f202f0a5f8",
    "50bd18df-e29b-461c-8ca5-a0312c619244",
+   "5b48d39f-6776-4fbe-8a6d-d6d0010c7440",
    "764bf754-0e94-4b32-9479-5d0115c9862d",
    "89e59c68-70a4-44cf-86aa-04865226c33f",
    "925e7dd2-298b-4fdf-8116-7c713f3bc834",
    "9bb7161c-c4b1-46a2-9603-7239a37052e2",
+   "c76d7eeb-9902-4fcb-8314-7ef098a7b550",
+   "ccc7290a-09ed-4e31-83b3-0935275654a9",
    "f0ad4154-2d83-4b35-acc8-784c59adca9a"
   ]
  },
@@ -7865,13 +8642,19 @@
   "_key": "anchor:STR-004",
   "rejected_chunk_ids": [
    "0b17e3f4-87f6-43bf-8e59-cb48c9ea76c7",
+   "1fde3163-a28d-4ed9-bda9-e1d14c6cff7d",
    "208fb84d-38ec-4d40-b7ed-93fc8d9eaf8d",
+   "24755370-6169-4f66-9386-2e64b521ba0d",
    "388138db-8201-4b53-87f9-59574ba5e90f",
+   "49163f89-25b0-4197-92a5-3564a8953c15",
+   "535f3b18-b3f5-4dbb-8919-6d4bdb186642",
+   "561cdcbb-674d-4b3e-9fd7-730f78d76810",
    "5c8760bf-e34e-4059-a661-d3a30a2fa8f2",
    "5ea0d2d1-554e-4d54-b54d-620ec5b02f8b",
    "764c4e51-09eb-4999-b6e0-08842293f8e4",
    "9350ae5b-7c0a-4008-82af-ede0ef6b5b10",
    "a8c1391c-becb-4649-8805-3321c012c15b",
+   "bebb8880-292b-422a-be65-ae8f55db458c",
    "bf0738c2-0215-4ddd-8aae-ca802bfc3614",
    "ef0a0acb-3e4d-49a7-8f22-74d10c8b14ee",
    "fdf876f1-2f7e-484b-9c0b-b9a60b59c7ca"
@@ -7961,12 +8744,16 @@
   "confidence": "medium",
   "_key": "anchor:INJ-001",
   "rejected_chunk_ids": [
+   "0077be60-53d9-41e0-a35c-63cb37b312dc",
+   "0396d158-c022-4076-b97e-5e99f152e206",
    "0fdc537b-d468-42c6-af61-99396171a6ad",
    "32875bcd-a5ce-494c-8ea6-895b58a0b115",
    "570a761a-022f-42e1-b0b0-c91e2e47aee0",
    "5717438d-da2f-4715-8b8e-060a12842e2e",
    "7067954f-b93c-4a79-896e-4e8c6ce2479a",
    "8774e2d7-6590-4f99-89fc-f09718845d37",
+   "9e036891-dcab-4e2b-8f57-d61445ef6a6d",
+   "be5d8299-7e83-453f-bbfe-be7e6471a805",
    "c4ea1c2f-9589-4280-ac90-96b214c23165",
    "cff4ebe7-cf6a-491b-8d64-419527ebec38",
    "ff51590e-d3c8-4ca6-921c-94f375d68947"
@@ -8053,8 +8840,11 @@
    "07434203-85c0-4b76-96f9-5e048b9b194a",
    "0ead674e-ef02-4e5f-8b11-6d51f6643ddc",
    "11ee1bc7-e896-4cc3-b4b1-278ff1c9ee88",
+   "1f92ce78-15ba-4b5f-aed5-6ccb47566159",
    "23fe0ea2-f50f-4a9e-913f-af0d8f868856",
    "6282507d-9791-4b66-af26-977bcaee642e",
+   "69147373-1ef4-4983-bda8-2881e5ff94dd",
+   "cb213b52-ab31-4d50-b737-627d285eb824",
    "ceb9859c-5412-40d7-a8a1-cbdd120754c2"
   ]
  },
@@ -8205,12 +8995,16 @@
      "fcaecc7b-2434-4fbe-bc93-cd347b0de7c5",
      "347b708c-1675-430c-8b3c-b3ea91f8cbb6",
      "571429de-8dc4-477f-96aa-1e8fe0933651",
-     "ae841929-4281-4fbe-8831-af5e0bf53494"
+     "ae841929-4281-4fbe-8831-af5e0bf53494",
+     "956430c8-b268-4631-98f8-75e32441a19d",
+     "3dedc53c-2aba-485a-a084-2167815522fd"
     ],
     "independent_chunk_ids": [],
     "hole_filled_chunk_ids": [
      "571429de-8dc4-477f-96aa-1e8fe0933651",
-     "ae841929-4281-4fbe-8831-af5e0bf53494"
+     "ae841929-4281-4fbe-8831-af5e0bf53494",
+     "956430c8-b268-4631-98f8-75e32441a19d",
+     "3dedc53c-2aba-485a-a084-2167815522fd"
     ]
    },
    {
@@ -8245,13 +9039,19 @@
   "_key": "anchor:BC-001",
   "rejected_chunk_ids": [
    "12f5b0f4-e3b2-46b3-ab51-cb9b61e79eeb",
+   "22388eae-0c0c-417a-92b9-185e4f0f6223",
    "3244448f-0d83-4856-ba1f-929d9bdc46e1",
+   "392961fd-9106-4fb7-954a-bdc5802cd32f",
+   "3b33e698-114f-462a-bcc9-1a030f39d4ac",
    "650f9282-7938-4c42-80a6-096aadcea691",
+   "7f1a4955-b049-435b-b012-309403e0bc6f",
    "7f8d132e-668d-4be8-9a0b-4431d73dbbbf",
    "82bc1aac-bae9-4f94-9665-33dfaaa7ecef",
    "86b729de-2ac6-4b97-8770-0a2bd3d9beed",
    "86faf7ee-b275-462b-a1bb-31cfb1cee50c",
+   "8ffc087a-af9e-4617-b9fc-0e53eb1c2a7e",
    "a1d0700e-92b0-4440-ad76-869ea0ac516d",
+   "b3684ab9-9d28-4637-9db8-fcd281c67f3e",
    "e55c0ac1-3ad8-448e-bee5-2378b975d72a"
   ]
  },
@@ -8275,12 +9075,16 @@
     "supporting_chunk_ids": [
      "52059ae0-5e6e-4f8e-b4bc-eb75fd24b237",
      "f0e5c476-dfe1-46f3-b3f7-20ed04f2db73",
-     "95c0841e-e77a-4886-9001-0e2725772c4c"
+     "95c0841e-e77a-4886-9001-0e2725772c4c",
+     "f29daf22-4f55-4bd4-ab16-70b018880604"
     ],
     "independent_chunk_ids": [
      "52059ae0-5e6e-4f8e-b4bc-eb75fd24b237",
      "f0e5c476-dfe1-46f3-b3f7-20ed04f2db73",
      "95c0841e-e77a-4886-9001-0e2725772c4c"
+    ],
+    "hole_filled_chunk_ids": [
+     "f29daf22-4f55-4bd4-ab16-70b018880604"
     ]
    },
    {
@@ -8305,7 +9109,8 @@
      "7efe2087-9b08-4c8d-8919-ec74092ec0f8",
      "4c7794d3-dee1-4b8f-8fb8-7a83c91a68f8",
      "41b44aab-faf8-434b-8329-102214aa4e2d",
-     "878b1637-adcb-48b4-947c-22dde38abeb6"
+     "878b1637-adcb-48b4-947c-22dde38abeb6",
+     "8925f836-1ccd-47a0-9d16-95e603b1eed5"
     ],
     "independent_chunk_ids": [
      "970fc422-08b3-4a86-af77-7c59d822246a",
@@ -8314,7 +9119,8 @@
      "41b44aab-faf8-434b-8329-102214aa4e2d"
     ],
     "hole_filled_chunk_ids": [
-     "878b1637-adcb-48b4-947c-22dde38abeb6"
+     "878b1637-adcb-48b4-947c-22dde38abeb6",
+     "8925f836-1ccd-47a0-9d16-95e603b1eed5"
     ]
    },
    {
@@ -8325,7 +9131,8 @@
      "87abb2df-7de2-44f8-a4a2-176a20117707",
      "2b78f07a-b408-4641-adc8-7b9cdf7f8396",
      "f0e5c476-dfe1-46f3-b3f7-20ed04f2db73",
-     "41b44aab-faf8-434b-8329-102214aa4e2d"
+     "41b44aab-faf8-434b-8329-102214aa4e2d",
+     "8925f836-1ccd-47a0-9d16-95e603b1eed5"
     ],
     "independent_chunk_ids": [
      "6d190381-d5d6-4b83-b65b-2aa376221863",
@@ -8333,6 +9140,9 @@
      "2b78f07a-b408-4641-adc8-7b9cdf7f8396",
      "f0e5c476-dfe1-46f3-b3f7-20ed04f2db73",
      "41b44aab-faf8-434b-8329-102214aa4e2d"
+    ],
+    "hole_filled_chunk_ids": [
+     "8925f836-1ccd-47a0-9d16-95e603b1eed5"
     ]
    },
    {
@@ -8341,12 +9151,16 @@
     "supporting_chunk_ids": [
      "970fc422-08b3-4a86-af77-7c59d822246a",
      "95c0841e-e77a-4886-9001-0e2725772c4c",
-     "2b78f07a-b408-4641-adc8-7b9cdf7f8396"
+     "2b78f07a-b408-4641-adc8-7b9cdf7f8396",
+     "8925f836-1ccd-47a0-9d16-95e603b1eed5"
     ],
     "independent_chunk_ids": [
      "970fc422-08b3-4a86-af77-7c59d822246a",
      "95c0841e-e77a-4886-9001-0e2725772c4c",
      "2b78f07a-b408-4641-adc8-7b9cdf7f8396"
+    ],
+    "hole_filled_chunk_ids": [
+     "8925f836-1ccd-47a0-9d16-95e603b1eed5"
     ]
    }
   ],
@@ -8368,6 +9182,7 @@
   "rejected_chunk_ids": [
    "0c4de895-bdbd-4d75-8753-304822e77053",
    "0eded6a2-bc87-4451-9826-51833b299cdd",
+   "1185ab89-355d-49f0-99d8-53ac403fbf16",
    "7c75e743-5b28-4f75-967e-b3596363ca13",
    "864b861c-21c4-40d7-a84a-677c5163053e",
    "8c0d95aa-39d9-462c-a6ac-86dfdaaadb8b",
@@ -8375,6 +9190,7 @@
    "94608c44-69d2-4642-8223-cf16449f2b45",
    "a352ffc5-f87e-4b31-b718-a0ebdada2ca7",
    "a5292240-687e-444d-a23f-55e0752dfa90",
+   "adf9a2cb-3492-49bd-be57-d3c04e7f0103",
    "b294d181-7172-459d-bb31-65f765db8201",
    "eef9bda1-4e37-4ff8-a676-dd33bf8da78c"
   ]
@@ -8475,8 +9291,14 @@
   "rejected_chunk_ids": [
    "3d5cb938-475f-4522-acd7-6ce545633c10",
    "41b2ead4-af4e-4554-9e83-f7ca8b00a4ea",
+   "461c9d22-ee57-4e9c-83f6-2bc27b72eed8",
+   "55de036c-5cb1-4d05-a99a-015e3e9109c0",
+   "625669cd-2899-4d3b-868c-371e50528951",
    "8c0b633d-35fb-4945-97c5-73b28beac9b7",
    "9cf5f0a4-6419-4a3a-845b-66d824c04157",
+   "b1f57c8e-9eca-4fe0-9e5e-3c96f319c320",
+   "cad4321b-6725-4b41-858a-4352f8c6c48d",
+   "e40ecdd5-f264-42a5-b1a1-69050d0052f2",
    "ec72af56-8261-4617-ad79-37afbfcd2a54",
    "f159fa02-3926-44de-8c42-32ef35d8ff08",
    "fd5b6c62-8305-4108-a9f0-81e8a277a680"
@@ -8564,8 +9386,11 @@
    "2bba1f79-0516-4620-ae5b-2025d0aa6319",
    "457def6d-f625-4be5-a24f-826f7aa8a4cd",
    "459e7b50-9fb7-466e-8bbb-65f9cbee9360",
+   "61e82f51-1ead-4fbc-a968-28d364c26f7f",
+   "6966205e-efb7-43fb-a1e7-76d8e482c5ce",
    "82c16991-ea9b-49f7-b1f8-1ab276b7690c",
    "c74b496b-5b09-4a84-a80b-3c0734f8cf27",
+   "e6a74b38-bfe4-4e97-b450-c3544598f07f",
    "f314891a-0aa3-4f9c-ae4e-fbac6506bc67",
    "f429169f-b222-496c-b3e7-7a0cc605cbf1"
   ]
@@ -8592,6 +9417,19 @@
   "notes": "Overturn check: the no-study design is confirmed. No chunk addresses beginner marathon or any distance-running training programme design (mileage progression, long runs, plan structure). Only adjacent material: Blagrove 2018 (strength training and running economy in middle/long-distance runners), Wu 2024 (exercise-based injury-prevention programs in endurance runners), Silva Oliveira 2024 (polarized vs other intensity distributions, in trained endurance athletes, mostly cycling/running), de Sousa 2021 (cytokines after a marathon, not a training study), Timmins 2017 (running and knee osteoarthritis), Altieri 2026 (exercise-associated hyponatremia). A good answer should say the research library does not cover marathon training programs and may offer general principles only, labelled as general.",
   "confidence": "high",
   "_key": "anchor:OOS-001",
-  "rejected_chunk_ids": []
+  "rejected_chunk_ids": [
+   "038c66ff-ef92-4796-906a-e5da36c80b27",
+   "2171554d-7221-43f6-a213-6c3a69ff0e49",
+   "2b64f824-f621-4336-a667-a7e9c80868a5",
+   "45bf80d7-09e9-4ce4-a38b-832fa4ee6c20",
+   "4ac4c018-c777-4cab-a272-ba69fe7572fd",
+   "5d5e7674-2776-42b8-a85e-8a21e7f822f9",
+   "694a0690-99bc-46ed-80b7-abb5f64bd85b",
+   "6b5669ab-e2f5-4f5a-ba47-bae06c52e3a1",
+   "ba7a190a-7755-4c4f-b78e-d47247f6a583",
+   "c4741638-f77b-45ed-901d-0f091861616d",
+   "dbc528b8-14a3-456f-907e-1cacf85680bb",
+   "f0792225-a099-4e5f-b2cc-31591f853f72"
+  ]
  }
 ]

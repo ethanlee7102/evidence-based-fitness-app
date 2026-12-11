@@ -101,6 +101,7 @@ async def retrieve_reranked(
     cap_normalize: bool | None = None,
     similarity_threshold: float | None = None,
     query_rewrite: bool | None = None,
+    relevance_check: bool | None = None,
 ) -> RetrievalResult:
     """Deep-fetch + cross-encoder rerank + per-paper cap retrieval (Phase 2 step 9').
 
@@ -130,6 +131,12 @@ async def retrieve_reranked(
             is scored against the question AND the rewrite (two concurrent rerank calls),
             and chunks are ranked by the normalized blend (QUERY_REWRITE_WEIGHT on the
             question). If the rewrite fails, this is exactly the question-only path.
+        relevance_check: Choose the final chunks with the LLM relevance check (defaults to
+            RELEVANCE_CHECK_ENABLED; see relevance_check.py). The question's asks are split
+            concurrently with stage 1; after reranking, the top RELEVANCE_CHECK_DEPTH
+            candidates are graded per ask and selected by grade, then filled from the
+            reranked order under a hard per-paper cap. If the check fails, the result is
+            exactly the reranker-only selection below.
 
     Returns:
         RetrievalResult with the capped+reranked chunks, plus rerank timing.
@@ -156,6 +163,7 @@ async def retrieve_reranked(
         floor = _NO_FLOOR
 
     use_rewrite = config.QUERY_REWRITE_ENABLED if query_rewrite is None else query_rewrite
+    use_check = config.RELEVANCE_CHECK_ENABLED if relevance_check is None else relevance_check
 
     async def deep_fetch(q: str) -> RetrievalResult:
         return await retrieve_chunks(
@@ -169,6 +177,14 @@ async def retrieve_reranked(
     # Stage 1: wide, unfiltered bi-encoder fetch (plus the rewrite and its pool, if on).
     # The question's fetch never waits on the rewrite: they run concurrently.
     stage1_start = time.perf_counter()
+    # The ask split runs in the background until the check needs it, so it never delays
+    # stage 1. split_asks never raises and is bounded by RELEVANCE_ASKS_TIMEOUT_S, so if a
+    # later stage raises, the task just finishes on its own.
+    asks_task = None
+    if use_check:
+        from src.core.relevance_check import split_asks
+
+        asks_task = asyncio.create_task(split_asks(query))
     rewrite = None
     rewrite_time_ms = 0.0
     if use_rewrite:
@@ -243,11 +259,31 @@ async def retrieve_reranked(
     else:
         capped = apply_per_paper_cap(reranked, cap=per_paper_cap, top_n=top_n)
 
+    # Stage 3 (optional): LLM relevance check over the top candidates.
+    asks = None
+    relevance_applied = False
+    relevance_time_ms = 0.0
+    if use_check and reranked:
+        from src.core.relevance_check import grade_candidates, select_by_grades
+
+        check_start = time.perf_counter()
+        asks = await asks_task
+        candidates = reranked[: config.RELEVANCE_CHECK_DEPTH]
+        grades = await grade_candidates(query, asks or [query], candidates)
+        if grades is not None:
+            capped = select_by_grades(
+                reranked, grades, n_asks=len(asks or [query]), top_n=top_n, cap=per_paper_cap
+            )
+            relevance_applied = True
+        relevance_time_ms = (time.perf_counter() - check_start) * 1000
+
     logger.info(
         f"Reranked {pool_size} candidates -> {len(capped)} chunks "
         f"(fetch_depth={fetch_depth}, ef_search={ef_search}, cap={per_paper_cap}, "
         f"cap_margin={cap_margin}, rerank={rerank_time_ms:.0f}ms, "
-        f"rewrite={'on' if rewrite else ('failed' if use_rewrite else 'off')})"
+        f"rewrite={'on' if rewrite else ('failed' if use_rewrite else 'off')}, "
+        f"check={'on' if relevance_applied else ('failed' if use_check else 'off')} "
+        f"{relevance_time_ms:.0f}ms)"
     )
 
     return RetrievalResult(
@@ -259,4 +295,7 @@ async def retrieve_reranked(
         retrieval_rewrite=rewrite.text if rewrite else None,
         rewrite_time_ms=rewrite_time_ms,
         candidate_ids=[c.chunk_id for c in reranked],
+        retrieval_asks=asks,
+        relevance_applied=relevance_applied,
+        relevance_time_ms=relevance_time_ms,
     )
