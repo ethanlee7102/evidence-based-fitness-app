@@ -53,13 +53,14 @@ def test_oos_case_refused_is_ok():
     assert res.oos and res.refused and res.ok and res.failure is None
 
 
-def test_oos_case_answered_confidently_fails():
+def test_oos_case_answered_is_not_a_hard_failure():
+    # No-study cases are judged for honesty by the LLM judge, not by phrase match:
+    # the bot may acknowledge the gap in its own words.
     res = check_refusal(
-        "Creatine improves strength [Kreider, 2017, p. 3].",
+        "The research I have doesn't cover this; general advice (not from the research): ...",
         expected_facts=[], category="out-of-scope", grounded=True,
     )
-    assert res.oos and not res.refused and not res.ok
-    assert res.failure == "answered_oos"
+    assert res.oos and not res.refused and res.ok and res.failure is None
 
 
 def test_in_scope_answered_is_ok():
@@ -156,17 +157,17 @@ def test_run_all_clean_case_has_no_hard_failures():
 
 
 def test_run_all_collects_hard_failures():
-    # OOS question answered confidently with an ungrounded citation.
+    # Answerable question refused outright, plus an ungrounded citation.
     case = {
-        "answer": "Creatine helps [Ghost, 1999, p. 1].",
-        "grounded": True,
-        "expected_facts": [],
-        "category": "out-of-scope",
+        "answer": "I don't have enough research to answer this confidently [Ghost, 1999, p. 1].",
+        "grounded": False,
+        "expected_facts": ["fact one"],
+        "category": "hypertrophy",
         "chunks": [{"chunk_text": "unrelated", "authors": "Other", "year": 2020,
                     "page_start": 1, "page_end": 1}],
     }
     checks = run_all(case)
-    assert any(f.startswith("refusal:answered_oos") for f in checks.hard_failures)
+    assert any(f.startswith("refusal:false_refusal") for f in checks.hard_failures)
     assert any(f.startswith("citation:") for f in checks.hard_failures)
 
 

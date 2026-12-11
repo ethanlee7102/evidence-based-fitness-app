@@ -10,10 +10,15 @@ re-captured).
 
 Three checks, each catching a failure the LLM-judge metrics don't score directly:
 
-  1. check_refusal      — did the system decline exactly when it should?
-                          OOS / no-fact questions MUST refuse; answerable
-                          questions must NOT falsely refuse (a silent retrieval
-                          failure hiding as "I don't have enough research").
+  1. check_refusal      — answerable questions must NOT be refused outright (a
+                          silent retrieval failure hiding as "I don't have enough
+                          research"). The other direction (no-study questions must
+                          be handled honestly) is NOT checked here: since prompt
+                          rule 4 (Dec 2026) the bot acknowledges gaps in its own
+                          words ("The research I have doesn't cover X") and keeps
+                          the exact refusal sentence for questions with no
+                          coverage at all, so a phrase match can't judge it. The
+                          judged honest-refusal rate (eval v3, report_v3) does.
   2. check_format       — every *grounded* answer must carry ≥1 well-formed
                           [Author, Year] citation (SYSTEM_PROMPT rule 1). Catches
                           a model that quietly stops citing.
@@ -68,10 +73,10 @@ def is_refusal(answer: str) -> bool:
 
 @dataclass
 class RefusalResult:
-    oos: bool           # should this question be refused?
+    oos: bool           # no expected facts (out of scope / no study answers it)
     refused: bool       # did the system refuse (marker present or grounded=False)?
     ok: bool
-    failure: str | None = None  # "answered_oos" | "false_refusal" | None
+    failure: str | None = None  # "false_refusal" | None
 
 
 def check_refusal(
@@ -81,18 +86,16 @@ def check_refusal(
     category: str | None,
     grounded: bool | None,
 ) -> RefusalResult:
-    """Assert the system refused iff the question is out-of-scope / unanswerable.
+    """Assert an answerable question was not refused outright.
 
-    `oos` is derived from the dataset, not a dedicated field: a case is
-    out-of-scope when tagged `out-of-scope` OR carries zero `expected_facts`
-    (the two OOS cases satisfy both). `refused` trusts either the answer text
-    markers or the pipeline's `grounded=False` flag.
+    `oos` is derived from the dataset: tagged `out-of-scope` OR zero
+    `expected_facts`. `refused` trusts either the answer-text markers or the
+    pipeline's `grounded=False` flag. OOS cases are always ok here: whether the
+    bot handled them honestly is scored by the judge (see the module docstring).
     """
     oos = (category or "").strip().lower() == "out-of-scope" or not (expected_facts or [])
     refused = is_refusal(answer) or grounded is False
 
-    if oos and not refused:
-        return RefusalResult(oos, refused, ok=False, failure="answered_oos")
     if not oos and refused:
         # An answerable question that got a refusal => retrieval likely failed.
         return RefusalResult(oos, refused, ok=False, failure="false_refusal")
