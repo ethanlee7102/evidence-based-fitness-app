@@ -34,11 +34,13 @@ SPLIT = Path("results/eval_v3/split.json")
 DATASET = Path("tests/eval/test_dataset_v3.json")
 SEED = "v3-split"
 
-# Answer writer for `run`. Default: production (config.LLM_MODEL via llm_provider, Gemini).
+# Answer writer for `run`. Default: the production writer (config.LLM_MODEL at LLM_EFFORT /
+# LLM_THINKING_LEVEL), called directly with no fallback so a trial never mixes writers.
 # A claude-* model is called through anthropic_provider (no temperature: current Claude
 # models reject sampling parameters; `effort` controls thinking).
 WRITER: dict = {"model": None, "effort": None}
-_CLAUDE_MAX_TOKENS = 16000  # thinking + answer share it
+_CLAUDE_MAX_TOKENS = 16000  # thinking + answer share it (production: _RAG_MAX_TOKENS = 16384;
+                            # kept at 16000 so earlier trial runs stay comparable)
 
 
 def cmd_split(_args) -> None:
@@ -100,9 +102,9 @@ async def _one_attempt(case: dict, entry: dict, system: str, sem: asyncio.Semaph
     from src.core.eval.binary_judge import judge_coverage, judge_faithfulness
     from src.core.eval.gold import fact_texts
     from src.core.llm_provider import generate
-    from src.core.rag_pipeline import _RAG_MAX_TOKENS, _RAG_TEMPERATURE, build_rag_prompt
+    from src.core.rag_pipeline import _RAG_MAX_TOKENS, build_rag_prompt
+    from src.core.writer import GEMINI_TEMPERATURE
     from src.schema.rag import ChunkResponse
-    from src.utils.config import config
 
     async with sem:
         chunks = [ChunkResponse(**c) for c in entry["chunks"]]
@@ -115,9 +117,8 @@ async def _one_attempt(case: dict, entry: dict, system: str, sem: asyncio.Semaph
                 model=WRITER["model"], effort=WRITER["effort"])
         else:
             answer = await generate(prompt=prompt, system=system,
-                                    temperature=_RAG_TEMPERATURE, max_tokens=_RAG_MAX_TOKENS,
-                                    thinking_level=config.LLM_THINKING_LEVEL,
-                                    **({"model": WRITER["model"]} if WRITER["model"] else {}))
+                                    temperature=GEMINI_TEMPERATURE, max_tokens=_RAG_MAX_TOKENS,
+                                    thinking_level=WRITER["thinking_level"], model=WRITER["model"])
         cov = await judge_coverage(case["question"], fact_texts(case["expected_facts"]),
                                    case.get("uncovered_asks") or [], answer)
         row = {"id": case["id"], "stratum": case["stratum"], "answer": answer,
@@ -131,9 +132,11 @@ def cmd_run(args) -> None:
     from src.core.rag_pipeline import SYSTEM_PROMPT
     from src.utils.config import config
 
-    WRITER.update(model=args.writer_model, effort=args.writer_effort,
-                  thinking_level=None if (args.writer_model or "").startswith("claude-")
-                  else config.LLM_THINKING_LEVEL)
+    model = args.writer_model or config.LLM_MODEL
+    claude = model.startswith("claude-")
+    WRITER.update(model=model,
+                  effort=args.writer_effort or (config.LLM_EFFORT or None if claude else None),
+                  thinking_level=None if claude else config.LLM_THINKING_LEVEL)
 
     system = Path(args.system).read_text().strip() if args.system else SYSTEM_PROMPT
     if args.half:
@@ -329,7 +332,7 @@ def main() -> None:
     r.add_argument("--half", choices=["A", "B"], help="run on a whole split half instead of the trial set")
     r.add_argument("--faithfulness", action="store_true", help="also judge faithfulness (+1 call per case)")
     r.add_argument("--writer-model", help="answer writer (default: config.LLM_MODEL); claude-* via Anthropic")
-    r.add_argument("--writer-effort", help="effort for a claude-* writer (low/medium/high)")
+    r.add_argument("--writer-effort", help="effort for a claude-* writer (low/medium/high; default config.LLM_EFFORT)")
     rj = sub.add_parser("rejudge")
     rj.add_argument("--source", required=True, help="trial name whose answers to re-judge")
     rj.add_argument("--name", required=True)

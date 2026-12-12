@@ -150,8 +150,21 @@ Implementation (2026-12-05): `src/core/eval/gold.py`, `report_v3.py`, `binary_ju
   377 facts sits in another category, and the candidate pools were built unfiltered, as in the chat.
 - Judged set for hole filling = gold + chunks a verifier rejected; any other top-5 chunk is "unjudged".
 
-## Judge (switched 2026-12-07, ROADMAP #37)
-Pinned judge: Claude Haiku 5.5 at medium effort (`JUDGE_MODEL`, `JUDGE_EFFORT`), structured outputs with the
+## Judge (switched back to Gemini 4 Hydrogen 2026-12-12, ROADMAP #40)
+Pinned judge: Gemini 4 Hydrogen at thinking `low` (`JUDGE_MODEL`, `JUDGE_THINKING_LEVEL`), same judge prompts.
+Why: the answer writer moved to Claude Sonnet 5.5, and the judge must stay on a different model family from the
+writer. Measured on the same Sonnet answers: a Haiku judge scored Sonnet +5.2 (half A) / +2.5 (half B) over the
+Hydrogen writer, where the Hydrogen judge gave +3.2 / −1.0; on faithfulness Haiku gave +7, Hydrogen −0.6.
+Validation: coverage verdicts agree with the Haiku judge 91–96% (kappa 0.82–0.91, below); planted-error test
+(`scripts/judge_planted_errors.py`, shipped fixture, n=15 per type) caught 15/15 fabricated findings and 13/15
+"may" → "has been proven" upgrades (the other 2 not extracted as claims; none marked supported), the same as Haiku.
+Faithfulness under Hydrogen reads ~99%: it catches fabrication and plain overstatement, but unlike Haiku it does not
+flag hedges ("is thought to", "may") written as firm statements, so it says little about subtle over-claiming.
+All rows of the README results table were re-judged with Hydrogen (`results/run_v3_*_hydrogen.json`,
+`results/eval_v3/prompt_trials/rc_*_hjudge.json`). A judge change is a new baseline.
+
+### Previous judge (2026-12-07 to 2026-12-12, ROADMAP #37)
+Claude Haiku 5.5 at medium effort (`JUDGE_MODEL`, `JUDGE_EFFORT`), structured outputs with the
 reasoning field before each verdict. Prompt rules: faithfulness skips the user's own details, brief definitions and
 explicitly labelled general advice, and marks statements more certain or general than the source as unsupported;
 fact coverage does not require naming the source unless the fact is about it, and counts qualifiers only where
@@ -184,12 +197,12 @@ ROADMAP decision #25 (2026-07-18) scoped out gold-chunk metrics. This set adds t
 # 0. (once, after any change to the dataset's gold) independent + rejected chunk ids; Voyage < $0.01
 python -m scripts.build_eval_v3 gold-sources
 
-# 1. capture answers + retrieval (live pipeline, paid: Gemini generation, Voyage rerank, Haiku rewrite)
+# 1. capture answers + retrieval (live pipeline, paid: Sonnet writer, Voyage rerank, Haiku rewrite + relevance check)
 python -m scripts.capture_rag_fixture --dataset tests/eval/test_dataset_v3.json \
     --output results/rag_outputs_fixture_v3.json --inter-case-delay 2
 
-# 2. judge the frozen fixture (paid: 4 judge calls per answerable case + 1 coverage call per case)
-python -m scripts.evaluate_rag --from-fixture results/rag_outputs_fixture_v3.json \
+# 2. judge the frozen fixture (paid: Hydrogen judge calls; GEMINI_SERVICE_TIER=flex halves the price)
+GEMINI_SERVICE_TIER=flex python -m scripts.evaluate_rag --from-fixture results/rag_outputs_fixture_v3.json \
     --output results/run_v3_baseline.json --concurrency 4
 #    add --dry-run first to see the call count; --metrics retrieval|generation runs half the calls
 

@@ -13,6 +13,8 @@ ignores it (probed live 2026-12-02). These tests lock in that the builder only
 ever emits `thinkingLevel`.
 """
 
+import pytest
+
 from src.core.llm_provider import _build_gemini_payload, _gemini_headers, _gemini_url
 from src.utils.config import config
 
@@ -68,6 +70,23 @@ def test_default_config_pins_distinct_roles():
     assert config.JUDGE_MODEL  # never falls back to LLM_MODEL implicitly
 
 
+def test_judge_and_writer_are_different_model_families():
+    """A judge can favour answers from its own model family (measured: on the same Sonnet
+    answers a Haiku judge was 2-3.5 points more favourable than a Hydrogen judge), and the
+    fallback writer must not depend on the same provider as the writer."""
+    def family(model: str) -> str:
+        return model.split("-")[0]
+
+    assert family(config.JUDGE_MODEL) != family(config.LLM_MODEL)
+    assert family(config.LLM_FALLBACK_MODEL) != family(config.LLM_MODEL)
+    assert config.LLM_EFFORT in {"low", "medium", "high", "xhigh", "max"}
+
+
+def test_gemini_provider_refuses_a_claude_model():
+    with pytest.raises(ValueError, match="Gemini-only"):
+        _gemini_url(model="claude-sonnet-5-5")
+
+
 def test_api_key_never_in_url(monkeypatch):
     """The key must ride in a header: httpx logs request URLs at INFO level."""
     monkeypatch.setattr(config, "GOOGLE_API_KEY", "SECRET-KEY-123")
@@ -85,6 +104,8 @@ import asyncio  # noqa: E402
 import httpx  # noqa: E402
 
 from src.core import llm_provider  # noqa: E402
+
+GEMINI = "gemini-4-hydrogen"  # llm_provider is Gemini-only; the writer default is Claude
 
 
 def _ok(text="hi"):
@@ -108,7 +129,7 @@ def test_standard_tier_sends_no_service_tier(monkeypatch):
     monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")  # CI has no key
     monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "")
     monkeypatch.setattr(llm_provider.client, "post", fake_post)
-    assert asyncio.run(llm_provider.generate("q")) == "hi"
+    assert asyncio.run(llm_provider.generate("q", model=GEMINI)) == "hi"
     assert "service_tier" not in sent["json"] and sent["timeout"] is None
 
 
@@ -126,7 +147,7 @@ def test_flex_sets_tier_long_timeout_and_retries_shed_requests(monkeypatch):
     monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "flex")
     monkeypatch.setattr(llm_provider.client, "post", fake_post)
     monkeypatch.setattr(llm_provider.asyncio, "sleep", no_sleep)
-    assert asyncio.run(llm_provider.generate("q")) == "done"
+    assert asyncio.run(llm_provider.generate("q", model=GEMINI)) == "done"
     assert calls == [("flex", llm_provider.FLEX_TIMEOUT_S)] * 3
 
 
@@ -142,7 +163,7 @@ def test_flex_gives_up_after_retries(monkeypatch):
     monkeypatch.setattr(llm_provider.client, "post", fake_post)
     monkeypatch.setattr(llm_provider.asyncio, "sleep", no_sleep)
     try:
-        asyncio.run(llm_provider.generate("q"))
+        asyncio.run(llm_provider.generate("q", model=GEMINI))
     except RuntimeError as e:
         assert "503" in str(e)
     else:
@@ -162,7 +183,7 @@ def test_generate_warns_when_answer_hits_max_tokens(monkeypatch, caplog):
     monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "")
     monkeypatch.setattr(llm_provider.client, "post", fake_post)
     with caplog.at_level("WARNING"):
-        assert asyncio.run(llm_provider.generate("q", max_tokens=50)) == "cut"
+        assert asyncio.run(llm_provider.generate("q", max_tokens=50, model=GEMINI)) == "cut"
     assert "truncated" in caplog.text
 
 
@@ -203,7 +224,7 @@ def test_stream_uses_long_read_timeout_skips_thoughts_and_warns_on_truncation(mo
     monkeypatch.setattr(llm_provider.client, "stream", fake_stream)
 
     async def collect():
-        return [t async for t in llm_provider.generate_stream("q", max_tokens=50)]
+        return [t async for t in llm_provider.generate_stream("q", max_tokens=50, model=GEMINI)]
 
     with caplog.at_level("WARNING"):
         assert asyncio.run(collect()) == ["Hello ", "wor"]
@@ -218,7 +239,7 @@ def test_stream_without_truncation_does_not_warn(monkeypatch, caplog):
     monkeypatch.setattr(llm_provider.client, "stream", lambda *a, **kw: _FakeStream(lines))
 
     async def collect():
-        return [t async for t in llm_provider.generate_stream("q")]
+        return [t async for t in llm_provider.generate_stream("q", model=GEMINI)]
 
     with caplog.at_level("WARNING"):
         assert asyncio.run(collect()) == ["ok"]
