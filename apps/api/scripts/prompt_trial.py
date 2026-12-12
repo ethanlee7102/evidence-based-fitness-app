@@ -129,8 +129,11 @@ async def _one_attempt(case: dict, entry: dict, system: str, sem: asyncio.Semaph
 
 def cmd_run(args) -> None:
     from src.core.rag_pipeline import SYSTEM_PROMPT
+    from src.utils.config import config
 
-    WRITER.update(model=args.writer_model, effort=args.writer_effort)
+    WRITER.update(model=args.writer_model, effort=args.writer_effort,
+                  thinking_level=None if (args.writer_model or "").startswith("claude-")
+                  else config.LLM_THINKING_LEVEL)
 
     system = Path(args.system).read_text().strip() if args.system else SYSTEM_PROMPT
     if args.half:
@@ -146,8 +149,10 @@ def cmd_run(args) -> None:
     done: dict[str, dict] = {}
     if path.exists():
         prev = json.loads(path.read_text())
-        if prev.get("system") == system:
-            done = {r["id"]: r for r in prev["results"]}
+        if prev.get("system") != system or prev.get("writer", WRITER) != WRITER:
+            raise SystemExit(f"{path} exists with a different prompt or writer "
+                             f"({prev.get('writer')}); use a new --name")
+        done = {r["id"]: r for r in prev["results"]}
 
     def save() -> None:
         rows = [done[i] for i in ids if i in done]
@@ -184,7 +189,13 @@ def cmd_rejudge(args) -> None:
     cases = {c["id"]: c for c in json.loads(DATASET.read_text())}
     fixture = {c["id"]: c for c in json.loads(Path(src["fixture"]).read_text())["cases"]}
     path = TRIALS / f"{args.name}.json"
-    done = {r["id"]: r for r in json.loads(path.read_text())["results"]} if path.exists() else {}
+    done = {}
+    if path.exists():
+        prev = json.loads(path.read_text())
+        if prev.get("judge_model") != args.judge_model or prev.get("rejudged_from") != args.source:
+            raise SystemExit(f"{path} exists for judge {prev.get('judge_model')} on "
+                             f"{prev.get('rejudged_from')}; use a new --name")
+        done = {r["id"]: r for r in prev["results"]}
     sem = asyncio.Semaphore(args.concurrency)
 
     def save() -> None:

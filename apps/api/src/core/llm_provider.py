@@ -15,6 +15,18 @@ GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 # Cleaned up via FastAPI lifespan hook in app.py.
 client = httpx.AsyncClient(timeout=60.0)
 
+# The chat's answer stream sends no bytes while the model thinks (thought parts are
+# not requested), so a 60s read timeout could kill a slow first token. Medium thinking
+# measured ~15s median, 18s max; 120s leaves a wide margin for the tail.
+STREAM_TIMEOUT = httpx.Timeout(60.0, read=120.0)
+
+
+def _warn_if_truncated(finish_reason: str | None, max_tokens: int) -> None:
+    """Thinking shares maxOutputTokens with the answer: a MAX_TOKENS stop means the
+    visible answer was cut off. Log it loudly instead of passing it off as complete."""
+    if finish_reason == "MAX_TOKENS":
+        logger.warning(f"Gemini stopped at max_tokens={max_tokens}: answer truncated")
+
 # Flex tier (config.GEMINI_SERVICE_TIER == "flex", eval only): a call can take 1-15 min and
 # may be shed with 429/503 under load, and nothing falls back to standard automatically.
 # So flex calls get a long timeout and their own retries with long backoff.
@@ -184,6 +196,7 @@ async def generate(
 
     data = response.json()
     parts = data["candidates"][0]["content"]["parts"]
+    _warn_if_truncated(data["candidates"][0].get("finishReason"), max_tokens)
 
     # Thinking models can include thought parts (thought: true) — skip them
     text_parts = [p["text"] for p in parts if "text" in p and not p.get("thought")]
@@ -233,6 +246,7 @@ async def generate_stream(
         json=_build_gemini_payload(
             prompt, system, temperature, max_tokens, messages, thinking_level
         ),
+        timeout=STREAM_TIMEOUT,
     ) as response:
         if response.status_code != 200:
             body = await response.aread()
@@ -240,6 +254,7 @@ async def generate_stream(
                 f"Gemini API error {response.status_code}: {body.decode()}"
             )
 
+        finish_reason = None
         async for line in response.aiter_lines():
             # SSE format: "data: {json}\n\n"
             if not line.startswith("data: "):
@@ -256,6 +271,7 @@ async def generate_stream(
             if not candidates:
                 continue
 
+            finish_reason = candidates[0].get("finishReason") or finish_reason
             parts = candidates[0].get("content", {}).get("parts", [])
             for part in parts:
                 # Skip thinking parts
@@ -263,3 +279,5 @@ async def generate_stream(
                     continue
                 if "text" in part:
                     yield part["text"]
+
+        _warn_if_truncated(finish_reason, max_tokens)

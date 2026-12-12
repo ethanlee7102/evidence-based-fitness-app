@@ -147,3 +147,79 @@ def test_flex_gives_up_after_retries(monkeypatch):
         assert "503" in str(e)
     else:
         raise AssertionError("expected RuntimeError")
+
+
+# --- truncation warning + stream timeout --------------------------------------------
+
+
+def test_generate_warns_when_answer_hits_max_tokens(monkeypatch, caplog):
+    async def fake_post(url, headers=None, json=None, timeout=None):
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "cut"}]},
+                                                         "finishReason": "MAX_TOKENS"}],
+                                         "usageMetadata": {}})
+
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")
+    monkeypatch.setattr(config, "GEMINI_SERVICE_TIER", "")
+    monkeypatch.setattr(llm_provider.client, "post", fake_post)
+    with caplog.at_level("WARNING"):
+        assert asyncio.run(llm_provider.generate("q", max_tokens=50)) == "cut"
+    assert "truncated" in caplog.text
+
+
+class _FakeStream:
+    def __init__(self, lines):
+        self.status_code = 200
+        self._lines = lines
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def aiter_lines(self):
+        for line in self._lines:
+            yield line
+
+
+def _sse(chunk: dict) -> str:
+    import json as _json
+    return "data: " + _json.dumps(chunk)
+
+
+def test_stream_uses_long_read_timeout_skips_thoughts_and_warns_on_truncation(monkeypatch, caplog):
+    seen = {}
+    lines = [
+        _sse({"candidates": [{"content": {"parts": [{"text": "thinking", "thought": True}]}}]}),
+        _sse({"candidates": [{"content": {"parts": [{"text": "Hello "}]}}]}),
+        _sse({"candidates": [{"content": {"parts": [{"text": "wor"}]}, "finishReason": "MAX_TOKENS"}]}),
+    ]
+
+    def fake_stream(method, url, headers=None, json=None, timeout=None):
+        seen["timeout"] = timeout
+        return _FakeStream(lines)
+
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")
+    monkeypatch.setattr(llm_provider.client, "stream", fake_stream)
+
+    async def collect():
+        return [t async for t in llm_provider.generate_stream("q", max_tokens=50)]
+
+    with caplog.at_level("WARNING"):
+        assert asyncio.run(collect()) == ["Hello ", "wor"]
+    assert seen["timeout"] is llm_provider.STREAM_TIMEOUT
+    assert seen["timeout"].read >= 120
+    assert "truncated" in caplog.text
+
+
+def test_stream_without_truncation_does_not_warn(monkeypatch, caplog):
+    lines = [_sse({"candidates": [{"content": {"parts": [{"text": "ok"}]}, "finishReason": "STOP"}]})]
+    monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")
+    monkeypatch.setattr(llm_provider.client, "stream", lambda *a, **kw: _FakeStream(lines))
+
+    async def collect():
+        return [t async for t in llm_provider.generate_stream("q")]
+
+    with caplog.at_level("WARNING"):
+        assert asyncio.run(collect()) == ["ok"]
+    assert "truncated" not in caplog.text
