@@ -34,6 +34,12 @@ SPLIT = Path("results/eval_v3/split.json")
 DATASET = Path("tests/eval/test_dataset_v3.json")
 SEED = "v3-split"
 
+# Answer writer for `run`. Default: production (config.LLM_MODEL via llm_provider, Gemini).
+# A claude-* model is called through anthropic_provider (no temperature: current Claude
+# models reject sampling parameters; `effort` controls thinking).
+WRITER: dict = {"model": None, "effort": None}
+_CLAUDE_MAX_TOKENS = 16000  # thinking + answer share it
+
 
 def cmd_split(_args) -> None:
     """Stratified 50/50 split of the 100 v3 cases (seeded; stable)."""
@@ -100,9 +106,18 @@ async def _one_attempt(case: dict, entry: dict, system: str, sem: asyncio.Semaph
 
     async with sem:
         chunks = [ChunkResponse(**c) for c in entry["chunks"]]
-        answer = await generate(prompt=build_rag_prompt(case["question"], chunks), system=system,
-                                temperature=_RAG_TEMPERATURE, max_tokens=_RAG_MAX_TOKENS,
-                                thinking_level=config.LLM_THINKING_LEVEL)
+        prompt = build_rag_prompt(case["question"], chunks)
+        if (WRITER["model"] or "").startswith("claude-"):
+            from src.core import anthropic_provider
+
+            answer = await anthropic_provider.generate(
+                prompt=prompt, system=system, max_tokens=_CLAUDE_MAX_TOKENS,
+                model=WRITER["model"], effort=WRITER["effort"])
+        else:
+            answer = await generate(prompt=prompt, system=system,
+                                    temperature=_RAG_TEMPERATURE, max_tokens=_RAG_MAX_TOKENS,
+                                    thinking_level=config.LLM_THINKING_LEVEL,
+                                    **({"model": WRITER["model"]} if WRITER["model"] else {}))
         cov = await judge_coverage(case["question"], fact_texts(case["expected_facts"]),
                                    case.get("uncovered_asks") or [], answer)
         row = {"id": case["id"], "stratum": case["stratum"], "answer": answer,
@@ -114,6 +129,8 @@ async def _one_attempt(case: dict, entry: dict, system: str, sem: asyncio.Semaph
 
 def cmd_run(args) -> None:
     from src.core.rag_pipeline import SYSTEM_PROMPT
+
+    WRITER.update(model=args.writer_model, effort=args.writer_effort)
 
     system = Path(args.system).read_text().strip() if args.system else SYSTEM_PROMPT
     if args.half:
@@ -134,7 +151,8 @@ def cmd_run(args) -> None:
 
     def save() -> None:
         rows = [done[i] for i in ids if i in done]
-        out = {"name": args.name, "fixture": args.fixture, "system": system, "results": rows}
+        out = {"name": args.name, "fixture": args.fixture, "system": system,
+               "writer": {**WRITER}, "results": rows}
         path.write_text(json.dumps(out, indent=1, ensure_ascii=False))
 
     async def run_one(i: str) -> None:
@@ -153,6 +171,63 @@ def cmd_run(args) -> None:
     if errors:
         raise SystemExit(f"{len(errors)} cases failed after retries (rerun to resume): "
                          + ", ".join(f"{i} ({type(e).__name__})" for i, e in errors))
+
+
+def cmd_rejudge(args) -> None:
+    """Re-judge an existing trial's answers with another judge (no regeneration): writes
+    <name>.json with the same answers and the new judge's coverage + faithfulness."""
+    from src.core.eval.binary_judge import judge_coverage, judge_faithfulness
+    from src.core.eval.gold import fact_texts
+    from src.schema.rag import ChunkResponse
+
+    src = json.loads((TRIALS / f"{args.source}.json").read_text())
+    cases = {c["id"]: c for c in json.loads(DATASET.read_text())}
+    fixture = {c["id"]: c for c in json.loads(Path(src["fixture"]).read_text())["cases"]}
+    path = TRIALS / f"{args.name}.json"
+    done = {r["id"]: r for r in json.loads(path.read_text())["results"]} if path.exists() else {}
+    sem = asyncio.Semaphore(args.concurrency)
+
+    def save() -> None:
+        rows = [done[r["id"]] for r in src["results"] if r["id"] in done]
+        path.write_text(json.dumps({**{k: v for k, v in src.items() if k != "results"},
+                                    "name": args.name, "judge_model": args.judge_model,
+                                    "rejudged_from": args.source, "results": rows},
+                                   indent=1, ensure_ascii=False))
+
+    async def one(r: dict) -> None:
+        case = cases[r["id"]]
+        for attempt in range(3):
+            try:
+                async with sem:
+                    cov = await judge_coverage(case["question"], fact_texts(case["expected_facts"]),
+                                               case.get("uncovered_asks") or [], r["answer"],
+                                               judge_model=args.judge_model)
+                    row = {**{k: v for k, v in r.items() if k not in ("coverage", "faithfulness")},
+                           "coverage": cov.to_dict() if cov else {}}
+                    if "faithfulness" in r:
+                        chunks = [ChunkResponse(**c) for c in fixture[r["id"]]["chunks"]]
+                        row["faithfulness"] = (await judge_faithfulness(
+                            chunks, r["answer"], judge_model=args.judge_model)).to_dict()
+                break
+            except Exception as e:  # noqa: BLE001 - provider errors: back off and retry
+                if attempt == 2:
+                    raise
+                logging.warning(f"[{r['id']}] {type(e).__name__}: {e} - retry {attempt + 1}")
+                await asyncio.sleep(10 * (attempt + 1))
+        done[r["id"]] = row
+        save()
+
+    todo = [r for r in src["results"] if r["id"] not in done]
+    print(f"{len(done)} already judged, {len(todo)} to judge with {args.judge_model}")
+
+    async def main() -> list:
+        return await asyncio.gather(*(one(r) for r in todo), return_exceptions=True)
+
+    errors = [e for e in asyncio.run(main()) if isinstance(e, BaseException)]
+    save()
+    print(f"{len(done)}/{len(src['results'])} -> {path}")
+    if errors:
+        raise SystemExit(f"{len(errors)} cases failed (rerun to resume)")
 
 
 def _units(cov: dict, key: str) -> tuple[int, int] | None:
@@ -242,6 +317,13 @@ def main() -> None:
     r.add_argument("--concurrency", type=int, default=4)
     r.add_argument("--half", choices=["A", "B"], help="run on a whole split half instead of the trial set")
     r.add_argument("--faithfulness", action="store_true", help="also judge faithfulness (+1 call per case)")
+    r.add_argument("--writer-model", help="answer writer (default: config.LLM_MODEL); claude-* via Anthropic")
+    r.add_argument("--writer-effort", help="effort for a claude-* writer (low/medium/high)")
+    rj = sub.add_parser("rejudge")
+    rj.add_argument("--source", required=True, help="trial name whose answers to re-judge")
+    rj.add_argument("--name", required=True)
+    rj.add_argument("--judge-model", required=True)
+    rj.add_argument("--concurrency", type=int, default=4)
     cf = sub.add_parser("confirm", help="held-out comparison of full runs vs a trial on one half")
     cf.add_argument("--half", choices=["A", "B"], default="B")
     cf.add_argument("--reports", nargs="+", required=True)
@@ -251,7 +333,7 @@ def main() -> None:
     c.add_argument("names", nargs="+")
     args = ap.parse_args()
     {"split": cmd_split, "select": cmd_select, "run": cmd_run, "compare": cmd_compare,
-     "confirm": cmd_confirm}[args.cmd](args)
+     "confirm": cmd_confirm, "rejudge": cmd_rejudge}[args.cmd](args)
 
 
 if __name__ == "__main__":
