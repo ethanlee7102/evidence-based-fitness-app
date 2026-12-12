@@ -53,7 +53,9 @@ async def _rag_query_with_retry(
     category: str | None = None,
     max_retries: int = 3,
 ) -> RAGResult:
-    """Wrap rag_query with retry logic for 429/503 errors."""
+    """Wrap rag_query with retry logic for 429/503/529 errors (529 = Anthropic overloaded).
+
+    The writer fallback is off: an eval run must not silently mix answer writers."""
     # Imported lazily so that importing the eval package (e.g. the offline judge
     # unit tests) doesn't pull in the full RAG pipeline -> retrieval -> supabase
     # chain, which isn't installed in the lean CI environment.
@@ -63,10 +65,10 @@ async def _rag_query_with_retry(
 
     for attempt in range(max_retries):
         try:
-            return await rag_query(query=question, category=category)
+            return await rag_query(query=question, category=category, writer_fallback=False)
         except RuntimeError as e:
             err = str(e)
-            if ("429" in err or "503" in err) and attempt < max_retries - 1:
+            if any(code in err for code in ("429", "503", "529")) and attempt < max_retries - 1:
                 delay = delays[attempt]
                 logger.warning(
                     f"RAG query retryable error (attempt {attempt + 1}/{max_retries}), "

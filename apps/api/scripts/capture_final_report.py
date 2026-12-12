@@ -24,14 +24,13 @@ from pathlib import Path
 
 from scripts.evaluate_rag import load_dataset
 from src.core.embedding_provider import embed_query
-from src.core.llm_provider import generate
 from src.core.rag_pipeline import (
     _RAG_MAX_TOKENS,
-    _RAG_TEMPERATURE,
     SYSTEM_PROMPT,
     build_rag_prompt,
 )
 from src.core.reranker import apply_per_paper_cap, apply_score_gated_cap, rerank
+from src.core.writer import write
 from src.db import get_supabase
 from src.schema.rag import ChunkResponse
 from src.utils.config import config
@@ -53,11 +52,10 @@ def _match(emb, k, threshold, ef_search=None):
 
 async def _answer(question, chunks):
     prompt = build_rag_prompt(question, chunks)
-    return await generate(
-        prompt=prompt, system=SYSTEM_PROMPT,
-        temperature=_RAG_TEMPERATURE, max_tokens=_RAG_MAX_TOKENS,
-        thinking_level=config.LLM_THINKING_LEVEL,
-    )
+    # No fallback: every entry is labelled config.LLM_MODEL, so a failure must not swap writers.
+    answer, _model = await write(prompt=prompt, system=SYSTEM_PROMPT, max_tokens=_RAG_MAX_TOKENS,
+                                 fallback=False)
+    return answer
 
 
 def _entry(case, chunks, answer):

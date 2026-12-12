@@ -45,40 +45,56 @@ class Config:
     EMBEDDING_DIMENSIONS: int = int(os.getenv("EMBEDDING_DIMENSIONS", "1024"))
     EMBEDDING_BATCH_SIZE: int = int(os.getenv("EMBEDDING_BATCH_SIZE", "200"))
 
-    # LLM (Gemini default, swappable)
+    # LLMs: Claude writer + Gemini fallback, fast path and judge
     GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "google")
-    # Three pinned Gemini roles, each with its own thinking level. Thinking is
-    # set by `thinkingLevel` (minimal/low/medium/high/xhigh, model-dependent);
-    # the Gemini 2.5-era `thinkingBudget` is rejected (3.5 Flash-Lite) or
-    # silently ignored (4 Hydrogen). An empty level omits thinkingConfig.
-    # - LLM_MODEL: the answer generator (chat + eval fixtures). `medium` (was `low`):
-    #   eval v3, frozen passages, paired vs low: answer score +5.5 ±2.6 (tuning half),
-    #   +5.1 ±1.9 (held-out half), uncovered asks acknowledged +12. Cost: writer
-    #   time-to-first-token ~6.5s -> ~15s median and ~45% longer answers (~2.5c ->
-    #   ~3.8c/chat); the chat streams status events while it thinks. Hydrogen does
-    #   not accept `minimal`. LLM_THINKING_LEVEL=low reverts.
-    LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-4-hydrogen")
+    # Pinned model roles, each with its own thinking setting. Gemini thinking is set by
+    # `thinkingLevel` (minimal/low/medium/high/xhigh, model-dependent); the Gemini
+    # 2.5-era `thinkingBudget` is rejected (3.5 Flash-Lite) or silently ignored
+    # (4 Hydrogen). An empty level omits thinkingConfig.
+    # - LLM_MODEL: the answer writer (chat + eval fixtures), routed by prefix in
+    #   src/core/writer.py: claude-* via Anthropic at LLM_EFFORT, else Gemini at
+    #   LLM_THINKING_LEVEL. Dec 2026 (ROADMAP #40): Claude Sonnet 5.5 @ medium replaced
+    #   Gemini 4 Hydrogen @ medium. Eval v3, frozen passages, Hydrogen judge, paired:
+    #   answer +3.2 ±2.1 (half A), -1.0 ±1.9 (held-out half B) = a tie on quality; the
+    #   first word comes ~8s sooner (writer only, 10 q: 4.8s vs 12.7s avg); ~3.6c vs
+    #   ~3.8c/chat. Sonnet at low effort may lose facts (-3.7 ±3.0, half A).
+    #   LLM_MODEL=gemini-4-hydrogen reverts.
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+    # Effort for a Claude writer: output_config.effort (low|medium|high|xhigh|max).
+    # Pinned explicitly: Sonnet 5.5's default is high.
+    LLM_EFFORT: str = os.getenv("LLM_EFFORT", "medium").strip().lower()
+    # Thinking level for a Gemini writer (LLM_MODEL or the fallback). `medium` (was
+    # `low`) on Hydrogen: answer +5.1 ±1.9 on held-out questions (ROADMAP #39).
+    # Hydrogen does not accept `minimal`.
     LLM_THINKING_LEVEL: str = os.getenv("LLM_THINKING_LEVEL", "medium")
+    # - LLM_FALLBACK_MODEL: writes the answer when LLM_MODEL fails before its first
+    #   text (outage, error, timeout, refusal, missing key), so the chat survives a
+    #   provider outage. A different provider from LLM_MODEL on purpose. "" disables.
+    LLM_FALLBACK_MODEL: str = os.getenv("LLM_FALLBACK_MODEL", "gemini-4-hydrogen")
     # - LLM_FAST_MODEL: mechanical calls (query rewrite, chat auto-title). Run
     #   with thinking off (`minimal`) so hidden thinking can't eat their small
     #   max_tokens and truncate the output.
     LLM_FAST_MODEL: str = os.getenv("LLM_FAST_MODEL", "gemini-3.5-flash-lite")
     LLM_FAST_THINKING_LEVEL: str = os.getenv("LLM_FAST_THINKING_LEVEL", "minimal")
     # - JUDGE_MODEL: the eval judge, pinned separately from LLM_MODEL so a
-    #   generator swap can't silently change the judge (which is what the Dec
+    #   writer swap can't silently change the judge (which is what the Dec
     #   2026 gemini-2.5-flash reroute did). A judge change = a new baseline.
-    #   Dec 2026 (eval v3, ROADMAP #37): Claude Haiku 5.5 @ medium effort with structured
-    #   (reasoning-first) outputs replaced Gemini 4 Hydrogen @ low: a different model
-    #   family from the generator, free Anthropic credits, 0 parse failures; coverage
-    #   verdicts agree with Hydrogen 91-96% (kappa 0.82-0.91), planted errors caught
-    #   28/30. JUDGE_MODEL=gemini-4-hydrogen reverts (JUDGE_THINKING_LEVEL applies then).
-    JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "claude-haiku-5-5")
+    #   Kept on a different model family from the writer (judges can favour their own
+    #   family: on the same Sonnet answers, a Haiku judge rated Sonnet vs Hydrogen 2-3.5
+    #   points more favourably than the Hydrogen judge on both eval halves, and +7 vs
+    #   -0.6 on faithfulness).
+    #   Dec 2026 (ROADMAP #40): back to Gemini 4 Hydrogen @ low (JUDGE_THINKING_LEVEL),
+    #   replacing Claude Haiku 5.5 when the writer moved to Claude. Coverage verdicts
+    #   agreed with Haiku 91-96% (kappa 0.82-0.91); planted errors caught 28/30 (same as
+    #   Haiku). Faithfulness reads ~99% (Haiku ~85%: it also flagged hedges written as
+    #   firm statements). JUDGE_MODEL=claude-haiku-5-5 reverts (JUDGE_EFFORT applies then).
+    JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "gemini-4-hydrogen")
     JUDGE_THINKING_LEVEL: str = os.getenv("JUDGE_THINKING_LEVEL", "low")
     # Effort for Claude judges (`--judge-model claude-*`): output_config.effort, one of
     # low|medium|high|xhigh|max. "" = the model's default (medium on Claude Haiku 5.5).
     # Pinned explicitly (a model-default change must not move the baseline); high
-    # tested no better than medium. Part of the pinned judge configuration.
+    # tested no better than medium. Used only when JUDGE_MODEL is a Claude model.
     JUDGE_EFFORT: str = os.getenv("JUDGE_EFFORT", "medium").strip().lower()
     # Gemini service tier for NON-streaming calls (eval runs: answer capture, judge). "" =
     # standard. "flex" = half price, but best-effort: each call can take minutes and may be
@@ -88,9 +104,10 @@ class Config:
     # Set it only on the command line of an eval script: GEMINI_SERVICE_TIER=flex python -m ...
     GEMINI_SERVICE_TIER: str = os.getenv("GEMINI_SERVICE_TIER", "").strip().lower()
 
-    # Anthropic: the retrieval query rewriter (chat path) and the eval cross-validation
-    # judge. Never required at startup: without a key the rewriter is skipped and
-    # retrieval runs the question-only path.
+    # Anthropic: the answer writer (Claude Sonnet), the retrieval query rewriter and
+    # relevance check (chat path), and Claude judges. Never required at startup: without
+    # a key the rewriter and relevance check are skipped and the answer is written by
+    # LLM_FALLBACK_MODEL.
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
 
     # OpenAlex (corpus-expansion license checks only — scripts/find_open_copies.py).

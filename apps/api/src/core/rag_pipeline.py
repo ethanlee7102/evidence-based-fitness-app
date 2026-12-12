@@ -14,9 +14,11 @@ Two entry points:
 
 import logging
 import time
+from collections.abc import AsyncGenerator
 
-from src.core.llm_provider import generate, generate_stream
+from src.core.llm_provider import generate
 from src.core.retrieval import retrieve_chunks, retrieve_reranked
+from src.core.writer import WriterStream, write
 from src.schema.rag import (
     ChatMessage,
     ChunkResponse,
@@ -86,11 +88,9 @@ Follow-up question: {query}
 Rewritten question:\
 """
 
-# Hardcoded — low temperature for faithfulness to sources
-_RAG_TEMPERATURE = 0.3
 # Thinking and answer share this budget. At medium thinking the largest of 250 eval
 # answers used ~6.2k; 16384 leaves room for long chat histories. Billing is per token
-# produced, so the cap only bounds the worst case. Truncation is logged by llm_provider.
+# produced, so the cap only bounds the worst case. Truncation is logged by the provider.
 _RAG_MAX_TOKENS = 16384
 
 
@@ -193,11 +193,13 @@ async def rag_query(
     history: list[ChatMessage] | None = None,
     top_k: int | None = None,
     category: str | None = None,
+    writer_fallback: bool = True,
 ) -> RAGResult:
     """Full RAG pipeline — non-streaming. Returns complete RAGResult.
 
     Used by the eval pipeline (Phase 8) where we need the full answer
-    to score against ground truth.
+    to score against ground truth. Eval capture passes writer_fallback=False so a
+    writer failure is an error (retried or reported), never a silent model swap.
     """
     # 1. Rewrite query if history exists
     rewritten = await _rewrite_query(query, history)
@@ -224,13 +226,9 @@ async def rag_query(
 
     # 4. Generate answer
     gen_start = time.perf_counter()
-    answer = await generate(
-        prompt=prompt,
-        system=SYSTEM_PROMPT,
-        temperature=_RAG_TEMPERATURE,
-        max_tokens=_RAG_MAX_TOKENS,
-        messages=history,
-        thinking_level=config.LLM_THINKING_LEVEL,
+    answer, writer_model = await write(
+        prompt=prompt, system=SYSTEM_PROMPT, max_tokens=_RAG_MAX_TOKENS, history=history,
+        fallback=writer_fallback,
     )
     gen_time_ms = (time.perf_counter() - gen_start) * 1000
 
@@ -255,7 +253,7 @@ async def rag_query(
         embedding_time_ms=retrieval_result.embedding_time_ms,
         rerank_time_ms=retrieval_result.rerank_time_ms,
         generation_time_ms=gen_time_ms,
-        model=config.LLM_MODEL,
+        model=writer_model,
         grounded=grounded,
         retrieval_rewrite=retrieval_result.retrieval_rewrite,
         rewrite_time_ms=retrieval_result.rewrite_time_ms,
@@ -305,21 +303,15 @@ async def rag_query_stream(
     prompt = build_rag_prompt(search_query, chunks)
 
     # 4. Create stream generator (lazy — not consumed yet)
-    stream = generate_stream(
-        prompt=prompt,
-        system=SYSTEM_PROMPT,
-        temperature=_RAG_TEMPERATURE,
-        max_tokens=_RAG_MAX_TOKENS,
-        messages=history,
-        thinking_level=config.LLM_THINKING_LEVEL,
-    )
+    writer = WriterStream(prompt=prompt, system=SYSTEM_PROMPT, max_tokens=_RAG_MAX_TOKENS,
+                          history=history)
 
     logger.info(
         f"RAG stream ready: {len(chunks)} chunks, grounded={grounded}, "
         f"retrieval={retrieval_result.retrieval_time_ms:.0f}ms"
     )
 
-    return StreamingRAGResult(
+    result = StreamingRAGResult(
         chunks=chunks,
         query=query,
         rewritten_query=rewritten if rewritten != query else None,
@@ -327,9 +319,22 @@ async def rag_query_stream(
         retrieval_time_ms=retrieval_result.retrieval_time_ms,
         embedding_time_ms=retrieval_result.embedding_time_ms,
         rerank_time_ms=retrieval_result.rerank_time_ms,
-        model=config.LLM_MODEL,
+        model=writer.model,
         grounded=grounded,
-        stream=stream,
+        stream=None,  # set below: it updates result.model if the writer falls back
         retrieval_rewrite=retrieval_result.retrieval_rewrite,
         rewrite_time_ms=retrieval_result.rewrite_time_ms,
     )
+    result.stream = _relay(writer, result)
+    return result
+
+
+async def _relay(writer: WriterStream, result: StreamingRAGResult) -> AsyncGenerator[str, None]:
+    """Yield the writer's text, keeping result.model on the model actually writing
+    (also when the stream fails, so an error trace names the model that failed)."""
+    try:
+        async for text in writer.stream():
+            result.model = writer.model
+            yield text
+    finally:
+        result.model = writer.model

@@ -44,6 +44,10 @@ def _gemini_url(stream: bool = False, model: str | None = None) -> str:
     printing the key in plain text.
     """
     model = model or config.LLM_MODEL
+    if model.startswith("claude-"):
+        # The writer default (LLM_MODEL) may be a Claude model: Gemini callers must
+        # name their model, and the answer writer goes through src/core/writer.py.
+        raise ValueError(f"llm_provider is Gemini-only; got model {model!r}")
     if stream:
         return f"{GEMINI_BASE_URL}/{model}:streamGenerateContent?alt=sse"
     return f"{GEMINI_BASE_URL}/{model}:generateContent"
