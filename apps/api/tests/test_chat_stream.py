@@ -1,0 +1,118 @@
+"""Offline tests for the /chat/message SSE stream: event order (progress first, then
+sources, then text) and a retrieval failure surfacing as an `error` event, not a 500.
+No network: the session store, RAG pipeline, trace logger and rate limits are stubbed.
+"""
+
+import json
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+import src.api.chat as chat_api
+from src.schema.rag import ChunkResponse, StreamingRAGResult
+from src.utils.auth import get_current_token, get_current_user
+from src.utils.config import config
+
+
+class _FakeChatService:
+    saved: list[tuple] = []
+
+    def __init__(self, token):
+        pass
+
+    def create_session(self, user_id):
+        return {"id": "S1"}
+
+    def get_session(self, session_id, user_id):
+        return {"id": session_id}
+
+    def get_recent_messages(self, *a, **kw):
+        return []
+
+    def save_message(self, session_id, role, content, citations=None):
+        self.saved.append((role, content))
+        return {"id": f"M-{role}"}
+
+    def update_session_timestamp(self, session_id):
+        pass
+
+    def update_session_title(self, *a):
+        pass
+
+
+def _chunk(i: int) -> ChunkResponse:
+    return ChunkResponse(chunk_id=f"c{i}", paper_id=f"p{i}", chunk_text="t", chunk_index=0,
+                         similarity=0.5, title=f"Paper {i}", authors="A", year=2020,
+                         category="hypertrophy")
+
+
+def _rag_result(chunks):
+    async def stream():
+        yield "Hello "
+        yield "world."
+
+    return StreamingRAGResult(
+        chunks=chunks, query="q", rewritten_query=None, prompt_sent="", retrieval_time_ms=1.0,
+        embedding_time_ms=1.0, rerank_time_ms=1.0, model="m", grounded=bool(chunks), stream=stream(),
+    )
+
+
+@pytest.fixture
+def client(monkeypatch):
+    _FakeChatService.saved = []
+    traces: list[dict] = []
+    monkeypatch.setattr(chat_api, "ChatService", _FakeChatService)
+    monkeypatch.setattr(chat_api, "log_trace", lambda **kw: traces.append(kw))
+    monkeypatch.setattr(config, "OWNER_USER_ID", "owner")  # skip rate limits / daily ceiling
+
+    async def no_title(*a, **kw):
+        return None
+
+    monkeypatch.setattr(chat_api, "_generate_title", no_title)
+    app = FastAPI()
+    app.include_router(chat_api.router)
+    app.dependency_overrides[get_current_user] = lambda: "owner"
+    app.dependency_overrides[get_current_token] = lambda: "tok"
+    c = TestClient(app)
+    c.traces = traces
+    return c
+
+
+def _events(resp) -> list[tuple[str, dict]]:
+    out = []
+    for block in resp.text.strip().split("\n\n"):
+        lines = dict(line.split(": ", 1) for line in block.splitlines())
+        out.append((lines["event"], json.loads(lines["data"])))
+    return out
+
+
+def test_progress_then_sources_then_text(client, monkeypatch):
+    async def fake_rag(**kw):
+        return _rag_result([_chunk(1), _chunk(2)])
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    resp = client.post("/chat/message", json={"message": "how many sets?"})
+    assert resp.status_code == 200
+    events = _events(resp)
+    names = [e for e, _ in events]
+    assert names == ["session", "status", "citations", "status", "data", "data", "done"]
+    assert events[1][1] == {"stage": "searching"}
+    assert events[3][1] == {"stage": "writing", "sources": 2}
+    assert [c["chunk_id"] for c in events[2][1]["chunks"]] == ["c1", "c2"]
+    assert ("assistant", "Hello world.") in _FakeChatService.saved
+    assert client.traces and client.traces[0].get("error") is None
+
+
+def test_retrieval_failure_is_an_error_event_not_a_500(client, monkeypatch):
+    async def broken_rag(**kw):
+        raise RuntimeError("voyage down")
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", broken_rag)
+    resp = client.post("/chat/message", json={"message": "how many sets?"})
+    assert resp.status_code == 200  # the stream had already started
+    names = [e for e, _ in _events(resp)]
+    assert names == ["session", "status", "error"]
+    assert not any(role == "assistant" for role, _ in _FakeChatService.saved)
+    assert client.traces[0]["error"].startswith("RuntimeError")
+    assert client.traces[0]["chunks"] == []

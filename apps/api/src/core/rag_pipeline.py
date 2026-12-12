@@ -88,7 +88,10 @@ Rewritten question:\
 
 # Hardcoded — low temperature for faithfulness to sources
 _RAG_TEMPERATURE = 0.3
-_RAG_MAX_TOKENS = 8192
+# Thinking and answer share this budget. At medium thinking the largest of 250 eval
+# answers used ~6.2k; 16384 leaves room for long chat histories. Billing is per token
+# produced, so the cap only bounds the worst case. Truncation is logged by llm_provider.
+_RAG_MAX_TOKENS = 16384
 
 
 # --- Internal helpers ---

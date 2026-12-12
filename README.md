@@ -28,8 +28,11 @@ Query (per question)
              └──> Claude Haiku 5.5 research-style rewrite   ├─> fused pool of 150 candidates
                     -> Voyage embedding -> pgvector fetch ──┘
            -> Voyage rerank-3, scored against the question and the rewrite (0.7 / 0.3 blend)
-           -> score-gated per-paper cap (3) -> top 10 passages
-           -> Gemini 4 Hydrogen -> cited answer, streamed over SSE
+           -> Claude Haiku 5.5 relevance check: grades the top 30 per part of the question
+              (1-3, quoting the answering sentence) -> 10 passages by grade, under a per-paper cap
+              (falls back to the reranker's top 10 if the check fails)
+           -> Gemini 4 Hydrogen (thinking: medium) -> cited answer, streamed over SSE,
+              with progress events ("searching…", "found N studies, writing…") before the text
   (follow-up questions are first rewritten into a standalone question by
    Gemini 3.5 Flash-Lite with thinking off)
 
@@ -125,6 +128,8 @@ The guiding rule: use a framework where it solves a problem I would otherwise ha
 | Eval cross-validation | Ragas, plus a second judge model | Independent implementations are the point of a cross-check. |
 | Embeddings and reranking | Voyage | Best measured fit for scientific text; 1024 dims fit pgvector natively. |
 | Query rewrite | Claude Haiku 5.5, thinking off | Fastest and cheapest model that can fully turn thinking off; it sits in series before retrieval. |
+| Passage selection | Claude Haiku 5.5 graded relevance check, thinking off | Measured: +6.4 gold passages reaching the writer, +5.3 facts in answers; a yes/no check and per-part reranking were flat. ~3s, ~$0.003/chat. |
+| Answer writer | Gemini 4 Hydrogen, thinking medium | Measured vs low on a held-out half: +5 answer score, +12 on admitting uncovered parts. Costs ~8s more before the first word, so the chat streams progress. Claude Haiku 5.5 as writer was 20x cheaper but conveyed fewer facts. |
 | Eval judge | Claude Haiku 5.5 | Different family from the generator, validated against Hydrogen, ~$0.25 per eval run. |
 | v2 orchestration | LangGraph (planned) | A router with conditional retries is a state machine, where the abstraction is worth it. |
 | Vector store | pgvector | One database for auth, data and vectors at this scale. |

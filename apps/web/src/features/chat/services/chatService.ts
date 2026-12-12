@@ -85,6 +85,9 @@ export async function sendMessageSSE(
             case 'session':
               callbacks.onSession(parsed)
               break
+            case 'status':
+              callbacks.onStatus(parsed)
+              break
             case 'citations':
               callbacks.onCitations(parsed)
               break
