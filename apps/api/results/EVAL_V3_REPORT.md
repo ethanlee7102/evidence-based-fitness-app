@@ -35,12 +35,16 @@ Every number has a standard error clustered by case; configs are compared on pai
 A missed fact is always a retrieval or answer failure, never a corpus gap (corpus gaps are uncovered asks).
 
 ## Judge
-Claude Haiku 5.5 at medium effort, structured outputs with the reasoning written before each verdict,
-prompt rules that skip the user's own details / definitions / labelled general advice and mark statements
-more certain than their source as unsupported. Validated against Gemini 4 Hydrogen (coverage agreement
-91–96%, kappa 0.82–0.91, including answers not used to write the rules) and a planted-error test
-(fabricated cited findings caught 15/15; "may" → "has been proven" 13/15, none passed). Under this judge
-faithfulness measures over-claiming, so compare it between configs rather than reading its level.
+Since 2026-12-12: Gemini 4 Hydrogen at thinking `low`, the same prompts and structured outputs. The writer moved
+to Claude Sonnet 5.5, and the judge stays on a different model family: on the same Sonnet answers a Claude Haiku
+judge was 2–3.5 answer-score points more favourable to Sonnet than Hydrogen was, on both halves. Hydrogen's coverage
+verdicts agree with Haiku's 91–96% (kappa 0.82–0.91); planted errors: fabricated cited findings 15/15, "may" →
+"has been proven" 13/15, none passed (the same as Haiku). Hydrogen puts faithfulness at ~99%: it catches invented
+and plainly overstated findings, not a hedge restated slightly more firmly (Haiku flagged those, ~85%).
+
+Dec 7–12 the judge was Claude Haiku 5.5 at medium effort; the sections below written then quote its numbers.
+The current numbers for every configuration, all under Hydrogen, are in "All configurations under the Hydrogen
+judge" at the end.
 
 ## Baseline (shipped config: top-5, cap 2; judge Haiku 5.5 @ medium) — `run_v3_production_haiku.json`
 | | All | Direct | Personal | Partial | No-study |
@@ -58,8 +62,8 @@ retrieved but ranked out of the top 5.
 
 ## Running it
 See the protocol, section "Running the v3 eval". A full run on the Gemini Flex tier
-(`GEMINI_SERVICE_TIER=flex`, eval scripts only) costs ~$1.30 Gemini (answers) + ~$1 Voyage + ~$0.25
-Anthropic (judge); cheap prompt trials on frozen passages: `scripts/prompt_trial.py`.
+(`GEMINI_SERVICE_TIER=flex`, eval scripts only) costs ~$3.60 Anthropic (Sonnet answers, standard tier) + ~$1 Voyage + ~$2 Gemini Flex (Hydrogen judge);
+cheap prompt trials on frozen passages: `scripts/prompt_trial.py`.
 
 ## Improvement 1: 10 passages + per-part "research doesn't cover this" (shipped Dec 2026)
 Config: `RERANK_TOP_N` 5 → 10, `RERANK_PER_PAPER_CAP` 2 → 3, and `SYSTEM_PROMPT` rule 4 rewritten to check
@@ -95,3 +99,28 @@ How it was found:
 Known costs and limits: per-part honesty instructions cost some facts whatever the wording; the generator
 often states hedged findings more firmly than its sources (visible in faithfulness, unchanged by this
 change; a candidate prompt fix). ~5k more generator input tokens per answer (~$0.002).
+
+## All configurations under the Hydrogen judge (2026-12-12)
+Every configuration re-judged by Gemini 4 Hydrogen @ low, all 100 questions, paired per question. Rows 1–3 are
+full runs (`run_v3_{production,shipped,relcheck}_hydrogen.json`); rows 4–5 are the same 100 questions answered
+on the relevance-check run's frozen passages (`eval_v3/prompt_trials/rc_{current,sonnet}_med_{A,B}_hjudge.json`).
+
+| | Answer score | Facts | Gaps acknowledged | Faithfulness |
+|---|---|---|---|---|
+| 1. Baseline (5 passages) | 52.7% ±2.5 | 48.8% | 61.7% | 98.9% |
+| 2. + 10 passages, per-part prompt | 60.1% ±2.6 | 54.6% | 72.8% | 99.4% |
+| 3. + relevance check | 63.6% ±2.6 | 61.8% | 67.9% | 99.6% |
+| 4. + Hydrogen writer thinking `medium` | 72.4% ±2.3 | 68.4% | 81.5% | 99.4% |
+| 5. **+ Claude Sonnet 5.5 writer @ medium (current)** | **74.2% ±2.1** | **68.4%** | **87.7%** | **98.8%** |
+
+Paired: 2 vs 1 answer +7.0 ±2.2; 3 vs 2 +4.1 ±2.1 (facts +6.5, gaps −3.9); 5 vs 4 +1.1 ±1.4 (facts −0.1 ±1.9,
+gaps +3.8 ±2.2, faithfulness −0.6 ±0.4); 5 vs 1 **+20.9 ±2.5** (66 better / 8 worse), facts +19.5 ±2.9,
+gaps +27.3 ±4.7.
+
+### The Sonnet writer
+Sonnet 5.5 @ medium vs Hydrogen @ medium, frozen passages, per half (Hydrogen judge): A +3.2 ±2.1, B −1.0 ±1.9.
+A tie on quality; it shipped for speed: first visible word 4.8 s vs 12.7 s on average (writer only, 10 streamed
+questions; 3 of 10 under 1 s), whole answer 13.6 s vs 16.7 s, ~20% shorter answers, ~3.6¢ vs ~3.8¢ per chat.
+Sonnet @ low: facts −3.7 ±3.0 on half A under Hydrogen (Haiku judge: +1.4), so not used. If Claude fails before
+its first word the chat falls back to Hydrogen.
+
