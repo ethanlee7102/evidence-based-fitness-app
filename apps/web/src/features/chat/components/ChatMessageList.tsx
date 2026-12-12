@@ -61,7 +61,10 @@ export function ChatMessageList({
                 isStreaming={streamingMessage.isStreaming}
               />
             ) : streamingMessage.isStreaming ? (
-              <TypingIndicator />
+              <TypingIndicator
+                stage={streamingMessage.stage}
+                citations={streamingMessage.citations}
+              />
             ) : null
           )}
 

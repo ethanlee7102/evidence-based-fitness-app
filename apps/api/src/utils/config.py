@@ -52,10 +52,14 @@ class Config:
     # set by `thinkingLevel` (minimal/low/medium/high/xhigh, model-dependent);
     # the Gemini 2.5-era `thinkingBudget` is rejected (3.5 Flash-Lite) or
     # silently ignored (4 Hydrogen). An empty level omits thinkingConfig.
-    # - LLM_MODEL: the answer generator (chat + eval fixtures). `low` keeps
-    #   time-to-first-token chat-friendly; Hydrogen does not accept `minimal`.
+    # - LLM_MODEL: the answer generator (chat + eval fixtures). `medium` (was `low`):
+    #   eval v3, frozen passages, paired vs low: answer score +5.5 ±2.6 (tuning half),
+    #   +5.1 ±1.9 (held-out half), uncovered asks acknowledged +12. Cost: writer
+    #   time-to-first-token ~6.5s -> ~15s median and ~45% longer answers (~2.5c ->
+    #   ~3.8c/chat); the chat streams status events while it thinks. Hydrogen does
+    #   not accept `minimal`. LLM_THINKING_LEVEL=low reverts.
     LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-4-hydrogen")
-    LLM_THINKING_LEVEL: str = os.getenv("LLM_THINKING_LEVEL", "low")
+    LLM_THINKING_LEVEL: str = os.getenv("LLM_THINKING_LEVEL", "medium")
     # - LLM_FAST_MODEL: mechanical calls (query rewrite, chat auto-title). Run
     #   with thinking off (`minimal`) so hidden thinking can't eat their small
     #   max_tokens and truncate the output.

@@ -31,12 +31,21 @@ export interface ChatMessageData {
   created_at: string
 }
 
+/** Progress of a reply before its first text: searching the library, then writing. */
+export type StreamStage = 'searching' | 'writing'
+
+export interface StreamStatus {
+  stage: StreamStage
+  sources?: number
+}
+
 export interface StreamingMessage {
   role: 'assistant'
   content: string
   citations: Citation[]
   grounded: boolean
   isStreaming: boolean
+  stage: StreamStage | null
 }
 
 export interface SendMessageRequest {
@@ -47,6 +56,7 @@ export interface SendMessageRequest {
 
 export interface SSECallbacks {
   onSession: (data: { session_id: string; title: string | null }) => void
+  onStatus: (data: StreamStatus) => void
   onCitations: (data: { chunks: Citation[]; grounded: boolean }) => void
   onData: (data: { text: string }) => void
   onDone: (data: { message_id: string }) => void

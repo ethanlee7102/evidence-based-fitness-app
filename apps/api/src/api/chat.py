@@ -179,17 +179,13 @@ async def send_message(
     chat.save_message(session_id, "user", body.message)
     chat.update_session_timestamp(session_id)
 
-    # 4. Run RAG pipeline (retrieval happens here, stream is lazy)
-    rag_result = await rag_query_stream(
-        query=body.message,
-        history=history,
-        category=body.category,
-    )
-
-    citations = _chunks_to_citations(rag_result.chunks)
-
-    # 5. Stream SSE response
+    # 4. Stream the SSE response. Retrieval runs INSIDE the stream, so the client gets
+    # progress immediately instead of a silent ~5s (retrieval + relevance check) and a
+    # further silent wait while the writer thinks before its first token:
+    #   session? -> status(searching) -> citations -> status(writing) -> data* -> done
     async def event_stream():
+        rag_result = None
+        citations: list[dict] = []
         gen_start = time.perf_counter()
         answer_parts = []
         error_detail: Optional[str] = None
@@ -199,11 +195,22 @@ async def send_message(
             if is_new_session:
                 yield _sse_event("session", {"session_id": session_id, "title": None})
 
+            yield _sse_event("status", {"stage": "searching"})
+            rag_result = await rag_query_stream(
+                query=body.message,
+                history=history,
+                category=body.category,
+            )
+            citations = _chunks_to_citations(rag_result.chunks)
+
             # Citations event (always, before text)
             yield _sse_event("citations", {
                 "chunks": citations,
                 "grounded": rag_result.grounded,
             })
+            # The writer thinks before its first token; say so, with the source count.
+            yield _sse_event("status", {"stage": "writing", "sources": len(citations)})
+            gen_start = time.perf_counter()
 
             # Stream text chunks
             async for text_chunk in rag_result.stream:
@@ -217,6 +224,26 @@ async def send_message(
 
         gen_time_ms = (time.perf_counter() - gen_start) * 1000
         full_answer = "".join(answer_parts)
+
+        if error_detail and rag_result is None:
+            # Retrieval failed before anything was generated: trace the error alone.
+            log_trace(
+                user_id=user_id,
+                session_id=session_id,
+                message_id="",
+                query=body.message,
+                rewritten_query=None,
+                chunks=[],
+                answer="",
+                model=config.LLM_MODEL,
+                grounded=False,
+                retrieval_time_ms=0.0,
+                embedding_time_ms=0.0,
+                rerank_time_ms=0.0,
+                generation_time_ms=0.0,
+                error=error_detail,
+            )
+            return
 
         if error_detail:
             # Don't save partial answer — log trace with error

@@ -100,6 +100,7 @@ export function useChat() {
         citations: [],
         grounded: true,
         isStreaming: true,
+        stage: 'searching',
       })
 
       const controller = new AbortController()
@@ -117,6 +118,9 @@ export function useChat() {
               setActiveSessionId(data.session_id)
               // Refresh sessions list (new session appeared)
               loadSessions()
+            },
+            onStatus: (data) => {
+              setStreamingMessage((prev) => (prev ? { ...prev, stage: data.stage } : prev))
             },
             onCitations: (data) => {
               setStreamingMessage((prev) =>
