@@ -257,6 +257,9 @@ async def rag_query(
         retrieval_rewrite=retrieval_result.retrieval_rewrite,
         rewrite_time_ms=retrieval_result.rewrite_time_ms,
         candidate_ids=retrieval_result.candidate_ids or [c.chunk_id for c in chunks],
+        retrieval_asks=retrieval_result.retrieval_asks,
+        relevance_applied=retrieval_result.relevance_applied,
+        relevance_time_ms=retrieval_result.relevance_time_ms,
     )
 
 

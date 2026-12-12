@@ -180,6 +180,21 @@ class Config:
     # Measured rewrite latency: ~1.0s p50, ~2.1s p95. Past this, skip the rewrite.
     QUERY_REWRITE_TIMEOUT_S: float = float(os.getenv("QUERY_REWRITE_TIMEOUT_S", "4.0"))
 
+    # LLM relevance check (src/core/relevance_check.py): after reranking, a fast model
+    # grades the top RELEVANCE_CHECK_DEPTH candidates per ask of the question (1-3 + quoted
+    # sentence) and the generator's passages are chosen by those grades, then filled from
+    # the reranker's order. Eval v3 offline (scripts/selection_trial.py), gold hit@10 vs
+    # the reranker alone: +5.8 +/-2.2 (plain top-30 candidates, tuning half A), +12.4
+    # +/-3.2 on held-out half B (mixed candidates). Thinking off: ~3.5s median, ~26k tokens.
+    # Any failure keeps the reranker's own selection.
+    RELEVANCE_CHECK_ENABLED: bool = os.getenv("RELEVANCE_CHECK_ENABLED", "true").lower() == "true"
+    RELEVANCE_CHECK_MODEL: str = os.getenv("RELEVANCE_CHECK_MODEL", "claude-haiku-5-5")
+    RELEVANCE_CHECK_DEPTH: int = int(os.getenv("RELEVANCE_CHECK_DEPTH", "30"))
+    # Measured (concurrency 6): p50 3.5s, p90 5.2s, max 6.8s over 50 questions.
+    RELEVANCE_CHECK_TIMEOUT_S: float = float(os.getenv("RELEVANCE_CHECK_TIMEOUT_S", "10.0"))
+    # The ask split runs concurrently with the rewrite + fetch; it never waits past this.
+    RELEVANCE_ASKS_TIMEOUT_S: float = float(os.getenv("RELEVANCE_ASKS_TIMEOUT_S", "4.0"))
+
     @classmethod
     def validate(cls) -> None:
         if not cls.SUPABASE_URL:

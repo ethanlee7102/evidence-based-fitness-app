@@ -150,6 +150,9 @@ async def capture_case(
             "generation_time_ms": 0.0,
             "chunks": [c.model_dump(mode="json") for c in retr.chunks],
             "candidate_ids": retr.candidate_ids,
+            "retrieval_asks": retr.retrieval_asks,
+            "relevance_applied": retr.relevance_applied,
+            "relevance_time_ms": round(retr.relevance_time_ms, 1),
         }
 
     rag_result = await _rag_query_with_retry(question, retrieval_category)
@@ -170,6 +173,10 @@ async def capture_case(
         "chunks": [c.model_dump(mode="json") for c in rag_result.chunks],
         # The ranked candidate pool the top-k was cut from (for in-pool metrics).
         "candidate_ids": rag_result.candidate_ids,
+        # LLM relevance check (None/False when off or failed).
+        "retrieval_asks": rag_result.retrieval_asks,
+        "relevance_applied": rag_result.relevance_applied,
+        "relevance_time_ms": round(rag_result.relevance_time_ms, 1),
     }
 
 
