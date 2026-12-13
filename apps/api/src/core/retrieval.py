@@ -178,104 +178,111 @@ async def retrieve_reranked(
     # The question's fetch never waits on the rewrite: they run concurrently.
     stage1_start = time.perf_counter()
     # The ask split runs in the background until the check needs it, so it never delays
-    # stage 1. split_asks never raises and is bounded by RELEVANCE_ASKS_TIMEOUT_S, so if a
-    # later stage raises, the task just finishes on its own.
+    # stage 1. split_asks never raises and is bounded by RELEVANCE_ASKS_TIMEOUT_S; if a
+    # later stage raises or the request is cancelled, it is cancelled below.
     asks_task = None
     if use_check:
         from src.core.relevance_check import split_asks
 
         asks_task = asyncio.create_task(split_asks(query))
-    rewrite = None
-    rewrite_time_ms = 0.0
-    if use_rewrite:
-        from src.core.query_rewriter import rewrite_for_retrieval
+    try:
+        rewrite = None
+        rewrite_time_ms = 0.0
+        if use_rewrite:
+            from src.core.query_rewriter import rewrite_for_retrieval
 
-        async def timed_rewrite():
-            # Timed here, not inside the rewriter, so a failed or timed-out attempt is still
-            # recorded (retrieval_rewrite None + rewrite_time_ms > 0 means "tried, failed").
-            t0 = time.perf_counter()
-            result = await rewrite_for_retrieval(query)
-            return result, (time.perf_counter() - t0) * 1000
+            async def timed_rewrite():
+                # Timed here, not inside the rewriter, so a failed or timed-out attempt is still
+                # recorded (retrieval_rewrite None + rewrite_time_ms > 0 means "tried, failed").
+                t0 = time.perf_counter()
+                result = await rewrite_for_retrieval(query)
+                return result, (time.perf_counter() - t0) * 1000
 
-        fetch, (rewrite, rewrite_time_ms) = await asyncio.gather(deep_fetch(query), timed_rewrite())
-    else:
-        fetch = await deep_fetch(query)
+            fetch, (rewrite, rewrite_time_ms) = await asyncio.gather(deep_fetch(query), timed_rewrite())
+        else:
+            fetch = await deep_fetch(query)
 
-    if rewrite is None:
-        # Stage 2: cross-encoder rerank (whole pool), then per-paper cap, then truncate.
-        rerank_start = time.perf_counter()
-        # With the rewrite on, stage 1 also waited for the (failed) rewrite: report wall time.
-        retrieval_time_ms = (
-            (rerank_start - stage1_start) * 1000 if use_rewrite else fetch.retrieval_time_ms
-        )
-        embedding_time_ms = fetch.embedding_time_ms
-        reranked = await rerank(query, fetch.chunks)
-        rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
-        pool_size = len(fetch.chunks)
-    else:
-        try:
-            fetch_rw = await deep_fetch(rewrite.text)
-        except Exception as e:  # the extra fetch must not be able to fail the request
-            logger.warning(f"Rewrite fetch failed ({type(e).__name__}: {e}); question pool only")
-            fetch_rw = RetrievalResult(chunks=[], query=rewrite.text)
-        pool = rrf_fuse(fetch.chunks, fetch_rw.chunks, limit=fetch_depth)
-        retrieval_time_ms = (time.perf_counter() - stage1_start) * 1000  # wall time incl. rewrite
-        embedding_time_ms = fetch.embedding_time_ms + fetch_rw.embedding_time_ms
+        if rewrite is None:
+            # Stage 2: cross-encoder rerank (whole pool), then per-paper cap, then truncate.
+            rerank_start = time.perf_counter()
+            # With the rewrite on, stage 1 also waited for the (failed) rewrite: report wall time.
+            retrieval_time_ms = (
+                (rerank_start - stage1_start) * 1000 if use_rewrite else fetch.retrieval_time_ms
+            )
+            embedding_time_ms = fetch.embedding_time_ms
+            reranked = await rerank(query, fetch.chunks)
+            rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
+            pool_size = len(fetch.chunks)
+        else:
+            try:
+                fetch_rw = await deep_fetch(rewrite.text)
+            except Exception as e:  # the extra fetch must not be able to fail the request
+                logger.warning(f"Rewrite fetch failed ({type(e).__name__}: {e}); question pool only")
+                fetch_rw = RetrievalResult(chunks=[], query=rewrite.text)
+            pool = rrf_fuse(fetch.chunks, fetch_rw.chunks, limit=fetch_depth)
+            retrieval_time_ms = (time.perf_counter() - stage1_start) * 1000  # wall time incl. rewrite
+            embedding_time_ms = fetch.embedding_time_ms + fetch_rw.embedding_time_ms
 
-        # Stage 2: score the fused pool against both strings, rank by the blend.
-        rerank_start = time.perf_counter()
-        s_q, s_rw = await asyncio.gather(
-            score_chunks(query, pool), score_chunks(rewrite.text, pool), return_exceptions=True
-        )
-        if isinstance(s_q, BaseException):
-            raise s_q  # the question's own scores are required, as on the question-only path
-        if isinstance(s_rw, BaseException):
-            # Scoring against the rewrite must not fail the request: rank the fused pool by
-            # the question's scores alone (score_rewrite stays None in the trace).
-            logger.warning(f"Rewrite scoring failed ({type(s_rw).__name__}: {s_rw}); "
-                           f"ranking by question scores only")
-            reranked = sorted(
-                (c.model_copy(update={"rerank_score": q, "score_question": q})
-                 for c, q in zip(pool, s_q, strict=True)),
-                key=lambda c: c.rerank_score,
-                reverse=True,
+            # Stage 2: score the fused pool against both strings, rank by the blend.
+            rerank_start = time.perf_counter()
+            s_q, s_rw = await asyncio.gather(
+                score_chunks(query, pool), score_chunks(rewrite.text, pool), return_exceptions=True
+            )
+            if isinstance(s_q, BaseException):
+                raise s_q  # the question's own scores are required, as on the question-only path
+            if isinstance(s_rw, BaseException):
+                # Scoring against the rewrite must not fail the request: rank the fused pool by
+                # the question's scores alone (score_rewrite stays None in the trace).
+                logger.warning(f"Rewrite scoring failed ({type(s_rw).__name__}: {s_rw}); "
+                               f"ranking by question scores only")
+                reranked = sorted(
+                    (c.model_copy(update={"rerank_score": q, "score_question": q})
+                     for c, q in zip(pool, s_q, strict=True)),
+                    key=lambda c: c.rerank_score,
+                    reverse=True,
+                )
+            else:
+                blended = blend_scores(s_q, s_rw, config.QUERY_REWRITE_WEIGHT)
+                reranked = sorted(
+                    (
+                        c.model_copy(update={"rerank_score": b, "score_question": q, "score_rewrite": r})
+                        for c, b, q, r in zip(pool, blended, s_q, s_rw, strict=True)
+                    ),
+                    key=lambda c: c.rerank_score,
+                    reverse=True,
+                )
+            rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
+            pool_size = len(pool)
+        if per_paper_cap > 0 and cap_margin > 0:
+            capped = apply_score_gated_cap(
+                reranked, cap=per_paper_cap, margin=cap_margin, top_n=top_n, normalize=cap_normalize
             )
         else:
-            blended = blend_scores(s_q, s_rw, config.QUERY_REWRITE_WEIGHT)
-            reranked = sorted(
-                (
-                    c.model_copy(update={"rerank_score": b, "score_question": q, "score_rewrite": r})
-                    for c, b, q, r in zip(pool, blended, s_q, s_rw, strict=True)
-                ),
-                key=lambda c: c.rerank_score,
-                reverse=True,
-            )
-        rerank_time_ms = (time.perf_counter() - rerank_start) * 1000
-        pool_size = len(pool)
-    if per_paper_cap > 0 and cap_margin > 0:
-        capped = apply_score_gated_cap(
-            reranked, cap=per_paper_cap, margin=cap_margin, top_n=top_n, normalize=cap_normalize
-        )
-    else:
-        capped = apply_per_paper_cap(reranked, cap=per_paper_cap, top_n=top_n)
+            capped = apply_per_paper_cap(reranked, cap=per_paper_cap, top_n=top_n)
 
-    # Stage 3 (optional): LLM relevance check over the top candidates.
-    asks = None
-    relevance_applied = False
-    relevance_time_ms = 0.0
-    if use_check and reranked:
-        from src.core.relevance_check import grade_candidates, select_by_grades
+        # Stage 3 (optional): LLM relevance check over the top candidates.
+        asks = None
+        relevance_applied = False
+        relevance_time_ms = 0.0
+        if use_check and reranked:
+            from src.core.relevance_check import grade_candidates, select_by_grades
 
-        check_start = time.perf_counter()
-        asks = await asks_task
-        candidates = reranked[: config.RELEVANCE_CHECK_DEPTH]
-        grades = await grade_candidates(query, asks or [query], candidates)
-        if grades is not None:
-            capped = select_by_grades(
-                reranked, grades, n_asks=len(asks or [query]), top_n=top_n, cap=per_paper_cap
-            )
-            relevance_applied = True
-        relevance_time_ms = (time.perf_counter() - check_start) * 1000
+            check_start = time.perf_counter()
+            asks = await asks_task
+            candidates = reranked[: config.RELEVANCE_CHECK_DEPTH]
+            grades = await grade_candidates(query, asks or [query], candidates)
+            if grades is not None:
+                capped = select_by_grades(
+                    reranked, grades, n_asks=len(asks or [query]), top_n=top_n, cap=per_paper_cap
+                )
+                relevance_applied = True
+            relevance_time_ms = (time.perf_counter() - check_start) * 1000
+    except BaseException:
+        # A failed or cancelled request (e.g. the chat's message gate skipping retrieval):
+        # stop the ask split too, or it would run on as a paid call nobody reads.
+        if asks_task is not None:
+            asks_task.cancel()
+        raise
 
     logger.info(
         f"Reranked {pool_size} candidates -> {len(capped)} chunks "

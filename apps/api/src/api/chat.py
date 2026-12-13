@@ -169,6 +169,8 @@ async def send_message(
                 detail="The demo has reached today's usage limit. Please try again tomorrow.",
             )
 
+    needs_title = not session.get("title")
+
     # 2. Get history BEFORE saving user message (so current message isn't in history)
     history = None
     if not is_new_session:
@@ -205,13 +207,15 @@ async def send_message(
             )
             citations = _chunks_to_citations(rag_result.chunks)
 
-            # Citations event (always, before text)
-            yield _sse_event("citations", {
-                "chunks": citations,
-                "grounded": rag_result.grounded,
-            })
-            # The writer thinks before its first token; say so, with the source count.
-            yield _sse_event("status", {"stage": "writing", "sources": len(citations)})
+            # A research answer: citations (before text), then a status while the writer
+            # thinks before its first token. Small talk / off topic (the message gate's
+            # reply) has no research behind it: no citations, no "no research found" note.
+            if rag_result.route == "research":
+                yield _sse_event("citations", {
+                    "chunks": citations,
+                    "grounded": rag_result.grounded,
+                })
+                yield _sse_event("status", {"stage": "writing", "sources": len(citations)})
             gen_start = time.perf_counter()
 
             # Stream text chunks. An answer that opens with "Bottom line:" sends that paragraph
@@ -296,17 +300,20 @@ async def send_message(
             chunks=rag_result.chunks,
             answer=full_answer,
             model=rag_result.model,
-            grounded=rag_result.grounded,
+            # A gated reply (small talk / off topic) didn't look for research: NULL, not False.
+            grounded=rag_result.grounded if rag_result.route == "research" else None,
             retrieval_time_ms=rag_result.retrieval_time_ms,
             embedding_time_ms=rag_result.embedding_time_ms,
             rerank_time_ms=rag_result.rerank_time_ms,
             generation_time_ms=gen_time_ms,
             retrieval_rewrite=rag_result.retrieval_rewrite,
             rewrite_time_ms=rag_result.rewrite_time_ms,
+            route=rag_result.route,
         )
 
-        # Fire-and-forget: generate title for first message
-        if is_new_session and full_answer:
+        # Fire-and-forget: title the session from its first research Q&A (not from small
+        # talk: a chat that opens with "hi" is named after the first real question).
+        if needs_title and rag_result.route == "research" and full_answer:
             asyncio.create_task(
                 _generate_title(body.message, full_answer, session_id, chat)
             )

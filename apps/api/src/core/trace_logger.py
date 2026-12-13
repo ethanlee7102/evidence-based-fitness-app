@@ -53,7 +53,7 @@ async def _insert_trace(
     chunks: list[ChunkResponse],
     answer: str,
     model: str,
-    grounded: bool,
+    grounded: Optional[bool],
     retrieval_time_ms: float,
     embedding_time_ms: float,
     generation_time_ms: float,
@@ -61,6 +61,7 @@ async def _insert_trace(
     error: Optional[str] = None,
     retrieval_rewrite: Optional[str] = None,
     rewrite_time_ms: float = 0.0,
+    route: str = "research",
 ) -> None:
     """Insert a trace row into rag_traces. Catches all exceptions."""
     try:
@@ -84,6 +85,7 @@ async def _insert_trace(
             "error": error,
             "retrieval_rewrite": retrieval_rewrite,
             "rewrite_time_ms": round(rewrite_time_ms),
+            "route": route,  # migration 024
         }
         # Only include message_id if we have one (not set on error)
         if message_id:
@@ -107,7 +109,7 @@ def log_trace(
     chunks: list[ChunkResponse],
     answer: str,
     model: str,
-    grounded: bool,
+    grounded: Optional[bool],
     retrieval_time_ms: float,
     embedding_time_ms: float,
     generation_time_ms: float,
@@ -115,6 +117,7 @@ def log_trace(
     error: Optional[str] = None,
     retrieval_rewrite: Optional[str] = None,
     rewrite_time_ms: float = 0.0,
+    route: str = "research",
 ) -> None:
     """Log a RAG trace as a fire-and-forget async task.
 
@@ -138,5 +141,6 @@ def log_trace(
             error=error,
             retrieval_rewrite=retrieval_rewrite,
             rewrite_time_ms=rewrite_time_ms,
+            route=route,
         )
     )

@@ -1,28 +1,35 @@
 """RAG generation pipeline — bridges retrieval and LLM generation.
 
 Given a user question (and optional conversation history):
+0. Chat only: a message gate replies briefly to small talk and off-topic messages
+   instead of researching them (src/core/message_gate.py), concurrently with steps 1-2
 1. Rewrite the query if history exists (so follow-ups retrieve well)
 2. Retrieve relevant chunks: deep vector fetch + rerank, where the reranker also
    scores against an LLM research-term rewrite of the question (see retrieve_reranked)
 3. Format chunks into a citation-aware prompt
-4. Generate a cited answer via the LLM
+4. Generate a cited answer via the LLM (earlier answers reach it as their bottom
+   lines only, see writer_history)
 
 Two entry points:
 - rag_query()        → non-streaming, returns full RAGResult (for eval pipeline)
 - rag_query_stream() → streaming, returns StreamingRAGResult with .stream generator (for chat UI)
 """
 
+import asyncio
 import logging
 import time
 from collections.abc import AsyncGenerator
 
+from src.core.bottom_line import split_bottom_line
 from src.core.llm_provider import generate
+from src.core.message_gate import GateDecision, gate_message
 from src.core.retrieval import retrieve_chunks, retrieve_reranked
 from src.core.writer import WriterStream, write
 from src.schema.rag import (
     ChatMessage,
     ChunkResponse,
     RAGResult,
+    RetrievalResult,
     StreamingRAGResult,
 )
 from src.utils.config import config
@@ -141,6 +148,84 @@ async def _rewrite_query(
     return rewritten
 
 
+def writer_history(history: list[ChatMessage] | None) -> list[ChatMessage] | None:
+    """The conversation as the writer sees it: questions in full, earlier answers as their
+    bottom lines.
+
+    With full earlier answers in context the writer thinks 8-11 s longer before its first
+    word (measured: first text 15-19 s vs 7-12 s). It doesn't need them to find facts: the
+    follow-up rewrite (which does see full answers) makes the question standalone, and
+    retrieval brings back the sources. The bottom lines keep it aware of what was already
+    said. An answer without a bottom line (older messages, short replies) is kept whole.
+    Checked on 6 follow-ups about a detail of an earlier answer: all still answered with
+    the right detail (results/chat_ux/detail_followups.json).
+    """
+    if not history:
+        return history
+    return [
+        msg if msg["role"] != "assistant" else {**msg, "content": _as_bottom_line(msg["content"])}
+        for msg in history
+    ]
+
+
+def _as_bottom_line(answer: str) -> str:
+    # Keep the label, so the writer sees its earlier answers in the format it must keep
+    # using (the chat's fold needs the label), not as short unlabelled replies to imitate.
+    bottom_line = split_bottom_line(answer).bottom_line
+    return f"**Bottom line:** {bottom_line}" if bottom_line else answer
+
+
+async def _retrieve(
+    query: str,
+    history: list[ChatMessage] | None,
+    top_k: int | None,
+    category: str | None,
+) -> tuple[str, RetrievalResult]:
+    """Rewrite a follow-up as standalone, then retrieve for it (deep fetch + rerank when
+    enabled, else vector only). Returns (the query searched for, the retrieval result)."""
+    search_query = await _rewrite_query(query, history)
+    if config.RERANK_ENABLED:
+        result = await retrieve_reranked(query=search_query, top_n=top_k, category=category)
+    else:
+        result = await retrieve_chunks(query=search_query, top_k=top_k, category=category)
+    return search_query, result
+
+
+def _log_retrieval_failure(task: asyncio.Task) -> None:
+    """Report a retrieval that failed while nobody was waiting for it (a gated message):
+    otherwise an outage could hide behind a run of small talk. Also marks the exception
+    as retrieved, so asyncio doesn't warn about it."""
+    if task.cancelled():
+        return
+    if (e := task.exception()) is not None:
+        logger.warning(f"Retrieval failed while the message gate skipped it "
+                       f"({type(e).__name__}: {e})")
+
+
+def _gated_result(query: str, decision: GateDecision) -> StreamingRAGResult:
+    """The gate's reply as a stream: no sources, no writer."""
+    reply = decision.reply or ""
+
+    async def stream() -> AsyncGenerator[str, None]:
+        yield reply
+
+    logger.info(f"Message gate: {decision.route}, replied without research "
+                f"({decision.time_ms:.0f}ms)")
+    return StreamingRAGResult(
+        chunks=[],
+        query=query,
+        rewritten_query=None,
+        prompt_sent="",
+        retrieval_time_ms=0.0,
+        embedding_time_ms=0.0,
+        rerank_time_ms=0.0,
+        model=config.MESSAGE_GATE_MODEL,
+        grounded=False,
+        stream=stream(),
+        route=decision.route,
+    )
+
+
 def _build_sources_block(chunks: list[ChunkResponse]) -> str:
     """Format retrieved chunks as labeled sources for the LLM prompt.
 
@@ -204,26 +289,13 @@ async def rag_query(
     """Full RAG pipeline — non-streaming. Returns complete RAGResult.
 
     Used by the eval pipeline (Phase 8) where we need the full answer
-    to score against ground truth. Eval capture passes writer_fallback=False so a
+    to score against ground truth. Not gated: every eval question is a research question,
+    and the gate is tested separately (results/chat_ux/gate_eval.py). Eval capture passes writer_fallback=False so a
     writer failure is an error (retried or reported), never a silent model swap.
     """
-    # 1. Rewrite query if history exists
-    rewritten = await _rewrite_query(query, history)
-    search_query = rewritten if rewritten != query else query
-
-    # 2. Retrieve relevant chunks (deep-fetch + rerank when enabled, else vector-only)
-    if config.RERANK_ENABLED:
-        retrieval_result = await retrieve_reranked(
-            query=search_query,
-            top_n=top_k,
-            category=category,
-        )
-    else:
-        retrieval_result = await retrieve_chunks(
-            query=search_query,
-            top_k=top_k,
-            category=category,
-        )
+    # 1-2. Rewrite a follow-up as standalone, then retrieve
+    rewritten, retrieval_result = await _retrieve(query, history, top_k, category)
+    search_query = rewritten
     chunks = retrieval_result.chunks
     grounded = len(chunks) > 0
 
@@ -233,8 +305,8 @@ async def rag_query(
     # 4. Generate answer
     gen_start = time.perf_counter()
     answer, writer_model = await write(
-        prompt=prompt, system=SYSTEM_PROMPT, max_tokens=_RAG_MAX_TOKENS, history=history,
-        fallback=writer_fallback,
+        prompt=prompt, system=SYSTEM_PROMPT, max_tokens=_RAG_MAX_TOKENS,
+        history=writer_history(history), fallback=writer_fallback,
     )
     gen_time_ms = (time.perf_counter() - gen_start) * 1000
 
@@ -285,23 +357,24 @@ async def rag_query_stream(
     Phase 6 route handler reads metadata first (for SSE citation events),
     then iterates .stream for SSE data events.
     """
-    # 1. Rewrite query if history exists
-    rewritten = await _rewrite_query(query, history)
-    search_query = rewritten if rewritten != query else query
+    # 1. Gate the message (small talk / off topic get a short reply, no research) while
+    # the follow-up rewrite + retrieval run, so a research question doesn't wait for it.
+    retrieval_task = asyncio.create_task(_retrieve(query, history, top_k, category))
+    try:
+        decision = await gate_message(query, history)  # never raises, but can be cancelled
+    except BaseException:
+        retrieval_task.cancel()
+        retrieval_task.add_done_callback(_log_retrieval_failure)
+        raise
+    if not decision.needs_research:
+        retrieval_task.cancel()
+        await asyncio.gather(retrieval_task, return_exceptions=True)  # let it unwind
+        _log_retrieval_failure(retrieval_task)
+        return _gated_result(query, decision)
 
-    # 2. Retrieve relevant chunks (deep-fetch + rerank when enabled, else vector-only)
-    if config.RERANK_ENABLED:
-        retrieval_result = await retrieve_reranked(
-            query=search_query,
-            top_n=top_k,
-            category=category,
-        )
-    else:
-        retrieval_result = await retrieve_chunks(
-            query=search_query,
-            top_k=top_k,
-            category=category,
-        )
+    # 2. Rewrite a follow-up as standalone, then retrieve
+    rewritten, retrieval_result = await retrieval_task
+    search_query = rewritten
     chunks = retrieval_result.chunks
     grounded = len(chunks) > 0
 
@@ -310,7 +383,7 @@ async def rag_query_stream(
 
     # 4. Create stream generator (lazy — not consumed yet)
     writer = WriterStream(prompt=prompt, system=SYSTEM_PROMPT, max_tokens=_RAG_MAX_TOKENS,
-                          history=history)
+                          history=writer_history(history))
 
     logger.info(
         f"RAG stream ready: {len(chunks)} chunks, grounded={grounded}, "

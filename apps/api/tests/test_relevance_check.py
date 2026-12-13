@@ -249,3 +249,33 @@ def test_check_off_never_calls_the_llm(monkeypatch):
     monkeypatch.setattr(config, "RELEVANCE_CHECK_ENABLED", False)
     out = _retrieve()
     assert seen == {} and not out.relevance_applied and out.retrieval_asks is None
+
+
+def test_cancelled_retrieval_cancels_the_ask_split(monkeypatch):
+    """The chat's message gate cancels retrieval for small talk: the background ask split
+    (a paid call) must stop too, not run on unread."""
+    _setup(monkeypatch, ["ask"], None)
+    state = {}
+
+    async def slow_split(q):
+        try:
+            await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            state["split_cancelled"] = True
+            raise
+
+    async def slow_fetch(**kw):
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(rc, "split_asks", slow_split)
+    monkeypatch.setattr(rv, "retrieve_chunks", slow_fetch)
+
+    async def go():
+        task = asyncio.create_task(rv.retrieve_reranked("Q", relevance_check=True))
+        await asyncio.sleep(0.01)
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        await asyncio.sleep(0)  # let the split's cancellation run
+        return state.get("split_cancelled")  # read before asyncio.run cancels leftovers
+
+    assert _run(go())
