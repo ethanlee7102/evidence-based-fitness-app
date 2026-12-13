@@ -29,6 +29,12 @@ export interface ChatMessageData {
   content: string
   citations: Citation[] | null
   created_at: string
+  /** Assistant answers that open with "Bottom line:": the summary paragraph and the rest. */
+  bottom_line?: string | null
+  details?: string | null
+  /** React key carried over from the streaming message, so the rendered answer (and its
+   *  open/closed fold) is kept, not remounted, when the stream finishes. */
+  client_key?: string
 }
 
 /** Progress of a reply before its first text: searching the library, then writing. */
@@ -40,7 +46,12 @@ export interface StreamStatus {
 }
 
 export interface StreamingMessage {
+  /** Client-side id, reused as the React key of the final message. */
+  id: string
   role: 'assistant'
+  /** The summary, once its paragraph is complete (null: not yet, or the answer has none). */
+  bottomLine: string | null
+  /** Text after the bottom line (or the whole answer when there is none). */
   content: string
   citations: Citation[]
   grounded: boolean
@@ -58,6 +69,7 @@ export interface SSECallbacks {
   onSession: (data: { session_id: string; title: string | null }) => void
   onStatus: (data: StreamStatus) => void
   onCitations: (data: { chunks: Citation[]; grounded: boolean }) => void
+  onBottomLine: (data: { text: string }) => void
   onData: (data: { text: string }) => void
   onDone: (data: { message_id: string }) => void
   onError: (data: { detail: string }) => void

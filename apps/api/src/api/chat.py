@@ -14,6 +14,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from src.core.bottom_line import BottomLineStreamSplitter
 from src.core.llm_provider import generate
 from src.core.rag_pipeline import rag_query_stream
 from src.core.trace_logger import log_trace
@@ -189,6 +190,7 @@ async def send_message(
         gen_start = time.perf_counter()
         answer_parts = []
         error_detail: Optional[str] = None
+        splitter = BottomLineStreamSplitter()
 
         try:
             # Session event (only for new sessions)
@@ -212,14 +214,22 @@ async def send_message(
             yield _sse_event("status", {"stage": "writing", "sources": len(citations)})
             gen_start = time.perf_counter()
 
-            # Stream text chunks
+            # Stream text chunks. An answer that opens with "Bottom line:" sends that paragraph
+            # once as a `bottom_line` event, then the rest as `data`; the saved message keeps
+            # the full text (the API splits it again on read).
             async for text_chunk in rag_result.stream:
                 answer_parts.append(text_chunk)
-                yield _sse_event("data", {"text": text_chunk})
+                for event, text in splitter.feed(text_chunk):
+                    yield _sse_event(event, {"text": text})
+            for event, text in splitter.finish():
+                yield _sse_event(event, {"text": text})
 
         except Exception as e:
             error_detail = f"{type(e).__name__}: {e}"
             logger.error(f"Stream error for session {session_id}: {error_detail}")
+            # Show what was written before the failure (held back by the splitter), as before.
+            for event, text in splitter.flush():
+                yield _sse_event(event, {"text": text})
             yield _sse_event("error", {"detail": "An error occurred while generating the response."})
 
         gen_time_ms = (time.perf_counter() - gen_start) * 1000

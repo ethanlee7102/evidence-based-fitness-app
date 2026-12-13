@@ -47,10 +47,10 @@ def _chunk(i: int) -> ChunkResponse:
                          category="hypertrophy")
 
 
-def _rag_result(chunks):
+def _rag_result(chunks, pieces=("Hello ", "world.")):
     async def stream():
-        yield "Hello "
-        yield "world."
+        for p in pieces:
+            yield p
 
     return StreamingRAGResult(
         chunks=chunks, query="q", rewritten_query=None, prompt_sent="", retrieval_time_ms=1.0,
@@ -96,7 +96,9 @@ def test_progress_then_sources_then_text(client, monkeypatch):
     assert resp.status_code == 200
     events = _events(resp)
     names = [e for e, _ in events]
-    assert names == ["session", "status", "citations", "status", "data", "data", "done"]
+    # a short answer is held until the splitter rules out a "Bottom line:" label
+    assert names == ["session", "status", "citations", "status", "data", "done"]
+    assert events[4][1] == {"text": "Hello world."}
     assert events[1][1] == {"stage": "searching"}
     assert events[3][1] == {"stage": "writing", "sources": 2}
     assert [c["chunk_id"] for c in events[2][1]["chunks"]] == ["c1", "c2"]
@@ -116,3 +118,48 @@ def test_retrieval_failure_is_an_error_event_not_a_500(client, monkeypatch):
     assert not any(role == "assistant" for role, _ in _FakeChatService.saved)
     assert client.traces[0]["error"].startswith("RuntimeError")
     assert client.traces[0]["chunks"] == []
+
+
+def test_bottom_line_is_sent_as_its_own_event_and_the_full_answer_is_saved(client, monkeypatch):
+    pieces = ["**Bottom line:** Eat enough ", "protein [A, 2020].", "\n\n## Det", "ails\n\nMore text."]
+
+    async def fake_rag(**kw):
+        return _rag_result([_chunk(1)], pieces)
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    events = _events(client.post("/chat/message", json={"message": "protein?"}))
+    text_events = [(e, d["text"]) for e, d in events if e in ("bottom_line", "data")]
+    assert text_events[0] == ("bottom_line", "Eat enough protein [A, 2020].")
+    assert "".join(t for e, t in text_events if e == "data") == "## Details\n\nMore text."
+    assert ("assistant", "".join(pieces)) in _FakeChatService.saved
+
+
+def test_messages_api_splits_saved_answers():
+    from src.schema.rag import MessageResponse
+
+    base = {"id": "m", "session_id": "s", "created_at": "2026-12-12T00:00:00Z"}
+    a = MessageResponse(**base, role="assistant", content="**Bottom line:** Short.\n\nLong details.")
+    assert (a.bottom_line, a.details) == ("Short.", "Long details.")
+    old = MessageResponse(**base, role="assistant", content="An older answer without a label.")
+    assert old.bottom_line is None and old.details is None
+    user = MessageResponse(**base, role="user", content="**Bottom line:** typed by a user\n\nx")
+    assert user.bottom_line is None
+
+
+def test_text_held_by_the_splitter_is_shown_before_an_error(client, monkeypatch):
+    async def failing_stream():
+        yield "**Bottom line:** Half a summ"
+        raise RuntimeError("writer died")
+
+    async def fake_rag(**kw):
+        r = _rag_result([_chunk(1)])
+        r.stream = failing_stream()
+        return r
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    events = _events(client.post("/chat/message", json={"message": "q"}))
+    names = [e for e, _ in events]
+    assert names[-2:] == ["data", "error"]
+    assert events[-2][1] == {"text": "**Bottom line:** Half a summ"}
+    assert not any(role == "assistant" for role, _ in _FakeChatService.saved)
+

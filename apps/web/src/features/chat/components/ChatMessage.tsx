@@ -1,4 +1,5 @@
-import { useRef, useMemo, useCallback } from 'react'
+import { useRef, useMemo, useCallback, useId, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Components } from 'react-markdown'
@@ -7,6 +8,8 @@ import type { Citation } from '../types'
 
 interface ChatMessageProps {
   role: 'user' | 'assistant'
+  /** Summary shown on top; `content` (the details) is then folded under "Show the research". */
+  bottomLine?: string | null
   content: string
   citations?: Citation[] | null
   grounded?: boolean
@@ -52,9 +55,11 @@ function highlightCard(card: Element) {
   setTimeout(() => card.classList.remove('ring-2', 'ring-flame-500/70'), 1500)
 }
 
-export function ChatMessage({ role, content, citations, grounded, isStreaming }: ChatMessageProps) {
+export function ChatMessage({ role, bottomLine, content, citations, grounded, isStreaming }: ChatMessageProps) {
   const isUser = role === 'user'
   const citationsRef = useRef<HTMLDivElement>(null)
+  const [showDetails, setShowDetails] = useState(false)
+  const detailsId = useId()
 
   const handleCiteClick = useCallback((key: string) => {
     const card = citationsRef.current?.querySelector(`[data-cite-key="${key}"]`)
@@ -122,6 +127,11 @@ export function ChatMessage({ role, content, citations, grounded, isStreaming }:
   )
 
   const processedContent = useMemo(() => processCitations(content), [content])
+  const processedBottomLine = useMemo(
+    () => (bottomLine ? processCitations(bottomLine) : ''),
+    [bottomLine],
+  )
+  const cursor = <span className="inline-block w-2 h-4 bg-flame-400 ml-0.5 animate-pulse" />
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} px-4 py-2`}>
@@ -135,14 +145,52 @@ export function ChatMessage({ role, content, citations, grounded, isStreaming }:
         >
           {isUser ? (
             <p className="whitespace-pre-wrap">{content}</p>
+          ) : bottomLine ? (
+            <div className="prose-invert max-w-none text-sm leading-relaxed">
+              <div className="border-l-2 border-flame-500 pl-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-flame-400 mb-1">
+                  Bottom line
+                </p>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                  {processedBottomLine}
+                </ReactMarkdown>
+              </div>
+              {(content || isStreaming) && (
+                <div className="mt-3 flex items-center gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setShowDetails((v) => !v)}
+                    aria-expanded={showDetails}
+                    aria-controls={detailsId}
+                    className="flex items-center gap-1 font-medium text-gray-400 hover:text-gray-200 transition-colors"
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${showDetails ? 'rotate-180' : ''}`}
+                    />
+                    {showDetails ? 'Hide the research' : 'Show the research'}
+                  </button>
+                  {isStreaming && !showDetails && (
+                    <span className="text-gray-500" aria-live="polite">· still writing…</span>
+                  )}
+                </div>
+              )}
+              <div
+                id={detailsId}
+                hidden={!showDetails}
+                className="mt-3 pt-3 border-t border-gray-700/50"
+              >
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                  {processedContent}
+                </ReactMarkdown>
+                {isStreaming && cursor}
+              </div>
+            </div>
           ) : (
             <div className="prose-invert max-w-none text-sm leading-relaxed">
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                 {processedContent}
               </ReactMarkdown>
-              {isStreaming && (
-                <span className="inline-block w-2 h-4 bg-flame-400 ml-0.5 animate-pulse" />
-              )}
+              {isStreaming && cursor}
             </div>
           )}
 

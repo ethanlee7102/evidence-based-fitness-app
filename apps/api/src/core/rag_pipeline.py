@@ -60,15 +60,21 @@ research to answer this confidently" rather than guessing. Do not use that exact
 for a single uncovered part.
 5. Do NOT fabricate citations or information not present in the sources.
 6. Keep answers focused and well-structured. Use short paragraphs or bullet points \
-for readability.\
+for readability.
+7. Begin your answer with "**Bottom line:**" followed by 2-3 sentences, in one paragraph, \
+that lead with the most useful answer the sources support for the person's situation: what \
+they should know or do. If a part of the question isn't covered by the research, mention \
+that in one short clause rather than a full sentence per part. Then leave a blank line and \
+give the detailed answer, following the rules above.\
 """
 
 NO_CHUNKS_INSTRUCTION = """\
 No relevant research papers were found in the database for this question. \
 You may answer from your general knowledge, but you MUST:
 1. Clearly state that this answer is NOT backed by sources from the research database.
-2. Preface your answer with: "I don't have specific research papers on this topic, \
-but based on general exercise science knowledge:"
+2. Begin your answer with: "**Bottom line:** I don't have specific research papers on \
+this topic, but based on general exercise science knowledge:" and continue the bottom line \
+from there, so the warning is part of the summary the reader sees first.
 3. Keep the answer brief since it cannot be verified against the literature.\
 """
 

@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal, Optional, TypedDict
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # Literal types matching DB CHECK constraints (migrations 005 + 006)
 Category = Literal[
@@ -216,7 +216,12 @@ class SessionResponse(BaseModel):
 
 
 class MessageResponse(BaseModel):
-    """Chat message returned from the API."""
+    """Chat message returned from the API.
+
+    For an assistant answer that opens with "Bottom line:", `bottom_line` and `details` hold
+    its two parts (computed on read from `content`, which stays the full text; the same split
+    the chat stream uses). Otherwise both are None and the UI shows `content`.
+    """
 
     id: str
     session_id: str
@@ -224,3 +229,15 @@ class MessageResponse(BaseModel):
     content: str
     citations: Optional[list[CitationPayload]] = None
     created_at: datetime
+    bottom_line: Optional[str] = None
+    details: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _split_bottom_line(self) -> "MessageResponse":
+        if self.role == "assistant" and self.bottom_line is None:
+            from src.core.bottom_line import split_bottom_line
+
+            split = split_bottom_line(self.content)
+            if split.bottom_line:
+                self.bottom_line, self.details = split.bottom_line, split.details
+        return self

@@ -84,11 +84,12 @@ def cmd_select(args) -> None:
           f"({n_pass} passing, {len(controls) - n_pass} without uncovered asks) -> {TRIALS}/trial_set.json")
 
 
-async def _one(case: dict, entry: dict, system: str, sem: asyncio.Semaphore, faithfulness: bool) -> dict:
+async def _one(case: dict, entry: dict, system: str, sem: asyncio.Semaphore, faithfulness: bool,
+               bottom_line: bool = False) -> dict:
     """One case, retried on transient errors (timeouts, 5xx) so one failure can't sink the run."""
     for attempt in range(3):
         try:
-            return await _one_attempt(case, entry, system, sem, faithfulness)
+            return await _one_attempt(case, entry, system, sem, faithfulness, bottom_line)
         except Exception as e:  # noqa: BLE001 - network/provider errors: back off and retry
             if attempt == 2:
                 raise
@@ -98,7 +99,7 @@ async def _one(case: dict, entry: dict, system: str, sem: asyncio.Semaphore, fai
 
 
 async def _one_attempt(case: dict, entry: dict, system: str, sem: asyncio.Semaphore,
-                       faithfulness: bool) -> dict:
+                       faithfulness: bool, bottom_line: bool = False) -> dict:
     from src.core.eval.binary_judge import judge_coverage, judge_faithfulness
     from src.core.eval.gold import fact_texts
     from src.core.llm_provider import generate
@@ -125,6 +126,17 @@ async def _one_attempt(case: dict, entry: dict, system: str, sem: asyncio.Semaph
                "coverage": cov.to_dict() if cov else {}}
         if faithfulness and case["expected_facts"]:  # same scope as the runner (answerable cases)
             row["faithfulness"] = (await judge_faithfulness(chunks, answer)).to_dict()
+        if bottom_line:
+            # What a reader who never expands the details gets: judge the bottom line alone.
+            from src.core.bottom_line import split_bottom_line
+
+            split = split_bottom_line(answer)
+            row["bottom_line"] = split.bottom_line
+            row["split_ok"] = bool(split.bottom_line and split.details)
+            if split.bottom_line:
+                bl_cov = await judge_coverage(case["question"], fact_texts(case["expected_facts"]),
+                                              case.get("uncovered_asks") or [], split.bottom_line)
+                row["bottom_line_coverage"] = bl_cov.to_dict() if bl_cov else {}
         return row
 
 
@@ -164,7 +176,7 @@ def cmd_run(args) -> None:
         path.write_text(json.dumps(out, indent=1, ensure_ascii=False))
 
     async def run_one(i: str) -> None:
-        done[i] = await _one(cases[i], fixture[i], system, sem, args.faithfulness)
+        done[i] = await _one(cases[i], fixture[i], system, sem, args.faithfulness, args.bottom_line)
         save()  # checkpoint after every case
 
     todo = [i for i in ids if i not in done]
@@ -331,6 +343,8 @@ def main() -> None:
     r.add_argument("--concurrency", type=int, default=4)
     r.add_argument("--half", choices=["A", "B"], help="run on a whole split half instead of the trial set")
     r.add_argument("--faithfulness", action="store_true", help="also judge faithfulness (+1 call per case)")
+    r.add_argument("--bottom-line", action="store_true",
+                   help="split off the answer's 'Bottom line:' paragraph and judge it alone (+1 call)")
     r.add_argument("--writer-model", help="answer writer (default: config.LLM_MODEL); claude-* via Anthropic")
     r.add_argument("--writer-effort", help="effort for a claude-* writer (low/medium/high; default config.LLM_EFFORT)")
     rj = sub.add_parser("rejudge")

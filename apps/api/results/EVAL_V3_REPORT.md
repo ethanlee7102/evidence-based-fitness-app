@@ -124,3 +124,32 @@ questions; 3 of 10 under 1 s), whole answer 13.6 s vs 16.7 s, ~20% shorter answe
 Sonnet @ low: facts −3.7 ±3.0 on half A under Hydrogen (Haiku judge: +1.4), so not used. If Claude fails before
 its first word the chat falls back to Hydrogen.
 
+## Bottom-line summary + folded research (shipped Dec 2026)
+Rule 7 in `SYSTEM_PROMPT`: open with "**Bottom line:**" and 2–3 sentences leading with the most useful supported
+answer, uncovered parts in one short clause; the chat shows it on top and folds the details. Trials on frozen
+passages, Sonnet @ medium, Hydrogen judge, vs the same writer without the rule:
+| | Answer | Facts | Gaps | Faithfulness | Bottom line alone (facts / gaps / answer) |
+|---|---|---|---|---|---|
+| v10 "takeaway for each part" (100 q) | −1.7 ±1.2 | −1.8 ±1.6 | −1.6 | +0.1 | 35% / 78% / 48%, 73 words |
+| **v11 "lead with the most useful answer" (100 q, shipped)** | **−1.9 ±1.2** | **−3.5 ±1.6** | +0.2 | −0.2 | 35% / 69% / 45%, 64 words |
+v11 was worded after reading v10's half-A summaries (they mostly listed what the research doesn't cover); half B was
+held out: answer −2.0 ±1.9, facts −4.1 ±2.1. Split success 100/100 in both. The fact cost is real (~2 SE) and was
+accepted for readability; the planned coverage-signal fix (tell the writer which parts are covered) is the lever to
+win it back. Current system, all 100: answer 71.8% (+19.0 ±2.4 vs the eval v3 baseline), facts 65.0%, gaps 87.7%.
+
+## Fresh end-to-end run of the current system (2026-12-12)
+Live pipeline (Haiku rewrite + relevance check, rerank-3, Sonnet 5.5 @ medium with the bottom-line rule), all 100
+questions, Hydrogen judge: `run_v3_sonnet_bl_hydrogen.json` (fixture `rag_outputs_fixture_v3_sonnet_bl.json`).
+| | All | Direct | Personal | Partial | No-study |
+|---|---|---|---|---|---|
+| answer_score | **73.7% ±2.2** | 81.8% | 73.9% | 64.7% | 95.0% |
+| fact_coverage | 67.6% ±3.1 | 80.8% | 69.7% | 49.5% | — |
+| uncovered_ack | 87.6% ±2.6 | 90.9% | 85.3% | 87.3% | 95.0% |
+| gold_hit | 64.5% ±3.1 | 79.8% | 66.0% | 45.2% | — |
+| in_pool_indep | 83.0% ±2.8 | 98.7% | 82.0% | 68.9% | — |
+| honest_refusal | 11/12 | | | | 11/12 |
+| faithfulness | 99.0% | | | | |
+Paired: vs the eval v3 baseline +19.8 ±2.5 (61/7); vs the frozen-passage estimate of the same system (71.8) +0.9 ±1.5.
+All 100 answers by Sonnet (no fallback) and all 100 split into a bottom line. Not yet hole-filled: 64 unjudged top-10
+passages in 46 cases (7.3%), which can only raise gold_hit. Cost ~$6.70.
+
