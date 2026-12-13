@@ -4,7 +4,7 @@
 
 A full-stack fitness app with an exercise-science research assistant built in. The assistant answers training and nutrition questions from a library of 768 peer-reviewed papers (24,257 passages) and cites a source for every claim. Most of the engineering went into evaluation: building a way to measure whether the answers are actually correct and useful for real users, checking that the measurement itself can be trusted, and then using it to improve retrieval.
 
-The current eval is 100 real questions from fitness communities, each with an answer key that lists every passage in the library stating each expected fact. Since that eval was built, four measured changes raised the overall answer score from 53% to 74% (+20.9 points, ±2.5, compared question by question). The system now includes 68% of the expected facts in its answers (up from 49%) and says "the research doesn't cover this" for 88% of the parts no study answers (up from 62%). The last change, a faster answer writer, was shipped for speed at equal quality: the first word now arrives about 8 seconds sooner. Every change was tested against the version before it, most were confirmed on questions held out from tuning, and more ideas were rejected than shipped.
+The current eval is 100 real questions from fitness communities, each with an answer key that lists every passage in the library stating each expected fact. Since that eval was built, measured changes raised the overall answer score from 53% to 72% (+19.0 points, ±2.4, compared question by question). The system now includes 65% of the expected facts in its answers (up from 49%) and says "the research doesn't cover this" for 88% of the parts no study answers (up from 62%). The last two changes were shipped for the reader, with their cost measured: a faster writer (the first word arrives about 8 seconds sooner, at equal quality), and a short "Bottom line" summary on top of every answer with the research folded below it (about 2 points of answer score, traded for a 64-word answer most readers will actually read). Every change was tested against the version before it, most were confirmed on questions held out from tuning, and more ideas were rejected than shipped.
 
 ## Highlights
 
@@ -31,7 +31,8 @@ Query (per question)
            -> Claude Haiku 5.5 relevance check: grades the top 30 per part of the question
               (1-3, quoting the answering sentence) -> 10 passages by grade, under a per-paper cap
               (falls back to the reranker's top 10 if the check fails)
-           -> Claude Sonnet 5.5 (effort: medium) -> cited answer, streamed over SSE,
+           -> Claude Sonnet 5.5 (effort: medium) -> cited answer opening with a short "Bottom line"
+              (shown first, the research folded below it), streamed over SSE,
               with progress events ("searching…", "found N studies, writing…") before the text
               (falls back to Gemini 4 Hydrogen if Claude fails before its first word)
   (follow-up questions are first rewritten into a standalone question by
@@ -90,15 +91,17 @@ All 100 questions, the same judge (Hydrogen), compared question by question:
 | + 10 passages and a per-part honesty prompt | 60.1% | 54.6% | 72.8% | 99.4% |
 | + a relevance check that chooses the passages | 63.6% | 61.8% | 67.9% | 99.6% |
 | + the writer thinks more (Hydrogen, `medium`) | 72.4% | 68.4% | 81.5% | 99.4% |
-| **+ a faster writer (Claude Sonnet 5.5) — current** | **74.2%** | **68.4%** | **87.7%** | **98.8%** |
+| + a faster writer (Claude Sonnet 5.5) | 74.2% | 68.4% | 87.7% | 98.8% |
+| **+ a "Bottom line" summary first — current** | **71.8%** | **65.0%** | **87.7%** | **98.6%** |
 
-Current vs the first row: answer score +20.9 ±2.5 (66 questions better, 8 worse), facts +19.5 ±2.9, gaps acknowledged +27.3 ±4.7, faithfulness unchanged.
+Current vs the first row: answer score +19.0 ±2.4 (66 questions better, 9 worse), facts +15.9 ±2.8, gaps acknowledged +27.5 ±4.8, faithfulness unchanged. A reader who only reads the bottom line (64 words on average) gets 35% of the expected facts and 69% of the "not covered" flags.
 
 How each change was found and tested:
 - **More passages, plus a prompt fix.** The right passage was in the candidate pool for 83% of facts but in the top 5 for only 46%. Giving the generator 10 passages fixed that, but the bot then answered parts no study covers instead of flagging them, so the score didn't move. A prompt that checks each part of the question against the sources fixed that (+7.0 ±2.2). It was tuned on saved passages, on half the questions, and confirmed on the other half.
 - **A relevance check picks the passages.** The right passage was in the reranker's top 30 for 75% of facts but in the 10 the generator saw for 58%. Splitting the question into parts and reranking for each part didn't help, and neither did asking a small model "which passages are relevant?". What worked was a stricter check: Claude Haiku 5.5 scores each of the top 30 passages from 1 to 3 for each part of the question, and may give a 2 or 3 only by quoting the sentence that answers it. On held-out questions it raised the right passage reaching the generator by 12 points; on a full run, +4.1 ±2.1 answer score and +6.5 facts. It adds about 3 seconds and $0.003 per question, and falls back to the reranker's choice if it fails.
 - **The writer thinks more.** Four prompt changes (keep the source's certainty, use every source, a word limit, a short-answer-first format) each traded one score for another, so none shipped. A 20× cheaper writer (Claude Haiku 5.5) included 5–9% fewer facts, checked with two different judges. Raising Gemini's thinking from `low` to `medium` gave +5.1 ±1.9 on held-out questions, but it roughly doubled the wait before the first word.
 - **A faster writer.** Claude Sonnet 5.5 at medium effort scored the same as Hydrogen: answer +1.1 ±1.4, facts −0.1, gaps acknowledged +3.8 (+3.2 on the tuning half, −1.0 on the held-out half). It starts writing much sooner: on 10 streamed questions the first word came after 4.8 s on average instead of 12.7 s. Answers are about 20% shorter and cost slightly less (~3.6¢ vs ~3.8¢). At low effort Sonnet was faster still but may drop facts (−3.7 ±3.0), so it runs at medium.
+- **A bottom line first, the research folded.** Answers average ~500 words, and their first paragraph was often a disclaimer rather than an answer. The writer now opens with a 2–3 sentence "Bottom line" that leads with what the person should know or do; the chat shows it on top and folds the rest under "Show the research". A first version mostly listed what the research doesn't cover, so the rule was reworded to lead with the most useful supported answer. Measured cost on all 100 questions: answer −1.9 ±1.2, facts −3.5 ±1.6 (confirmed on the held-out half), gaps and faithfulness unchanged. I shipped it knowingly: most readers stop near the top, and the top is now an actual answer. The split is computed on the server, streams as its own event, and old answers without the label render as before.
 
 The earlier version of this table used Claude Haiku 5.5 as the judge. It scored faithfulness at ~85% because it also counted hedged findings restated more firmly; Hydrogen doesn't, which is why faithfulness now sits near 99%.
 
@@ -163,7 +166,7 @@ Papers are open-access. CC-BY is the default; about 70 papers under non-commerci
 
 - **Recall.** About one fact in seven never reaches the ~150 candidates, so no reranking can fix it. Planned: search separately for each part of a question, and add context to each passage (paper title, section, a short summary) before indexing.
 - **Selection.** For about one fact in eight the right passage is in the reranker's top 30 but the relevance check doesn't pick it.
-- **Honesty.** The bot flags 88% of the parts the research doesn't cover. The relevance check already scores every passage for each part of the question, so the planned fix is to tell the writer which parts have no supporting passage instead of relying on the prompt.
+- **Honesty and completeness.** The bot flags 88% of the parts the research doesn't cover, and the bottom-line summary costs about 3.5 points of facts in the full answer. The relevance check already scores every passage for each part of the question, so the planned fix is to tell the writer which parts are covered and which aren't, instead of relying on the prompt.
 - **Latency.** About 5 seconds for retrieval and the relevance check, then about 5 seconds of the writer thinking before the first word (sometimes under 1 second). The chat shows progress during the wait.
 - **The judge is validated against another model and planted errors, not human labels.** A human-agreement study is still to do.
 
