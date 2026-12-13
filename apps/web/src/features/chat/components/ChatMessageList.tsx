@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from 'react'
+import { useRef, useEffect } from 'react'
 import { ChatMessage } from './ChatMessage'
 import { TypingIndicator } from './TypingIndicator'
 import { SuggestedQuestions } from './SuggestedQuestions'
@@ -20,15 +20,32 @@ export function ChatMessageList({
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  const isNearBottom = useCallback(() => {
+  // Whether the reader is at the bottom, as of their last scroll. Measured on scroll, not
+  // after new content renders: a bottom-line paragraph arrives in one piece and can grow
+  // the page by more than the threshold, which would otherwise stop the auto-scroll.
+  const stickToBottomRef = useRef(true)
+  const handleScroll = () => {
     const el = scrollContainerRef.current
-    if (!el) return true
-    return el.scrollTop + el.clientHeight >= el.scrollHeight - 100
-  }, [])
+    if (!el) return
+    stickToBottomRef.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 100
+  }
 
-  // Auto-scroll on new content
+  // The user just sent a message: always show it, even if they had scrolled up to read
+  // an earlier answer. Keyed on the last message so it fires once per new user message.
+  const lastMessage = messages[messages.length - 1]
+  const lastUserMessageKey =
+    lastMessage?.role === 'user' ? (lastMessage.client_key ?? lastMessage.id) : null
   useEffect(() => {
-    if (!isNearBottom()) return
+    if (!lastUserMessageKey) return
+    // Instant, not smooth: a smooth scroll's intermediate scroll events would read as
+    // "not at the bottom" and switch off following the answer as it streams in.
+    stickToBottomRef.current = true
+    bottomRef.current?.scrollIntoView({ behavior: 'auto' })
+  }, [lastUserMessageKey])
+
+  // Auto-scroll on new content, only while the reader is already at the bottom
+  useEffect(() => {
+    if (!stickToBottomRef.current) return
     bottomRef.current?.scrollIntoView({
       behavior: streamingMessage?.isStreaming ? 'auto' : 'smooth',
     })
@@ -37,13 +54,12 @@ export function ChatMessageList({
     streamingMessage?.content,
     streamingMessage?.bottomLine,
     streamingMessage?.isStreaming,
-    isNearBottom,
   ])
 
   const isEmpty = messages.length === 0 && !streamingMessage && !isSending
 
   return (
-    <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
+    <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto">
       {isEmpty ? (
         <SuggestedQuestions onSelect={onSelectQuestion} />
       ) : (

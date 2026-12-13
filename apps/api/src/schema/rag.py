@@ -173,6 +173,9 @@ class StreamingRAGResult:
     stream: AsyncGenerator[str, None]
     retrieval_rewrite: str | None = None
     rewrite_time_ms: float = 0.0
+    # "research": a cited answer from retrieval + the writer. "small_talk" / "off_topic":
+    # the message gate's short reply, with no retrieval (chunks empty, nothing to cite).
+    route: str = "research"
 
 
 # --- API models (Phase 6: Chat API) ---

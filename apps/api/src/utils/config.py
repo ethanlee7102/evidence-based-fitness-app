@@ -216,6 +216,14 @@ class Config:
     # The ask split runs concurrently with the rewrite + fetch; it never waits past this.
     RELEVANCE_ASKS_TIMEOUT_S: float = float(os.getenv("RELEVANCE_ASKS_TIMEOUT_S", "4.0"))
 
+    # Message gate (src/core/message_gate.py), chat only: a fast model sorts each message
+    # into research / small talk / off topic and writes the short reply for the last two,
+    # which then skip retrieval and the writer. Runs concurrently with retrieval, so its
+    # latency is hidden for research questions; any failure or timeout means research.
+    MESSAGE_GATE_ENABLED: bool = os.getenv("MESSAGE_GATE_ENABLED", "true").lower() == "true"
+    MESSAGE_GATE_MODEL: str = os.getenv("MESSAGE_GATE_MODEL", "claude-haiku-5-5")
+    MESSAGE_GATE_TIMEOUT_S: float = float(os.getenv("MESSAGE_GATE_TIMEOUT_S", "4.0"))
+
     @classmethod
     def validate(cls) -> None:
         if not cls.SUPABASE_URL:

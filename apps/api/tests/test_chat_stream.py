@@ -66,8 +66,10 @@ def client(monkeypatch):
     monkeypatch.setattr(chat_api, "log_trace", lambda **kw: traces.append(kw))
     monkeypatch.setattr(config, "OWNER_USER_ID", "owner")  # skip rate limits / daily ceiling
 
-    async def no_title(*a, **kw):
-        return None
+    titled: list[str] = []
+
+    async def no_title(query, *a, **kw):
+        titled.append(query)
 
     monkeypatch.setattr(chat_api, "_generate_title", no_title)
     app = FastAPI()
@@ -76,6 +78,7 @@ def client(monkeypatch):
     app.dependency_overrides[get_current_token] = lambda: "tok"
     c = TestClient(app)
     c.traces = traces
+    c.titled = titled
     return c
 
 
@@ -104,6 +107,7 @@ def test_progress_then_sources_then_text(client, monkeypatch):
     assert [c["chunk_id"] for c in events[2][1]["chunks"]] == ["c1", "c2"]
     assert ("assistant", "Hello world.") in _FakeChatService.saved
     assert client.traces and client.traces[0].get("error") is None
+    assert client.traces[0]["route"] == "research"
 
 
 def test_retrieval_failure_is_an_error_event_not_a_500(client, monkeypatch):
@@ -163,3 +167,48 @@ def test_text_held_by_the_splitter_is_shown_before_an_error(client, monkeypatch)
     assert events[-2][1] == {"text": "**Bottom line:** Half a summ"}
     assert not any(role == "assistant" for role, _ in _FakeChatService.saved)
 
+
+
+def test_gated_reply_has_no_sources_and_is_saved(client, monkeypatch):
+    async def fake_rag(**kw):
+        r = _rag_result([], pieces=("You're welcome!",))
+        r.route = "small_talk"
+        return r
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    events = _events(client.post("/chat/message", json={"message": "thanks!"}))
+    # no citations event: the client keeps grounded=true, so no "no research found" note
+    assert [e for e, _ in events] == ["session", "status", "data", "done"]
+    assert events[2][1] == {"text": "You're welcome!"}
+    assert ("assistant", "You're welcome!") in _FakeChatService.saved
+    trace = client.traces[0]
+    assert (trace["route"], trace["grounded"]) == ("small_talk", None)  # not "ungrounded"
+
+
+def test_title_comes_from_the_first_research_answer_not_small_talk(client, monkeypatch):
+    route = {"r": "small_talk"}
+
+    async def fake_rag(**kw):
+        r = _rag_result([], pieces=("Hi there!",)) if route["r"] == "small_talk" \
+            else _rag_result([_chunk(1)])
+        r.route = route["r"]
+        return r
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    client.post("/chat/message", json={"message": "hi"})
+    assert client.titled == []  # a chat that opens with "hi" is not named after it
+    route["r"] = "research"
+    # an existing session with no title yet (get_session returns no title)
+    client.post("/chat/message", json={"message": "how many sets?", "session_id": "S1"})
+    assert client.titled == ["how many sets?"]
+
+
+def test_titled_session_is_not_retitled(client, monkeypatch):
+    async def fake_rag(**kw):
+        return _rag_result([_chunk(1)])
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    monkeypatch.setattr(_FakeChatService, "get_session",
+                        lambda self, sid, uid: {"id": sid, "title": "Sets"})
+    client.post("/chat/message", json={"message": "and for arms?", "session_id": "S1"})
+    assert client.titled == []
