@@ -95,7 +95,9 @@ export function useChat() {
 
       // Init streaming message
       setStreamingMessage({
+        id: `stream-${Date.now()}`,
         role: 'assistant',
+        bottomLine: null,
         content: '',
         citations: [],
         grounded: true,
@@ -127,6 +129,9 @@ export function useChat() {
                 prev ? { ...prev, citations: data.chunks, grounded: data.grounded } : prev,
               )
             },
+            onBottomLine: (data) => {
+              setStreamingMessage((prev) => (prev ? { ...prev, bottomLine: data.text } : prev))
+            },
             onData: (data) => {
               setStreamingMessage((prev) =>
                 prev ? { ...prev, content: prev.content + data.text } : prev,
@@ -140,9 +145,16 @@ export function useChat() {
                   id: data.message_id,
                   session_id: sessionIdForRequest || '',
                   role: 'assistant',
-                  content: prev.content,
+                  // Approximate when there is a bottom line (the server saved the writer's exact
+                  // text, e.g. a heading-style label); nothing renders `content` in that case.
+                  content: prev.bottomLine
+                    ? `**Bottom line:** ${prev.bottomLine}\n\n${prev.content}`
+                    : prev.content,
                   citations: prev.citations.length > 0 ? prev.citations : null,
                   created_at: new Date().toISOString(),
+                  bottom_line: prev.bottomLine,
+                  details: prev.bottomLine ? prev.content : null,
+                  client_key: prev.id,
                 }
                 setMessages((msgs) => [...msgs, finalMsg])
                 return null

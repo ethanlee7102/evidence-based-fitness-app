@@ -91,6 +91,9 @@ export async function sendMessageSSE(
             case 'citations':
               callbacks.onCitations(parsed)
               break
+            case 'bottom_line':
+              callbacks.onBottomLine(parsed)
+              break
             case 'data':
               callbacks.onData(parsed)
               break

@@ -32,7 +32,13 @@ export function ChatMessageList({
     bottomRef.current?.scrollIntoView({
       behavior: streamingMessage?.isStreaming ? 'auto' : 'smooth',
     })
-  }, [messages, streamingMessage?.content, streamingMessage?.isStreaming, isNearBottom])
+  }, [
+    messages,
+    streamingMessage?.content,
+    streamingMessage?.bottomLine,
+    streamingMessage?.isStreaming,
+    isNearBottom,
+  ])
 
   const isEmpty = messages.length === 0 && !streamingMessage && !isSending
 
@@ -42,31 +48,42 @@ export function ChatMessageList({
         <SuggestedQuestions onSelect={onSelectQuestion} />
       ) : (
         <div className="max-w-3xl mx-auto py-4">
-          {messages.map((msg) => (
-            <ChatMessage
-              key={msg.id}
-              role={msg.role}
-              content={msg.content}
-              citations={msg.citations}
-            />
-          ))}
-
-          {streamingMessage && (
-            streamingMessage.content ? (
+          {/* One keyed list: the streaming answer keeps its key when it becomes a saved
+              message, so its fold state survives the end of the stream. */}
+          {[
+            ...messages.map((msg) => (
               <ChatMessage
-                role="assistant"
-                content={streamingMessage.content}
-                citations={streamingMessage.citations.length > 0 ? streamingMessage.citations : null}
-                grounded={streamingMessage.grounded}
-                isStreaming={streamingMessage.isStreaming}
+                key={msg.client_key ?? msg.id}
+                role={msg.role}
+                bottomLine={msg.bottom_line ?? null}
+                content={msg.bottom_line ? (msg.details ?? '') : msg.content}
+                citations={msg.citations}
               />
-            ) : streamingMessage.isStreaming ? (
-              <TypingIndicator
-                stage={streamingMessage.stage}
-                citations={streamingMessage.citations}
-              />
-            ) : null
-          )}
+            )),
+            ...(streamingMessage
+              ? [
+                  streamingMessage.content || streamingMessage.bottomLine ? (
+                    <ChatMessage
+                      key={streamingMessage.id}
+                      role="assistant"
+                      bottomLine={streamingMessage.bottomLine}
+                      content={streamingMessage.content}
+                      citations={
+                        streamingMessage.citations.length > 0 ? streamingMessage.citations : null
+                      }
+                      grounded={streamingMessage.grounded}
+                      isStreaming={streamingMessage.isStreaming}
+                    />
+                  ) : streamingMessage.isStreaming ? (
+                    <TypingIndicator
+                      key={`${streamingMessage.id}-typing`}
+                      stage={streamingMessage.stage}
+                      citations={streamingMessage.citations}
+                    />
+                  ) : null,
+                ]
+              : []),
+          ]}
 
           <div ref={bottomRef} />
         </div>
