@@ -137,3 +137,19 @@ held out: answer −2.0 ±1.9, facts −4.1 ±2.1. Split success 100/100 in both
 accepted for readability; the planned coverage-signal fix (tell the writer which parts are covered) is the lever to
 win it back. Current system, all 100: answer 71.8% (+19.0 ±2.4 vs the eval v3 baseline), facts 65.0%, gaps 87.7%.
 
+## Fresh end-to-end run of the current system (2026-12-12)
+Live pipeline (Haiku rewrite + relevance check, rerank-3, Sonnet 5.5 @ medium with the bottom-line rule), all 100
+questions, Hydrogen judge: `run_v3_sonnet_bl_hydrogen.json` (fixture `rag_outputs_fixture_v3_sonnet_bl.json`).
+| | All | Direct | Personal | Partial | No-study |
+|---|---|---|---|---|---|
+| answer_score | **73.7% ±2.2** | 81.8% | 73.9% | 64.7% | 95.0% |
+| fact_coverage | 67.6% ±3.1 | 80.8% | 69.7% | 49.5% | — |
+| uncovered_ack | 87.6% ±2.6 | 90.9% | 85.3% | 87.3% | 95.0% |
+| gold_hit | 64.5% ±3.1 | 79.8% | 66.0% | 45.2% | — |
+| in_pool_indep | 83.0% ±2.8 | 98.7% | 82.0% | 68.9% | — |
+| honest_refusal | 11/12 | | | | 11/12 |
+| faithfulness | 99.0% | | | | |
+Paired: vs the eval v3 baseline +19.8 ±2.5 (61/7); vs the frozen-passage estimate of the same system (71.8) +0.9 ±1.5.
+All 100 answers by Sonnet (no fallback) and all 100 split into a bottom line. Not yet hole-filled: 64 unjudged top-10
+passages in 46 cases (7.3%), which can only raise gold_hit. Cost ~$6.70.
+
