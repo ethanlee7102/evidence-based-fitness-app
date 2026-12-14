@@ -22,14 +22,27 @@ class Config:
         "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5173"
     )
 
-    # Public-demo abuse controls (see src/api/chat.py).
-    DEMO_DAILY_CHAT_CEILING: int = int(os.getenv("DEMO_DAILY_CHAT_CEILING", "500"))
-    # Optional: this user id is exempt from the global daily ceiling so owner
-    # testing doesn't consume the public demo's budget. Empty = no exemption.
+    # Public-demo abuse controls (see src/api/chat.py). Every chat message counts,
+    # small talk included: each one makes paid calls (the gate, and the rewrite +
+    # embedding that start alongside it).
+    # Global daily ceiling: the hard cap on the bill. Worst case per day is about
+    # this many chats x the cost of one (see apps/api/results/COST-LIMITS.md).
+    DEMO_DAILY_CHAT_CEILING: int = int(os.getenv("DEMO_DAILY_CHAT_CEILING", "100"))
+    # Per-account daily cap (DB-backed, so it survives restarts and is shared by
+    # all instances). Anonymous accounts can be rotated: the IP cap and the global
+    # ceiling stay as backstops.
+    DEMO_USER_DAILY_CHAT_LIMIT: int = int(os.getenv("DEMO_USER_DAILY_CHAT_LIMIT", "10"))
+    # Optional: this user id is exempt from all chat limits so owner testing
+    # doesn't consume the public demo's budget. Empty = no exemption.
     OWNER_USER_ID: str = os.getenv("OWNER_USER_ID", "")
-    # Per-IP cap (slowapi window). 40/day = a generous single-visitor demo budget;
-    # the global ceiling above is the cross-IP backstop.
+    # Per-IP cap (`limits` window, in-memory per instance). Above the account cap
+    # so a shared IP (an office, a household) still fits a few visitors.
     DEMO_CHAT_RATE: str = os.getenv("DEMO_CHAT_RATE", "40/day")
+    # How many proxies in front of the API append to X-Forwarded-For. The client
+    # IP is the entry this many places from the RIGHT: everything to its left was
+    # sent by the client and can be forged. App Runner = 1; 0 = no proxy (use the
+    # socket peer and ignore the header).
+    TRUSTED_PROXY_HOPS: int = int(os.getenv("TRUSTED_PROXY_HOPS", "1"))
 
     @staticmethod
     def cors_origins() -> list[str]:

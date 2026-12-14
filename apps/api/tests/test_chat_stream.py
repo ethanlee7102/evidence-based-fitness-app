@@ -212,3 +212,105 @@ def test_titled_session_is_not_retitled(client, monkeypatch):
                         lambda self, sid, uid: {"id": sid, "title": "Sets"})
     client.post("/chat/message", json={"message": "and for arms?", "session_id": "S1"})
     assert client.titled == []
+
+
+# --- Demo limits (non-owner caller) ---
+
+from src.service.chat_usage import ChargeResult, ChatUsage  # noqa: E402
+
+
+def _as_guest(client, monkeypatch, charge: ChargeResult, ip_ok: bool = True):
+    """Switch the client to a non-owner caller with stubbed IP and DB limits."""
+    client.app.dependency_overrides[get_current_user] = lambda: "guest"
+    monkeypatch.setattr(chat_api, "chat_rate_ok", lambda request: ip_ok)
+    recorded: list[str] = []
+    monkeypatch.setattr(chat_api, "record_chat", lambda request: recorded.append("ip"))
+    client.recorded = recorded
+    charged: list[str] = []
+
+    def fake_charge(user_id):
+        charged.append(user_id)
+        return charge
+
+    monkeypatch.setattr(chat_api, "charge_chat", fake_charge)
+
+    async def fake_rag(**kw):
+        return _rag_result([_chunk(1)])
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    created: list[str] = []
+    monkeypatch.setattr(_FakeChatService, "create_session",
+                        lambda self, uid: created.append(uid) or {"id": "S1"})
+    return charged, created
+
+
+def test_guest_done_event_reports_remaining_questions(client, monkeypatch):
+    usage = ChatUsage(used=3, limit=10, remaining=7)
+    charged, _ = _as_guest(client, monkeypatch, ChargeResult(True, None, usage))
+    events = _events(client.post("/chat/message", json={"message": "how many sets?"}))
+    assert charged == ["guest"]
+    done = events[-1]
+    assert done[0] == "done"
+    assert done[1]["usage"] == {"used": 3, "limit": 10, "remaining": 7, "resets_at": None}
+
+
+def test_owner_is_never_limited_and_done_event_has_no_usage(client, monkeypatch):
+    async def fake_rag(**kw):
+        return _rag_result([_chunk(1)])
+
+    calls: list[str] = []
+    monkeypatch.setattr(chat_api, "chat_rate_ok", lambda r: calls.append("ip") or True)
+    monkeypatch.setattr(chat_api, "record_chat", lambda r: calls.append("record"))
+    monkeypatch.setattr(chat_api, "charge_chat", lambda uid: calls.append("charge"))
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    events = _events(client.post("/chat/message", json={"message": "how many sets?"}))
+    assert events[-1] == ("done", {"message_id": "M-assistant", "usage": None})
+    assert calls == []  # the owner skips every limit
+
+
+@pytest.mark.parametrize("reason", ["user_limit", "global_limit"])
+def test_limit_reached_is_a_coded_429_and_creates_no_session(client, monkeypatch, reason):
+    usage = ChatUsage(used=10, limit=10, remaining=0)
+    _, created = _as_guest(client, monkeypatch, ChargeResult(False, reason, usage))
+    resp = client.post("/chat/message", json={"message": "how many sets?"})
+    assert resp.status_code == 429
+    body = resp.json()
+    assert body["code"] == reason
+    assert isinstance(body["detail"], str) and body["detail"]  # what the client shows today
+    assert body["usage"]["remaining"] == 0
+    assert created == []  # no empty "New Chat" left behind
+    assert _FakeChatService.saved == []
+    assert client.recorded == []  # a refused message doesn't use up the IP's budget
+
+
+def test_ip_limit_is_checked_before_the_db_count(client, monkeypatch):
+    charged, created = _as_guest(
+        client, monkeypatch, ChargeResult(True, None, ChatUsage(1, 10, 9)), ip_ok=False)
+    resp = client.post("/chat/message", json={"message": "how many sets?"})
+    assert resp.status_code == 429
+    assert resp.json()["code"] == "ip_limit"
+    assert charged == [] and created == [] and client.recorded == []
+
+
+def test_charged_message_takes_an_ip_unit(client, monkeypatch):
+    _as_guest(client, monkeypatch, ChargeResult(True, None, ChatUsage(1, 10, 9)))
+    client.post("/chat/message", json={"message": "how many sets?"})
+    assert client.recorded == ["ip"]
+
+
+def test_bad_session_is_404_before_any_limit_is_counted(client, monkeypatch):
+    charged, _ = _as_guest(
+        client, monkeypatch, ChargeResult(True, None, ChatUsage(1, 10, 9)))
+    monkeypatch.setattr(_FakeChatService, "get_session", lambda self, sid, uid: None)
+    resp = client.post("/chat/message", json={"message": "hi", "session_id": "nope"})
+    assert resp.status_code == 404
+    assert charged == []
+
+
+def test_usage_endpoint(client, monkeypatch):
+    assert client.get("/chat/usage").json()["limit"] is None  # owner: unlimited
+    client.app.dependency_overrides[get_current_user] = lambda: "guest"
+    monkeypatch.setattr(chat_api, "get_chat_usage",
+                        lambda uid: ChatUsage(used=4, limit=10, remaining=6))
+    assert client.get("/chat/usage").json() == {
+        "used": 4, "limit": 10, "remaining": 6, "resets_at": None}

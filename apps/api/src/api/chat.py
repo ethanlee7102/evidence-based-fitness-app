@@ -12,13 +12,12 @@ import time
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from src.core.bottom_line import BottomLineStreamSplitter
 from src.core.llm_provider import generate
 from src.core.rag_pipeline import rag_query_stream
 from src.core.trace_logger import log_trace
-from src.db import get_admin_supabase
 from src.schema.rag import (
     ChatMessageRequest,
     CitationPayload,
@@ -26,9 +25,10 @@ from src.schema.rag import (
     SessionResponse,
 )
 from src.service.chat_service import ChatService
+from src.service.chat_usage import ChatUsage, charge_chat, get_chat_usage
 from src.utils.auth import get_current_token, get_current_user
 from src.utils.config import config
-from src.utils.ratelimit import chat_rate_ok
+from src.utils.ratelimit import chat_rate_ok, record_chat
 
 logger = logging.getLogger(__name__)
 
@@ -115,6 +115,26 @@ async def _generate_title(
         logger.error(f"Failed to generate title for session {session_id}: {e}")
 
 
+_LIMIT_MESSAGES = {
+    "ip_limit": "You've reached the demo message limit for your connection. Please try again tomorrow.",
+    "user_limit": "You've used all of today's demo questions. They reset tomorrow.",
+    "global_limit": "The demo has reached today's usage limit. Please try again tomorrow.",
+}
+
+
+def _limit_reached(code: str, usage: Optional[ChatUsage] = None) -> JSONResponse:
+    """A 429 the UI can tell apart: `detail` stays a readable string (what the client
+    shows today), `code` says which limit was hit, `usage` is the account's count."""
+    return JSONResponse(
+        status_code=429,
+        content={
+            "detail": _LIMIT_MESSAGES[code],
+            "code": code,
+            "usage": usage.as_dict() if usage else None,
+        },
+    )
+
+
 # --- Endpoints ---
 
 
@@ -132,57 +152,55 @@ async def send_message(
     """
     chat = ChatService(token)
     session_id = body.session_id
-    is_new_session = False
 
-    # 1. Create session if needed
-    if not session_id:
-        session = chat.create_session(user_id)
-        session_id = session["id"]
-        is_new_session = True
-    else:
-        # Verify session belongs to user
+    # 1. An existing session must belong to the caller (checked first: a bad session
+    # shouldn't consume a unit).
+    session = None
+    if session_id:
         session = chat.get_session(session_id, user_id)
         if not session:
             raise HTTPException(status_code=404, detail="Session not found")
 
-    # Abuse controls, applied after the session is resolved (a bad session
-    # shouldn't consume a unit) and before any paid retrieval/generation. The
-    # OWNER account skips BOTH so personal testing doesn't eat the demo budget.
-    #   1. Per-IP throttle (best-effort; X-Forwarded-For, in-memory).
-    #   2. Global daily ceiling - the hard, un-bypassable cost cap. One unit
-    #      covers this request's embed + rerank + generation (+ optional rewrite/
-    #      title). Uses the admin client: the counter table is service-role-only.
+    # 2. Abuse controls, before any paid call and before a new session is created (a
+    # refused first message mustn't leave an empty chat behind). Every message counts,
+    # small talk included (the gate and the retrieval started alongside it are paid).
+    # The OWNER account skips all of them so personal testing doesn't eat the budget.
+    #   a. Per-IP throttle (best-effort, in-memory per instance). Checked first, but its
+    #      unit is only taken once the chat is charged, so refused retries don't use
+    #      up a shared IP's budget.
+    #   b. Per-account daily cap + global daily ceiling, counted together in the DB:
+    #      the hard caps. One unit covers the gate, rewrite, embed, rerank, writer
+    #      and title of this message.
+    usage: Optional[ChatUsage] = None
     if user_id != config.OWNER_USER_ID:
         if not chat_rate_ok(request):
-            raise HTTPException(
-                status_code=429,
-                detail="You've reached the demo message limit for your connection. Please try again later.",
-            )
-        allowed = (
-            get_admin_supabase()
-            .rpc("bump_daily_chat_usage", {"p_limit": config.DEMO_DAILY_CHAT_CEILING})
-            .execute()
-        )
-        if not allowed.data:
-            raise HTTPException(
-                status_code=429,
-                detail="The demo has reached today's usage limit. Please try again tomorrow.",
-            )
+            return _limit_reached("ip_limit")
+        charge = charge_chat(user_id)
+        if not charge.allowed:
+            return _limit_reached(charge.reason, charge.usage)
+        record_chat(request)
+        usage = charge.usage
+
+    # 3. Create the session if needed
+    is_new_session = session is None
+    if is_new_session:
+        session = chat.create_session(user_id)
+        session_id = session["id"]
 
     needs_title = not session.get("title")
 
-    # 2. Get history BEFORE saving user message (so current message isn't in history)
+    # 4. Get history BEFORE saving user message (so current message isn't in history)
     history = None
     if not is_new_session:
         history = chat.get_recent_messages(session_id, user_id, limit=10)
         if not history:
             history = None
 
-    # 3. Save user message + bump timestamp
+    # 5. Save user message + bump timestamp
     chat.save_message(session_id, "user", body.message)
     chat.update_session_timestamp(session_id)
 
-    # 4. Stream the SSE response. Retrieval runs INSIDE the stream, so the client gets
+    # 6. Stream the SSE response. Retrieval runs INSIDE the stream, so the client gets
     # progress immediately instead of a silent ~5s (retrieval + relevance check) and a
     # further silent wait while the writer thinks before its first token:
     #   session? -> status(searching) -> citations -> status(writing) -> data* -> done
@@ -287,8 +305,11 @@ async def send_message(
         )
         message_id = assistant_msg["id"]
 
-        # Done event
-        yield _sse_event("done", {"message_id": message_id})
+        # Done event (+ the account's remaining questions today; null for the owner)
+        yield _sse_event("done", {
+            "message_id": message_id,
+            "usage": usage.as_dict() if usage else None,
+        })
 
         # Fire-and-forget: log trace
         log_trace(
@@ -327,6 +348,15 @@ async def send_message(
             "Connection": "keep-alive",
         },
     )
+
+
+@router.get("/usage")
+async def chat_usage(user_id: str = Depends(get_current_user)):
+    """Today's chat allowance for the current account: used, limit, remaining and
+    when it resets. `limit` is null for the owner account, which has no limit."""
+    if user_id == config.OWNER_USER_ID:
+        return {"used": 0, "limit": None, "remaining": None, "resets_at": None}
+    return get_chat_usage(user_id).as_dict()
 
 
 @router.get("/sessions", response_model=list[SessionResponse])
