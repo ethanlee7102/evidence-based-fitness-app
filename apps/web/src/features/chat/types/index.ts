@@ -20,6 +20,8 @@ export interface ChatSession {
   title: string | null
   created_at: string
   updated_at: string
+  /** A guest's copy of the example chat (every new guest gets one), e.g. to open it first. */
+  is_example: boolean
 }
 
 export interface ChatMessageData {

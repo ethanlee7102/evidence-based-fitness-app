@@ -13,6 +13,10 @@
 -- chat pipeline on 2026-12-13 and reviewed before use.
 
 alter table public.chat_sessions add column is_demo boolean not null default false;
+-- Marks a guest's COPY of the example (set by the trigger below) so the app can tell it
+-- apart without matching on its title, e.g. to open it first. Not a security flag:
+-- a user setting it on their own session only affects their own view.
+alter table public.chat_sessions add column is_example boolean not null default false;
 create index chat_sessions_is_demo_idx on public.chat_sessions (is_demo) where is_demo;
 
 -- Only migrations / the service role may set is_demo (as 021 does for workouts):
@@ -165,8 +169,8 @@ begin
             for v_template in
                 select id, title from public.chat_sessions where is_demo order by created_at
             loop
-                insert into public.chat_sessions (user_id, title)
-                values (new.id, v_template.title)
+                insert into public.chat_sessions (user_id, title, is_example)
+                values (new.id, v_template.title, true)
                 returning id into v_session;
 
                 insert into public.chat_messages (session_id, role, content, citations, created_at)
