@@ -1,5 +1,7 @@
 import { useReducer, useCallback, useRef, useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/hooks/useAuth'
+import { invalidateTraining, useQueryScope } from '../../../shared/query'
 import {
   startWorkout,
   getWorkout,
@@ -222,6 +224,9 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
   const debounceTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
   const initRef = useRef(false)
 
+  const client = useQueryClient()
+  const { uid } = useQueryScope()
+
   // Initialize workout
   useEffect(() => {
     if (!token || initRef.current) return
@@ -258,17 +263,6 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
       }
     }
     init()
-
-    // Flush pending updates and cleanup debounce timers on unmount
-    return () => {
-      debounceTimers.current.forEach((timer) => clearTimeout(timer))
-      debounceTimers.current.clear()
-      // Flush any pending debounced updates
-      pendingUpdates.current.forEach((updates, setId) => {
-        syncRef.current(setId, updates)
-      })
-      pendingUpdates.current.clear()
-    }
   }, [token, resumeWorkoutId])
 
   // Add exercise — show skeleton immediately, replace when server responds
@@ -442,6 +436,31 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
   // Track pending updates so we can flush on unmount
   const pendingUpdates = useRef<Map<string, Partial<WorkoutSet>>>(new Map())
 
+  // Set syncs still on their way to the server, so closing can wait for them
+  const inFlight = useRef<Set<Promise<void>>>(new Set())
+  const runSync = useCallback((setId: string, updates: Partial<WorkoutSet>) => {
+    const p = syncRef.current(setId, updates).finally(() => inFlight.current.delete(p))
+    inFlight.current.add(p)
+  }, [])
+
+  // On close (finished, left in progress, or navigated away): send any edits
+  // still waiting on their debounce, wait for every set sync to land, then
+  // refresh history, exercise stats and routine usage, so those screens never
+  // cache the pre-edit numbers. Unmount-only on purpose: tied to the token, a
+  // token refresh used to run this mid-workout and then never register it again.
+  useEffect(() => {
+    const timers = debounceTimers.current
+    const pending = pendingUpdates.current
+    const syncing = inFlight.current
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer))
+      timers.clear()
+      pending.forEach((updates, setId) => runSync(setId, updates))
+      pending.clear()
+      void Promise.allSettled([...syncing]).then(() => invalidateTraining(client, uid))
+    }
+  }, [runSync, client, uid])
+
   // Update set (optimistic + debounced server sync)
   const updateSetLocal = useCallback(
     (setId: string, updates: Partial<WorkoutSet>) => {
@@ -456,21 +475,21 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
           debounceTimers.current.delete(setId)
         }
         pendingUpdates.current.delete(setId)
-        syncRef.current(setId, updates)
+        runSync(setId, updates)
       } else {
         pendingUpdates.current.set(setId, updates)
         const existing = debounceTimers.current.get(setId)
         if (existing) clearTimeout(existing)
 
         const timer = setTimeout(() => {
-          syncRef.current(setId, updates)
+          runSync(setId, updates)
           debounceTimers.current.delete(setId)
           pendingUpdates.current.delete(setId)
         }, 500)
         debounceTimers.current.set(setId, timer)
       }
     },
-    [],
+    [runSync],
   )
 
   // Delete set

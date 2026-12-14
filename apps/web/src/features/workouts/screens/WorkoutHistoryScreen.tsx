@@ -12,12 +12,12 @@ export function WorkoutHistoryScreen() {
     workouts,
     isLoading,
     isLoadingMore,
+    isFiltering,
     hasMore,
     error,
     filters,
     setFilters,
     activeFilterCount,
-    loadWorkouts,
     loadMore,
     deleteWorkout,
   } = useWorkoutHistory()
@@ -44,17 +44,11 @@ export function WorkoutHistoryScreen() {
     [deleteWorkout],
   )
 
-  const handleWorkoutComplete = useCallback(() => {
-    setShowActiveWorkout(false)
-    setResumeWorkoutId(null)
-    loadWorkouts()
-  }, [loadWorkouts])
-
+  // The active workout refreshes history, stats and routines itself when it closes
   const handleCloseWorkout = useCallback(() => {
     setShowActiveWorkout(false)
     setResumeWorkoutId(null)
-    loadWorkouts()
-  }, [loadWorkouts])
+  }, [])
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -91,15 +85,17 @@ export function WorkoutHistoryScreen() {
             : 'No workouts logged yet.'}
         </p>
       ) : (
-        <WorkoutHistoryList
-          workouts={workouts}
-          isLoadingMore={isLoadingMore}
-          hasMore={hasMore}
-          onLoadMore={loadMore}
-          onView={handleViewWorkout}
-          onResume={handleResumeWorkout}
-          onDelete={handleDeleteWorkout}
-        />
+        <div className={`transition-opacity ${isFiltering ? 'opacity-50' : ''}`} aria-busy={isFiltering}>
+          <WorkoutHistoryList
+            workouts={workouts}
+            isLoadingMore={isLoadingMore}
+            hasMore={hasMore}
+            onLoadMore={loadMore}
+            onView={handleViewWorkout}
+            onResume={handleResumeWorkout}
+            onDelete={handleDeleteWorkout}
+          />
+        </div>
       )}
 
       {viewWorkoutId && (
@@ -112,7 +108,7 @@ export function WorkoutHistoryScreen() {
       {showActiveWorkout && (
         <ActiveWorkoutModal
           resumeWorkoutId={resumeWorkoutId}
-          onComplete={handleWorkoutComplete}
+          onComplete={handleCloseWorkout}
           onClose={handleCloseWorkout}
         />
       )}

@@ -1,67 +1,66 @@
-import { useState, useEffect, useRef } from 'react'
-import { useAuth } from '../../auth/hooks/useAuth'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { currentToken, qk, useQueryScope } from '../../../shared/query'
+import type { ExerciseSearchParams } from '../../../shared/query'
 import { searchExercises, getRecentExercises } from '../services/workoutService'
 import type { Exercise } from '../types'
 
+const NONE: Exercise[] = []
+const DEBOUNCE_MS = 300
+
+/** Names starting with the query first, then alphabetical */
+function rank(data: Exercise[], q: string | undefined): Exercise[] {
+  if (!q) return data
+  const needle = q.toLowerCase()
+  return [...data].sort((a, b) => {
+    const aStarts = a.name.toLowerCase().startsWith(needle)
+    const bStarts = b.name.toLowerCase().startsWith(needle)
+    if (aStarts && !bStarts) return -1
+    if (!aStarts && bStarts) return 1
+    return a.name.localeCompare(b.name)
+  })
+}
+
 export function useExerciseSearch() {
-  const { session: authSession } = useAuth()
-  const token = authSession?.access_token
+  const { uid, enabled } = useQueryScope()
 
   const [query, setQuery] = useState('')
   const [equipment, setEquipment] = useState<string>('')
   const [muscleCategory, setMuscleCategory] = useState<string>('')
-  const [results, setResults] = useState<Exercise[]>([])
-  const [recentExercises, setRecentExercises] = useState<Exercise[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
 
   const hasActiveFilters = !!(query || equipment || muscleCategory)
 
-  // Fetch recent exercises on mount
+  // What is searched trails what is typed by DEBOUNCE_MS; the first search is immediate
+  const params = useMemo<ExerciseSearchParams>(
+    () => ({
+      q: query || undefined,
+      equipment: equipment || undefined,
+      muscle_category: muscleCategory || undefined,
+    }),
+    [query, equipment, muscleCategory],
+  )
+  const [searched, setSearched] = useState(params)
   useEffect(() => {
-    if (!token) return
-    getRecentExercises(token, 10)
-      .then(setRecentExercises)
-      .catch(() => {})
-  }, [token])
+    const t = setTimeout(() => setSearched(params), DEBOUNCE_MS)
+    return () => clearTimeout(t)
+  }, [params])
 
-  // Search with debounce
-  useEffect(() => {
-    if (!token) return
+  const recent = useQuery({
+    queryKey: qk.exercises.recent(uid, 10),
+    queryFn: async () => getRecentExercises(await currentToken(uid), 10),
+    enabled,
+  })
 
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-
-    debounceRef.current = setTimeout(async () => {
-      setIsLoading(true)
-      try {
-        const data = await searchExercises(token, {
-          q: query || undefined,
-          equipment: equipment || undefined,
-          muscle_category: muscleCategory || undefined,
-        })
-        // Sort: names starting with query first, then alphabetical
-        if (query) {
-          const q = query.toLowerCase()
-          data.sort((a, b) => {
-            const aStarts = a.name.toLowerCase().startsWith(q)
-            const bStarts = b.name.toLowerCase().startsWith(q)
-            if (aStarts && !bStarts) return -1
-            if (!aStarts && bStarts) return 1
-            return a.name.localeCompare(b.name)
-          })
-        }
-        setResults(data)
-      } catch (e) {
-        console.error('Search failed:', e)
-      } finally {
-        setIsLoading(false)
-      }
-    }, 300)
-
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-    }
-  }, [token, query, equipment, muscleCategory])
+  const searchedQ = searched.q
+  const select = useCallback((data: Exercise[]) => rank(data, searchedQ), [searchedQ])
+  const search = useQuery({
+    queryKey: qk.exercises.search(uid, searched),
+    queryFn: async () => searchExercises(await currentToken(uid), searched),
+    select,
+    // Keep showing the last results while the next search runs, instead of a spinner per keystroke
+    placeholderData: keepPreviousData,
+    enabled,
+  })
 
   return {
     query,
@@ -70,9 +69,10 @@ export function useExerciseSearch() {
     setEquipment,
     muscleCategory,
     setMuscleCategory,
-    results,
-    recentExercises,
-    isLoading,
+    results: search.data ?? NONE,
+    recentExercises: recent.data ?? NONE,
+    // Only the very first load shows a spinner
+    isLoading: search.isPending,
     hasActiveFilters,
   }
 }

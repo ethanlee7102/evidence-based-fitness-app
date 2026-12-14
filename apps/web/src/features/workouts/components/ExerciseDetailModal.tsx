@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { useAuth } from '../../auth/hooks/useAuth'
-import { getExercise, getExerciseStats } from '../services/workoutService'
-import type { Exercise, ExerciseStats } from '../types'
+import { useQueryScope } from '../../../shared/query'
+import { exerciseDetailQuery, exerciseStatsQuery } from '../queries'
 import {
   ResponsiveContainer,
   LineChart,
@@ -30,28 +29,13 @@ const ACTIVATION_CONFIG: Record<string, { label: string; color: string; dot: str
 const ACTIVATION_ORDER = ['maximum', 'high', 'medium', 'partial']
 
 export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModalProps) {
-  const { session: authSession } = useAuth()
-  const token = authSession?.access_token
-
-  const [exercise, setExercise] = useState<Exercise | null>(null)
-  const [stats, setStats] = useState<ExerciseStats | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    if (!token) return
-
-    setIsLoading(true)
-    Promise.all([
-      getExercise(token, exerciseId),
-      getExerciseStats(token, exerciseId),
-    ])
-      .then(([ex, st]) => {
-        setExercise(ex)
-        setStats(st)
-      })
-      .catch(console.error)
-      .finally(() => setIsLoading(false))
-  }, [token, exerciseId])
+  const { uid, enabled } = useQueryScope()
+  const exerciseQuery = useQuery({ ...exerciseDetailQuery(uid, exerciseId), enabled })
+  const statsQuery = useQuery({ ...exerciseStatsQuery(uid, exerciseId), enabled })
+  const exercise = exerciseQuery.data ?? null
+  const stats = statsQuery.data ?? null
+  // Shown once both have arrived, as before; a failure falls through to the empty states
+  const isLoading = exerciseQuery.isPending || statsQuery.isPending
 
   // Group muscles by activation level
   const muscleGroups = exercise

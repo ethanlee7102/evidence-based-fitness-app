@@ -1,11 +1,14 @@
 import { useState, useCallback } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Plus } from 'lucide-react'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { useRoutines } from '../hooks/useRoutines'
 import { RoutineCard } from '../components/RoutineCard'
 import { RoutineBuilderModal } from '../components/RoutineBuilderModal'
-import { startWorkoutFromRoutine, getRoutine } from '../services/workoutService'
+import { startWorkoutFromRoutine } from '../services/workoutService'
+import { routineDetailQuery } from '../queries'
+import { useQueryScope } from '../../../shared/query'
 import { ActiveWorkoutModal } from '../components/ActiveWorkoutModal'
 import type { Routine } from '../types'
 
@@ -13,8 +16,10 @@ export function RoutinesScreen() {
   const { session: authSession } = useAuth()
   const token = authSession?.access_token
   const navigate = useNavigate()
+  const client = useQueryClient()
+  const { uid } = useQueryScope()
 
-  const { routines, isLoading, error, loadRoutines, deleteRoutine, duplicateRoutine } = useRoutines()
+  const { routines, isLoading, error, deleteRoutine, duplicateRoutine } = useRoutines()
 
   const [showBuilder, setShowBuilder] = useState(false)
   const [editRoutine, setEditRoutine] = useState<Routine | null>(null)
@@ -30,13 +35,13 @@ export function RoutinesScreen() {
   const handleEditRoutine = useCallback(async (routineId: string) => {
     if (!token) return
     try {
-      const full = await getRoutine(token, routineId)
+      const full = await client.fetchQuery(routineDetailQuery(uid, routineId))
       setEditRoutine(full)
       setShowBuilder(true)
     } catch (e) {
       console.error('Failed to load routine:', e)
     }
-  }, [token])
+  }, [token, client, uid])
 
   const handleDeleteRoutine = useCallback((routineId: string) => {
     if (window.confirm('Delete this routine? This cannot be undone.')) {
@@ -58,11 +63,11 @@ export function RoutinesScreen() {
     }
   }, [token])
 
+  // The active workout refreshes history, stats and routine usage itself when it closes
   const handleWorkoutDone = useCallback(() => {
     setShowActiveWorkout(false)
     setResumeWorkoutId(null)
-    loadRoutines()
-  }, [loadRoutines])
+  }, [])
 
   if (isLoading) {
     return (
@@ -149,7 +154,6 @@ export function RoutinesScreen() {
           onSave={() => {
             setShowBuilder(false)
             setEditRoutine(null)
-            loadRoutines()
           }}
           onClose={() => {
             setShowBuilder(false)

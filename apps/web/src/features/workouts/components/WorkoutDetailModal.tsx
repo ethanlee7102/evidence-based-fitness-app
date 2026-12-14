@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { ClipboardList } from 'lucide-react'
-import { useAuth } from '../../auth/hooks/useAuth'
-import { getWorkout } from '../services/workoutService'
+import { useQueryScope } from '../../../shared/query'
+import { workoutDetailQuery } from '../queries'
 import { formatDuration, formatVolume, displayWeight, weightUnit } from '../utils/unitConversion'
 import { useProfile } from '../../onboarding/hooks/useProfile'
 import { SaveAsRoutineModal } from './SaveAsRoutineModal'
-import type { Workout } from '../types'
 
 interface WorkoutDetailModalProps {
   workoutId: string
@@ -13,25 +13,17 @@ interface WorkoutDetailModalProps {
 }
 
 export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalProps) {
-  const { session: authSession } = useAuth()
-  const token = authSession?.access_token
+  const { uid, enabled } = useQueryScope()
   const { profile } = useProfile()
   const units = profile?.unitsPreference ?? 'metric'
 
-  const [workout, setWorkout] = useState<Workout | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const query = useQuery({ ...workoutDetailQuery(uid, workoutId), enabled })
+  const workout = query.data ?? null
+  const isLoading = query.isPending
+  const error = query.error ? query.error.message || 'Failed to load workout' : null
   const [showSaveAsRoutine, setShowSaveAsRoutine] = useState(false)
   const [savedAsRoutine, setSavedAsRoutine] = useState(false)
 
-  useEffect(() => {
-    if (!token) return
-    setIsLoading(true)
-    getWorkout(token, workoutId)
-      .then(setWorkout)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load workout'))
-      .finally(() => setIsLoading(false))
-  }, [token, workoutId])
 
   // Compute stats
   let completedSets = 0
@@ -56,7 +48,8 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
     )
   }
 
-  if (error || !workout) {
+  // Data first: a failed background refresh keeps showing the workout already loaded
+  if (!workout) {
     return (
       <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center">
         <div className="text-center">

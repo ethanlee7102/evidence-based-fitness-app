@@ -1,9 +1,13 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/hooks/useAuth'
+import { currentToken, qk, useQueryScope } from '../../../shared/query'
 import { createExercise, getMuscleGroups } from '../services/workoutService'
 import type { Exercise, MuscleGroup, Equipment } from '../types'
 import { EQUIPMENT_OPTIONS } from '../types'
 import { Button } from '../../../shared/components/Button'
+
+const NO_MUSCLES: MuscleGroup[] = []
 
 interface CreateExerciseFormProps {
   onCreated: (exercise: Exercise) => void
@@ -13,20 +17,23 @@ interface CreateExerciseFormProps {
 export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormProps) {
   const { session: authSession } = useAuth()
   const token = authSession?.access_token
+  const client = useQueryClient()
+  const { uid, enabled } = useQueryScope()
 
   const [name, setName] = useState('')
   const [equipment, setEquipment] = useState<Equipment | ''>('')
   const [bodyRegion, setBodyRegion] = useState<'upper' | 'lower' | 'full' | ''>('')
   const [selectedMuscles, setSelectedMuscles] = useState<Set<string>>(new Set())
-  const [muscleGroups, setMuscleGroups] = useState<MuscleGroup[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Load muscle groups
-  useEffect(() => {
-    if (!token) return
-    getMuscleGroups(token).then(setMuscleGroups).catch(() => {})
-  }, [token])
+  // Reference data, the same for everyone: fetched once per visit
+  const { data: muscleGroups = NO_MUSCLES } = useQuery({
+    queryKey: qk.muscleGroups(),
+    queryFn: async () => getMuscleGroups(await currentToken(uid)),
+    staleTime: Infinity,
+    enabled,
+  })
 
   const toggleMuscle = useCallback((id: string) => {
     setSelectedMuscles((prev) => {
@@ -52,13 +59,15 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
         body_region: bodyRegion || undefined,
         muscle_group_ids: Array.from(selectedMuscles),
       })
+      // New exercise shows up in search and the exercise library
+      void client.invalidateQueries({ queryKey: qk.exercises.all(uid) })
       onCreated(exercise)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to create exercise')
     } finally {
       setIsSubmitting(false)
     }
-  }, [token, name, equipment, bodyRegion, selectedMuscles, onCreated])
+  }, [token, name, equipment, bodyRegion, selectedMuscles, onCreated, client, uid])
 
   // Group muscles by category
   const musclesByCategory = muscleGroups.reduce(

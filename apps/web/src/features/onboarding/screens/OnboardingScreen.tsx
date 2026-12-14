@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import {
   OnboardingLayout,
   StepBasicInfo,
@@ -6,7 +6,7 @@ import {
   StepPhysicalStats,
   StepSchedule,
 } from '../components'
-import { useOnboarding } from '../hooks'
+import { useOnboarding, useProfile } from '../hooks'
 
 export function OnboardingScreen() {
   const navigate = useNavigate()
@@ -22,6 +22,8 @@ export function OnboardingScreen() {
     submitting,
     error,
   } = useOnboarding()
+
+  const { profile, loading: profileLoading } = useProfile()
 
   const isLastStep = currentStep === totalSteps - 1
 
@@ -50,6 +52,13 @@ export function OnboardingScreen() {
         return null
     }
   }
+
+  // Already onboarded (finished just now, or came back to this URL): nothing to fill in.
+  // Hold the form until the profile is known so it doesn't flash before redirecting.
+  if (profile?.onboardingCompleted) {
+    return <Navigate to="/dashboard" replace />
+  }
+  if (profileLoading) return null
 
   return (
     <OnboardingLayout currentStep={currentStep}>

@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/hooks/useAuth'
+import { qk, useQueryScope } from '../../../shared/query'
 import { saveWorkoutAsRoutine } from '../services/workoutService'
 
 interface SaveAsRoutineModalProps {
@@ -11,6 +13,8 @@ interface SaveAsRoutineModalProps {
 export function SaveAsRoutineModal({ workoutId, onSaved, onClose }: SaveAsRoutineModalProps) {
   const { session: authSession } = useAuth()
   const token = authSession?.access_token
+  const client = useQueryClient()
+  const { uid } = useQueryScope()
 
   const [name, setName] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -27,13 +31,14 @@ export function SaveAsRoutineModal({ workoutId, onSaved, onClose }: SaveAsRoutin
 
     try {
       await saveWorkoutAsRoutine(token, workoutId, name.trim())
+      void client.invalidateQueries({ queryKey: qk.routines.all(uid) })
       onSaved()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to save routine')
     } finally {
       setIsSaving(false)
     }
-  }, [token, workoutId, name, onSaved])
+  }, [token, workoutId, name, onSaved, client, uid])
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center">

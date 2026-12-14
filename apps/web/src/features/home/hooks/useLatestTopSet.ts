@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useAuth } from '../../auth/hooks/useAuth'
-import { getWorkout } from '../../workouts/services/workoutService'
+import { useMemo } from 'react'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { qk, useQueryScope } from '../../../shared/query'
+import { workoutDetailQuery } from '../../workouts/queries'
 import type { Workout, WorkoutSummary } from '../../workouts/types'
 
 export interface TopSet {
@@ -43,53 +44,40 @@ function topSetOf(workout: Workout): TopSet | null {
 /**
  * The top set of the main barbell lift from the most recent session that
  * has one (the plate diagram only means something on a barbell). Reads full
- * workout detail, so every set is considered, not a truncated sample.
+ * workout detail through the shared detail cache, so every set is considered
+ * and opening that session afterwards is instant.
  *
  * `workouts` is the completed history, newest first; pass `ready` once it
  * has loaded so the card does not flash empty while it is still coming.
  */
 export function useLatestTopSet(workouts: WorkoutSummary[], ready: boolean) {
-  const { session } = useAuth()
-  const token = session?.access_token
+  const { uid, enabled } = useQueryScope()
+  const client = useQueryClient()
 
-  const [topSet, setTopSet] = useState<TopSet | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-
-  // Re-run only when the newest sessions actually change, not on every new array
+  // The newest sessions decide the answer, so they are the key
   const ids = useMemo(() => workouts.slice(0, LOOKBACK).map((w) => w.id).join(','), [workouts])
+  const active = enabled && ready && ids !== ''
 
-  useEffect(() => {
-    if (!ready) return
-    if (!token || !ids) {
-      setTopSet(null)
-      setIsLoading(false)
-      return
-    }
-    let cancelled = false
-
-    async function load(authToken: string, workoutIds: string[]) {
-      setIsLoading(true)
-      try {
-        let found: TopSet | null = null
-        for (const id of workoutIds) {
-          found = topSetOf(await getWorkout(authToken, id))
-          if (found || cancelled) break
-        }
-        if (!cancelled) setTopSet(found)
-      } catch (e) {
-        // A missing highlight is not worth an error on the dashboard
-        console.error('Failed to load the latest top set:', e)
-        if (!cancelled) setTopSet(null)
-      } finally {
-        if (!cancelled) setIsLoading(false)
+  const query = useQuery({
+    queryKey: qk.workouts.topSet(uid, ids),
+    queryFn: async () => {
+      for (const id of ids.split(',')) {
+        const found = topSetOf(await client.fetchQuery(workoutDetailQuery(uid, id)))
+        if (found) return found
       }
-    }
+      return null
+    },
+    enabled: active,
+    // A finished or deleted workout changes the key; keep the old card up
+    // until the new answer is in, instead of flashing the loading state
+    placeholderData: keepPreviousData,
+    // The inner detail fetches already retry; don't multiply attempts
+    retry: false,
+  })
 
-    load(token, ids.split(','))
-    return () => {
-      cancelled = true
-    }
-  }, [token, ids, ready])
-
-  return { topSet, isLoading }
+  return {
+    // A missing highlight is not worth an error on the dashboard; on failure the card is just absent
+    topSet: active ? (query.data ?? null) : null,
+    isLoading: !ready || (active && query.isPending),
+  }
 }

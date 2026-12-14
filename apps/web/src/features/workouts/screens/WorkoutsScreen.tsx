@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, ClipboardList } from 'lucide-react'
 import { Button } from '../../../shared/components/Button'
@@ -8,8 +8,8 @@ import { WorkoutHistoryList } from '../components/WorkoutHistoryList'
 import { ActiveWorkoutModal } from '../components/ActiveWorkoutModal'
 import { WorkoutDetailModal } from '../components/WorkoutDetailModal'
 import { StartWorkoutChoiceModal } from '../components/StartWorkoutChoiceModal'
-import { listRoutines, startWorkoutFromRoutine } from '../services/workoutService'
-import type { RoutineSummary } from '../types'
+import { useRoutines } from '../hooks/useRoutines'
+import { startWorkoutFromRoutine } from '../services/workoutService'
 
 const RECENT_LIMIT = 3
 
@@ -21,22 +21,17 @@ export function WorkoutsScreen() {
     workouts,
     isLoading,
     error,
-    loadWorkouts,
     deleteWorkout,
   } = useWorkoutHistory()
 
   const [showActiveWorkout, setShowActiveWorkout] = useState(false)
   const [resumeWorkoutId, setResumeWorkoutId] = useState<string | null>(null)
   const [viewWorkoutId, setViewWorkoutId] = useState<string | null>(null)
-  const [routines, setRoutines] = useState<RoutineSummary[]>([])
   const [showStartChoice, setShowStartChoice] = useState(false)
   const [isStartingFromRoutine, setIsStartingFromRoutine] = useState(false)
 
-  // Load routines for start-workout choice
-  useEffect(() => {
-    if (!token) return
-    listRoutines(token).then(setRoutines).catch(() => {})
-  }, [token])
+  // Routines for the start-workout choice (shared cache with the routines screen)
+  const { routines } = useRoutines()
 
   const handleStartWorkout = useCallback(() => {
     if (routines.length > 0) {
@@ -76,16 +71,13 @@ export function WorkoutsScreen() {
   const handleWorkoutComplete = useCallback(() => {
     setShowActiveWorkout(false)
     setResumeWorkoutId(null)
-    loadWorkouts()
-    // Refresh routines (usage stats may have changed)
-    if (token) listRoutines(token).then(setRoutines).catch(() => {})
-  }, [loadWorkouts, token])
+    // The active workout refreshes history, stats and routines itself when it closes
+  }, [])
 
   const handleCloseWorkout = useCallback(() => {
     setShowActiveWorkout(false)
     setResumeWorkoutId(null)
-    loadWorkouts()
-  }, [loadWorkouts])
+  }, [])
 
   const handleViewWorkout = useCallback((workoutId: string) => {
     setViewWorkoutId(workoutId)

@@ -1,6 +1,8 @@
 import { useState, useReducer, useCallback } from 'react'
 import { Plus } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/hooks/useAuth'
+import { qk, useQueryScope } from '../../../shared/query'
 import { createRoutine, updateRoutine } from '../services/workoutService'
 import { ExerciseSearchModal } from './ExerciseSearchModal'
 import { CreateExerciseForm } from './CreateExerciseForm'
@@ -163,6 +165,8 @@ function buildInitialState(routine?: Routine | null, initialExercises?: RoutineE
 export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose }: RoutineBuilderModalProps) {
   const { session: authSession } = useAuth()
   const token = authSession?.access_token
+  const client = useQueryClient()
+  const { uid } = useQueryScope()
 
   const [state, dispatch] = useReducer(builderReducer, buildInitialState(routine, initialExercises))
   const [showExerciseSearch, setShowExerciseSearch] = useState(false)
@@ -201,6 +205,7 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
       } else {
         await createRoutine(token, payload)
       }
+      void client.invalidateQueries({ queryKey: qk.routines.all(uid) })
 
       onSave()
     } catch (e) {
@@ -211,7 +216,7 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
     } finally {
       dispatch({ type: 'SET_SAVING', isSaving: false })
     }
-  }, [token, state.name, state.exercises, isEditing, routine, onSave])
+  }, [token, state.name, state.exercises, isEditing, routine, onSave, client, uid])
 
   const handleAddExercise = useCallback((exercise: Exercise) => {
     dispatch({ type: 'ADD_EXERCISE', exercise })

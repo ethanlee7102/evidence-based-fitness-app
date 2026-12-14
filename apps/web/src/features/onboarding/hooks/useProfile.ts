@@ -1,64 +1,58 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { UserProfile } from '@flame-fitness/shared'
-import { useAuth } from '../../auth/hooks'
+import { currentToken, qk, useQueryScope } from '../../../shared/query'
 import { getProfile } from '../services/profileService'
 
-interface ProfileContextType {
-  profile: UserProfile | null
-  loading: boolean
-  error: string | null
-  needsOnboarding: boolean
-  setProfile: (profile: UserProfile | null) => void
-  refetch: () => Promise<void>
-}
-
-export const ProfileContext = createContext<ProfileContextType | undefined>(undefined)
-
+/**
+ * The signed-in user's profile, from the shared query cache.
+ *
+ * Every caller subscribes to the cache itself rather than reading a context
+ * value: a cache write (setProfile after onboarding) is then visible to every
+ * component in the very next render, including the route guard that runs as
+ * the app navigates to the dashboard. Through a context, that guard could see
+ * the old "needs onboarding" value and send the user back to step one.
+ */
 export function useProfile() {
-  const context = useContext(ProfileContext)
-  if (context === undefined) {
-    throw new Error('useProfile must be used within a ProfileProvider')
-  }
-  return context
-}
+  const { uid, enabled, authLoading } = useQueryScope()
+  const client = useQueryClient()
 
-export function useProfileProvider() {
-  const { session } = useAuth()
-  const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const query = useQuery({
+    queryKey: qk.profile(uid),
+    queryFn: async () => getProfile(await currentToken(uid)),
+    enabled,
+  })
 
-  const fetchProfile = useCallback(async () => {
-    if (!session?.access_token) {
-      setProfile(null)
-      setLoading(false)
-      return
-    }
+  const profile = query.data ?? null
+  // Loading only until the first answer: background refetches (focus, token
+  // refresh) must not flip this, or OnboardingRoute would swap the whole app
+  // for its loading screen and unmount whatever was open.
+  const loading = authLoading || (enabled && query.isPending)
 
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await getProfile(session.access_token)
-      setProfile(data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load profile')
-    } finally {
-      setLoading(false)
-    }
-  }, [session?.access_token])
+  /** Replace the cached profile with one the server just returned */
+  const setProfile = useCallback(
+    (next: UserProfile) => {
+      const key = qk.profile(uid)
+      // A focus refetch started earlier would otherwise land afterwards and
+      // put back the pre-onboarding profile
+      void client.cancelQueries({ queryKey: key })
+      client.setQueryData(key, next)
+    },
+    [client, uid],
+  )
 
-  useEffect(() => {
-    fetchProfile()
-  }, [fetchProfile])
-
-  const needsOnboarding = profile !== null && !profile.onboardingCompleted
+  const { refetch: refetchQuery } = query
+  const refetch = useCallback(async () => {
+    await refetchQuery()
+  }, [refetchQuery])
 
   return {
     profile,
     loading,
-    error,
-    needsOnboarding,
+    // Only when there is nothing to show; a failed background refresh keeps the profile
+    error: query.error && !query.data ? query.error.message || 'Failed to load profile' : null,
+    needsOnboarding: profile !== null && !profile.onboardingCompleted,
     setProfile,
-    refetch: fetchProfile,
+    refetch,
   }
 }
