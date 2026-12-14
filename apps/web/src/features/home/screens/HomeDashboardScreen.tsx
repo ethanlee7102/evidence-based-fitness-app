@@ -45,10 +45,8 @@ export function HomeDashboardScreen() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-medium mb-2">
-        Welcome{profile?.displayName ? `, ${profile.displayName}` : ''}!
-      </h1>
-      <p className="text-fg-2 mb-8">Your last 20 sessions at a glance.</p>
+      <h1 className="text-3xl font-medium mb-2">Your training</h1>
+      <p className="text-fg-2 mb-8">Your last 20 sessions</p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatTile label="Recent workouts" value={dash ?? String(stats.count)} />
