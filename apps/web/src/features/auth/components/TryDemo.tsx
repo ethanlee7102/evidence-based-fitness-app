@@ -1,6 +1,4 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks'
+import { useStartDemo } from '../hooks'
 
 /**
  * "Try the live demo" entry: signs in as an anonymous guest and opens the
@@ -8,24 +6,7 @@ import { useAuth } from '../hooks'
  * click away wherever a visitor arrives.
  */
 export function TryDemo() {
-  const navigate = useNavigate()
-  const { signInAsGuest } = useAuth()
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  // Anonymous sign-in has no redirect-on-auth wired into these pages, so
-  // navigate explicitly once the guest session is established.
-  const handleGuest = async () => {
-    setError(null)
-    setLoading(true)
-    try {
-      await signInAsGuest()
-      navigate('/dashboard', { replace: true })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start demo')
-      setLoading(false)
-    }
-  }
+  const { startDemo, loading, error } = useStartDemo()
 
   return (
     <div className="mt-6">
@@ -42,7 +23,7 @@ export function TryDemo() {
       )}
 
       <button
-        onClick={handleGuest}
+        onClick={startDemo}
         disabled={loading}
         className="mt-4 w-full py-2.5 rounded-lg border border-accent/60 text-accent-text font-medium hover:bg-accent/10 disabled:opacity-60 transition-colors"
       >

@@ -1,2 +1,1 @@
-export { FlameVisualization } from './FlameVisualization'
-export { QuickActions } from './QuickActions'
+export { ProductPreview } from './ProductPreview'

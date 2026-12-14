@@ -19,7 +19,7 @@ export function Layout() {
                   to="/dashboard"
                   className="px-3 sm:px-4 py-2 whitespace-nowrap bg-accent hover:bg-accent-hover rounded-lg font-medium transition-colors"
                 >
-                  Log Workout
+                  Open the app
                 </Link>
                 <button
                   onClick={() => signOut()}
@@ -53,7 +53,7 @@ export function Layout() {
 
       <footer className="border-t border-line py-6">
         <div className="max-w-6xl mx-auto px-4 text-center text-fg-3 text-sm">
-          Load Theory - Log workouts, track progress, get AI insights
+          Load Theory · A training log with research-backed answers
         </div>
       </footer>
     </div>
