@@ -147,12 +147,12 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
 
   return (
     <div
-      className={`flex items-center gap-2 py-1.5 px-2 rounded-lg text-sm ${
+      className={`flex items-center gap-1.5 sm:gap-2 py-1.5 px-1 sm:px-2 rounded-lg text-sm ${
         set.completed ? 'bg-green-900/20' : ''
       }`}
     >
       {/* Set number */}
-      <div className="w-8 text-center text-gray-500 font-medium flex-shrink-0">
+      <div className="w-6 sm:w-8 text-center text-gray-500 font-medium flex-shrink-0">
         {setTypeLabel || set.set_number}
       </div>
 
@@ -161,12 +161,12 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
         <button
           type="button"
           onClick={handlePrevTap}
-          className="w-24 text-center text-gray-500 text-xs flex-shrink-0 cursor-pointer hover:text-gray-300 hover:bg-gray-700/30 rounded py-0.5 transition-colors"
+          className="w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0 cursor-pointer hover:text-gray-300 hover:bg-gray-700/30 rounded py-0.5 transition-colors"
         >
           {prevDisplay}
         </button>
       ) : (
-        <div className="w-24 text-center text-gray-500 text-xs flex-shrink-0">
+        <div className="w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0">
           {prevDisplay}
         </div>
       )}
@@ -181,7 +181,7 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           onChange={handleWeightChange}
           onBlur={handleWeightBlur}
           disabled={set.completed}
-          className="w-full bg-gray-700/50 border border-gray-600 rounded px-2 py-1 text-center text-sm
+          className="w-full bg-gray-700/50 border border-gray-600 rounded px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
             focus:outline-none focus:border-flame-500 disabled:opacity-50 disabled:cursor-not-allowed
             [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
@@ -197,14 +197,14 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           onChange={handleRepsChange}
           onBlur={handleRepsBlur}
           disabled={set.completed}
-          className="w-full bg-gray-700/50 border border-gray-600 rounded px-2 py-1 text-center text-sm
+          className="w-full bg-gray-700/50 border border-gray-600 rounded px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
             focus:outline-none focus:border-flame-500 disabled:opacity-50 disabled:cursor-not-allowed
             [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
 
       {/* RPE input */}
-      <div className="w-14 flex-shrink-0">
+      <div className="w-12 sm:w-14 flex-shrink-0">
         <input
           type="number"
           inputMode="decimal"
@@ -214,7 +214,7 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           onChange={handleRpeChange}
           onBlur={handleRpeBlur}
           disabled={set.completed}
-          className="w-full bg-gray-700/50 border border-gray-600 rounded px-1 py-1 text-center text-sm
+          className="w-full bg-gray-700/50 border border-gray-600 rounded px-1 py-1.5 sm:py-1 text-center text-base sm:text-sm
             focus:outline-none focus:border-flame-500 disabled:opacity-50 disabled:cursor-not-allowed
             [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
@@ -254,7 +254,7 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           type="button"
           aria-label="Set options"
           onClick={() => setShowOptions(!showOptions)}
-          className="text-gray-600 hover:text-gray-400 p-0.5"
+          className="text-gray-600 hover:text-gray-400 p-1.5 -m-1"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />

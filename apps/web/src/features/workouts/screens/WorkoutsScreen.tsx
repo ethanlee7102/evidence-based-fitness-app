@@ -114,12 +114,12 @@ export function WorkoutsScreen() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="min-w-0">
           <h1 className="text-3xl font-bold mb-1">Workouts</h1>
           <p className="text-gray-400">Log and view your workout history.</p>
         </div>
-        <Button size="lg" onClick={handleStartWorkout}>
+        <Button size="lg" onClick={handleStartWorkout} className="flex-shrink-0 whitespace-nowrap">
           Start Workout
         </Button>
       </div>
@@ -167,10 +167,10 @@ export function WorkoutsScreen() {
       )}
 
       {/* Quick access tiles */}
-      <div className="grid grid-cols-2 gap-4 mt-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
         <Link
           to="/dashboard/workouts/exercises"
-          className="bg-gray-800/50 border border-gray-700 rounded-xl p-6 hover:bg-gray-800 hover:border-gray-600 transition-colors group aspect-[2/1] flex flex-col items-center justify-center text-center"
+          className="bg-gray-800/50 border border-gray-700 rounded-xl p-6 hover:bg-gray-800 hover:border-gray-600 transition-colors group sm:aspect-[2/1] flex flex-col items-center justify-center text-center"
         >
           <BookOpen className="w-10 h-10 text-flame-400 mb-3 group-hover:text-flame-300 transition-colors" />
           <h3 className="font-semibold text-lg mb-1">Exercise Library</h3>
@@ -179,7 +179,7 @@ export function WorkoutsScreen() {
 
         <Link
           to="/dashboard/workouts/routines"
-          className="bg-gray-800/50 border border-gray-700 rounded-xl p-6 hover:bg-gray-800 hover:border-gray-600 transition-colors group aspect-[2/1] flex flex-col items-center justify-center text-center"
+          className="bg-gray-800/50 border border-gray-700 rounded-xl p-6 hover:bg-gray-800 hover:border-gray-600 transition-colors group sm:aspect-[2/1] flex flex-col items-center justify-center text-center"
         >
           <ClipboardList className="w-10 h-10 text-flame-400 mb-3 group-hover:text-flame-300 transition-colors" />
           <h3 className="font-semibold text-lg mb-1">Routines</h3>

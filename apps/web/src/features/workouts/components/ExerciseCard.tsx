@@ -111,7 +111,7 @@ export function ExerciseCard({
                   e.stopPropagation()
                   setShowRestMenu(!showRestMenu)
                 }}
-                className={`p-1 ${restTimerSeconds != null ? 'text-flame-400' : 'text-gray-500'} hover:text-gray-300`}
+                className={`p-2 ${restTimerSeconds != null ? 'text-flame-400' : 'text-gray-500'} hover:text-gray-300`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
@@ -151,7 +151,7 @@ export function ExerciseCard({
                 e.stopPropagation()
                 setShowMenu(!showMenu)
               }}
-              className="p-1 text-gray-500 hover:text-gray-300"
+              className="p-2 text-gray-500 hover:text-gray-300"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
@@ -221,12 +221,12 @@ export function ExerciseCard({
       {!collapsed && (
         <div className="px-3 pb-3">
           {/* Header row */}
-          <div className="flex items-center gap-2 py-1 text-xs text-gray-500 font-medium">
-            <div className="w-8 text-center">SET</div>
-            <div className="w-24 text-center">PREV</div>
+          <div className="flex items-center gap-1.5 sm:gap-2 py-1 px-1 sm:px-2 text-xs text-gray-500 font-medium">
+            <div className="w-6 sm:w-8 text-center">SET</div>
+            <div className="w-14 sm:w-24 text-center">PREV</div>
             <div className="flex-1 text-center">{weightUnit(units).toUpperCase()}</div>
             <div className="flex-1 text-center">REPS</div>
-            <div className="w-14 text-center">RPE</div>
+            <div className="w-12 sm:w-14 text-center">RPE</div>
             <div className="w-8" /> {/* checkmark space */}
             <div className="w-5" /> {/* menu space */}
           </div>

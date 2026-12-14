@@ -12,7 +12,7 @@ const SEEN_KEY = 'demo-intro-seen'
 export function GuestDemoChrome() {
   const isGuest = useIsGuest()
   const location = useLocation()
-  // The chat screen owns a full-height (h-screen, negative-margin) layout, so an
+  // The chat screen owns a full-height (viewport, negative-margin) layout, so an
   // in-flow banner above it overflows the viewport. Suppress the banner there; the
   // modal below is position:fixed and unaffected.
   const onChat = location.pathname.startsWith('/dashboard/chat')

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ChevronRight, X } from 'lucide-react'
 import { useChat } from '../hooks/useChat'
 import { ChatMessageList } from '../components/ChatMessageList'
@@ -23,28 +23,44 @@ export function ChatScreen() {
     clearError,
   } = useChat()
 
-  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768)
+  // Inline sidebar from lg up (open by default); below lg it is a drawer that
+  // starts closed and closes itself after a pick.
+  const isWide = () => window.matchMedia('(min-width: 1024px)').matches
+  const [sidebarOpen, setSidebarOpen] = useState(isWide)
+  const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
+  const closeIfDrawer = () => {
+    if (!isWide()) setSidebarOpen(false)
+  }
 
+  // Fills the viewport above the phone tab bar; the negative margin cancels
+  // DashboardLayout's padding (p-4 / md:p-6).
   return (
-    <div className="flex h-screen -m-6">
+    <div className="flex h-[calc(100dvh-var(--mobile-nav-h))] -m-4 md:-m-6">
       <SessionSidebar
         sessions={sessions}
         activeSessionId={activeSessionId}
         isOpen={sidebarOpen}
-        onToggle={() => setSidebarOpen((prev) => !prev)}
-        onNewChat={startNewChat}
-        onSelectSession={selectSession}
+        onToggle={toggleSidebar}
+        onNewChat={() => {
+          startNewChat()
+          closeIfDrawer()
+        }}
+        onSelectSession={(id) => {
+          selectSession(id)
+          closeIfDrawer()
+        }}
         onDeleteSession={deleteSession}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-800">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-800">
           {!sidebarOpen && (
             <button
               onClick={() => setSidebarOpen(true)}
-              className="text-gray-400 hover:text-white transition-colors"
+              className="p-2 -m-2 text-gray-400 hover:text-white transition-colors"
               title="Expand sidebar"
+              aria-label="Show conversations"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -69,7 +85,7 @@ export function ChatScreen() {
                   Retry
                 </button>
               )}
-              <button onClick={clearError} className="text-red-400 hover:text-red-300">
+              <button onClick={clearError} aria-label="Dismiss error" className="p-1.5 -m-1.5 text-red-400 hover:text-red-300">
                 <X className="w-4 h-4" />
               </button>
             </div>

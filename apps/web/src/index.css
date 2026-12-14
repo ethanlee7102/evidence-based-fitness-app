@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Height of the phone tab bar (MobileNav), including the iOS home-indicator
+     inset. Layouts subtract it; it is 0 from md up, where the sidebar shows. */
+  --mobile-nav-h: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  :root {
+    --mobile-nav-h: 0px;
+  }
+}
+
 body {
   @apply bg-gray-900 text-gray-100 antialiased;
 }

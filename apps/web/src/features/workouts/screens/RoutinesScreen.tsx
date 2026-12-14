@@ -68,7 +68,7 @@ export function RoutinesScreen() {
     return (
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
-          <button type="button" onClick={() => navigate('/dashboard/workouts')} className="text-gray-400 hover:text-gray-200">
+          <button type="button" onClick={() => navigate('/dashboard/workouts')} aria-label="Back to workouts" className="p-2 -m-2 text-gray-400 hover:text-gray-200">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <h1 className="text-2xl font-bold">Routines</h1>
@@ -82,9 +82,9 @@ export function RoutinesScreen() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={() => navigate('/dashboard/workouts')} className="text-gray-400 hover:text-gray-200">
+      <div className="flex items-center justify-between gap-3 mb-6">
+        <div className="flex items-center gap-3 min-w-0">
+          <button type="button" onClick={() => navigate('/dashboard/workouts')} aria-label="Back to workouts" className="p-2 -m-2 text-gray-400 hover:text-gray-200">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
@@ -95,7 +95,7 @@ export function RoutinesScreen() {
         <button
           type="button"
           onClick={handleNewRoutine}
-          className="flex items-center gap-2 bg-flame-500 hover:bg-flame-600 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors"
+          className="flex items-center gap-2 flex-shrink-0 whitespace-nowrap bg-flame-500 hover:bg-flame-600 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors"
         >
           <Plus className="w-4 h-4" />
           New Routine

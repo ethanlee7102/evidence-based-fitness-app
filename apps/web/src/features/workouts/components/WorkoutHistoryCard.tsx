@@ -70,7 +70,7 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
           {canDelete && (
             <button
               type="button"
-              className="text-gray-500 hover:text-red-400 transition-colors p-1"
+              className="text-gray-500 hover:text-red-400 transition-colors p-2 -m-1"
               aria-label="Delete workout"
               onClick={(e) => {
                 e.stopPropagation()
@@ -89,7 +89,7 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
         </div>
       </div>
 
-      <div className="flex items-center gap-4 text-sm text-gray-400">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-400">
         <div className="flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />

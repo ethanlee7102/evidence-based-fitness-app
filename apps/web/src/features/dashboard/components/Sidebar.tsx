@@ -1,27 +1,13 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
-import { NAV_ITEMS } from '../types'
-import { useAuth, useIsGuest } from '../../auth/hooks'
+import { useDashboardNav } from '../hooks'
 
 interface SidebarProps {
   className?: string
 }
 
 export function Sidebar({ className = '' }: SidebarProps) {
-  const { signOut } = useAuth()
-  const isGuest = useIsGuest()
-  const navigate = useNavigate()
-
-  // Analysis is a v2 (workout-data) surface with no content yet - hide it for
-  // guests so the demo has no visible dead ends.
-  const navItems = isGuest
-    ? NAV_ITEMS.filter((item) => item.path !== '/dashboard/analysis')
-    : NAV_ITEMS
-
-  const handleSignOut = async () => {
-    await signOut()
-    navigate('/')
-  }
+  const { navItems, signOutAndLeave, signOutLabel } = useDashboardNav()
 
   return (
     <aside className={`flex flex-col bg-gray-900 border-r border-gray-800 ${className}`}>
@@ -56,11 +42,11 @@ export function Sidebar({ className = '' }: SidebarProps) {
       <div className="p-4 border-t border-gray-800">
         <button
           type="button"
-          onClick={handleSignOut}
+          onClick={signOutAndLeave}
           className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition-colors"
         >
           <LogOut className="w-5 h-5" />
-          <span>{isGuest ? 'Exit Demo' : 'Sign Out'}</span>
+          <span>{signOutLabel}</span>
         </button>
       </div>
     </aside>
