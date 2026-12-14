@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Load Theory: tab icon only (the logo is the wordmark). Page colour + accent. -->
+  <!-- Load Theory tab icon: "LT" monogram (the logo itself is the wordmark). -->
   <rect width="32" height="32" rx="7" fill="#0e0e10"/>
-  <path d="M10 7h4v14h8v4H10z" fill="#2d5fcc"/>
+  <g fill="#6e9bff">
+    <path d="M5 8h3.5v12.5H14V24H5z"/>
+    <path d="M15.5 8H27v3.5h-4V24h-3.5V11.5h-4z"/>
+  </g>
 </svg>

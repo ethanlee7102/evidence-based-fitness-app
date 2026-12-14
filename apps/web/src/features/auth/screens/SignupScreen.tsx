@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { SignupForm } from '../components'
+import { SignupForm, TryDemo } from '../components'
 
 export function SignupScreen() {
   const [successEmail, setSuccessEmail] = useState<string | null>(null)
@@ -30,6 +30,8 @@ export function SignupScreen() {
       <h1 className="text-3xl font-medium text-center mb-8">Create Account</h1>
 
       <SignupForm onSuccess={setSuccessEmail} />
+
+      <TryDemo />
 
       <p className="text-center text-fg-2 mt-6">
         Already have an account?{' '}
