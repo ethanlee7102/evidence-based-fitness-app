@@ -1,39 +1,49 @@
 /**
  * Load Theory's signature detail: one barbell sleeve loaded with the plates
- * for a given weight, in competition colours. Shown only next to a
+ * for a given weight, in the lifter's own unit system. Shown only next to a
  * featured barbell weight, such as a top set.
  */
 
-import { BAR_KG, PLATES, platesPerSide } from '../utils/plates'
+import { loadout } from '../utils/plates'
 
 interface PlateDiagramProps {
   totalKg: number
+  units?: 'metric' | 'imperial'
+  /** sm sits inline beside a figure; lg is the featured object of a card */
+  size?: 'sm' | 'lg'
   className?: string
 }
 
-export function PlateDiagram({ totalKg, className = '' }: PlateDiagramProps) {
-  const plates = platesPerSide(totalKg)
-  if (!plates || plates.length === 0) return null
+const SIZES = {
+  sm: { box: 'h-8', scale: 1, end: 'h-1 w-3', collar: 'h-3 w-1', sleeve: 'h-1.5 w-2' },
+  lg: { box: 'h-20', scale: 2.5, end: 'h-2 w-8', collar: 'h-7 w-2', sleeve: 'h-3 w-5' },
+} as const
 
-  const label = `${totalKg} kg: ${plates.join(' + ')} kg per side on a ${BAR_KG} kg bar`
+export function PlateDiagram({ totalKg, units = 'metric', size = 'sm', className = '' }: PlateDiagramProps) {
+  const sz = SIZES[size]
+  const load = loadout(totalKg, units)
+  if (!load) return null
+  const { system, total, plates } = load
+
+  const label = `${total} ${system.unit}: ${plates.join(' + ')} ${system.unit} per side on a ${system.bar} ${system.unit} bar`
 
   return (
-    <div className={`flex items-center h-8 ${className}`} role="img" aria-label={label}>
+    <div className={`flex items-center ${sz.box} ${className}`} role="img" aria-label={label}>
       {/* bar end and collar */}
-      <div className="h-1 w-3 bg-fg-3 rounded-l-sm" />
-      <div className="h-3 w-1 bg-fg-2 rounded-sm mr-px" />
-      {plates.map((kg, i) => {
-        const p = PLATES.find((x) => x.kg === kg)!
+      <div className={`${sz.end} bg-fg-3 rounded-l-sm`} />
+      <div className={`${sz.collar} bg-fg-2 rounded-sm mr-px`} />
+      {plates.map((w, i) => {
+        const p = system.plates.find((x) => x.weight === w)!
         return (
           <div
             key={i}
             className={`${p.color} rounded-[1px] mr-px`}
-            style={{ height: `${p.height}%`, width: p.width }}
+            style={{ height: `${p.height}%`, width: p.width * sz.scale }}
           />
         )
       })}
       {/* sleeve end */}
-      <div className="h-1.5 w-2 bg-fg-3 rounded-r-sm" />
+      <div className={`${sz.sleeve} bg-fg-3 rounded-r-sm`} />
     </div>
   )
 }

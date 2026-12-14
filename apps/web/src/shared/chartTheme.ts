@@ -10,6 +10,8 @@ export const chartTheme = {
   label: '#a1a1a6', // fg-2
   tooltipBg: '#1d1d20', // raised
   series: '#6e9bff', // accent-text: the one series that matters
+  seriesMuted: 'rgba(237, 237, 237, 0.16)', // fg at low alpha: context bars beside the series
+  cursor: 'rgba(237, 237, 237, 0.04)', // hover band behind a bar
   fontMono: '"Geist Mono Variable", ui-monospace, monospace',
   plates: {
     red: '#d9483b',
