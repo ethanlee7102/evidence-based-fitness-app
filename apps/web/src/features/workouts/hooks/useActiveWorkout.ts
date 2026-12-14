@@ -216,6 +216,26 @@ function reducer(state: ActiveWorkoutState, action: Action): ActiveWorkoutState 
 
 // --- Hook ---
 
+/**
+ * Requests that change the workout on the server and haven't settled yet, so
+ * closing the workout can wait for all of them before refreshing other screens.
+ */
+function createRequestTracker() {
+  const inFlight = new Set<Promise<unknown>>()
+  return {
+    /** Returns the same promise; callers await it and see its errors as before */
+    track<T>(p: Promise<T>): Promise<T> {
+      inFlight.add(p)
+      const done = () => {
+        inFlight.delete(p)
+      }
+      p.then(done, done)
+      return p
+    },
+    settled: () => Promise.allSettled([...inFlight]),
+  }
+}
+
 export function useActiveWorkout(resumeWorkoutId: string | null) {
   const { session: authSession } = useAuth()
   const token = authSession?.access_token
@@ -223,6 +243,8 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
   const [state, dispatch] = useReducer(reducer, initialState)
   const debounceTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
   const initRef = useRef(false)
+  // Every server write below goes through requests.current.track(...)
+  const requests = useRef(createRequestTracker())
 
   const client = useQueryClient()
   const { uid } = useQueryScope()
@@ -240,7 +262,7 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
         if (resumeWorkoutId) {
           workout = await getWorkout(token, resumeWorkoutId)
         } else {
-          workout = await startWorkout(token)
+          workout = await requests.current.track(startWorkout(token))
         }
         dispatch({ type: 'SET_WORKOUT', workout })
 
@@ -276,19 +298,19 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
       dispatch({ type: 'ADD_EXERCISE_PENDING', placeholderId, exercise, sortOrder })
 
       try {
-        const result = await addExerciseToWorkout(
+        const result = await requests.current.track(addExerciseToWorkout(
           token,
           state.workout.id,
           exercise.id,
           sortOrder,
-        )
+        ))
 
         const weId = (result as { id: string }).id
 
         // Auto-create first set
-        const firstSet = await addSetApi(token, state.workout.id, weId, {
+        const firstSet = await requests.current.track(addSetApi(token, state.workout.id, weId, {
           set_number: 1,
-        })
+        }))
 
         // Replace placeholder with real data
         const we: WorkoutExercise = {
@@ -330,7 +352,7 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
       dispatch({ type: 'REMOVE_EXERCISE', workoutExerciseId })
 
       try {
-        await removeExerciseFromWorkout(token, state.workout.id, workoutExerciseId)
+        await requests.current.track(removeExerciseFromWorkout(token, state.workout.id, workoutExerciseId))
       } catch (e) {
         console.error('Failed to remove exercise:', e)
         // Re-fetch workout on error
@@ -362,14 +384,14 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
       dispatch({ type: 'REORDER_EXERCISES', order })
 
       try {
-        await reorderExercisesApi(
+        await requests.current.track(reorderExercisesApi(
           token,
           state.workout.id,
           order.map((o) => ({
             workout_exercise_id: o.id,
             sort_order: o.sort_order,
           })),
-        )
+        ))
       } catch (e) {
         console.error('Failed to reorder:', e)
       }
@@ -388,9 +410,9 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
       const setNumber = we.sets.length + 1
 
       try {
-        const newSet = await addSetApi(token, state.workout.id, workoutExerciseId, {
+        const newSet = await requests.current.track(addSetApi(token, state.workout.id, workoutExerciseId, {
           set_number: setNumber,
-        })
+        }))
         dispatch({ type: 'ADD_SET', workoutExerciseId, set: newSet })
       } catch (e) {
         dispatch({
@@ -436,28 +458,25 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
   // Track pending updates so we can flush on unmount
   const pendingUpdates = useRef<Map<string, Partial<WorkoutSet>>>(new Map())
 
-  // Set syncs still on their way to the server, so closing can wait for them
-  const inFlight = useRef<Set<Promise<void>>>(new Set())
   const runSync = useCallback((setId: string, updates: Partial<WorkoutSet>) => {
-    const p = syncRef.current(setId, updates).finally(() => inFlight.current.delete(p))
-    inFlight.current.add(p)
+    void requests.current.track(syncRef.current(setId, updates))
   }, [])
 
   // On close (finished, left in progress, or navigated away): send any edits
-  // still waiting on their debounce, wait for every set sync to land, then
+  // still waiting on their debounce, wait for every server write to land, then
   // refresh history, exercise stats and routine usage, so those screens never
   // cache the pre-edit numbers. Unmount-only on purpose: tied to the token, a
   // token refresh used to run this mid-workout and then never register it again.
   useEffect(() => {
     const timers = debounceTimers.current
     const pending = pendingUpdates.current
-    const syncing = inFlight.current
+    const tracker = requests.current
     return () => {
       timers.forEach((timer) => clearTimeout(timer))
       timers.clear()
       pending.forEach((updates, setId) => runSync(setId, updates))
       pending.clear()
-      void Promise.allSettled([...syncing]).then(() => invalidateTraining(client, uid))
+      void tracker.settled().then(() => invalidateTraining(client, uid))
     }
   }, [runSync, client, uid])
 
@@ -500,7 +519,7 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
       dispatch({ type: 'DELETE_SET', workoutExerciseId, setId })
 
       try {
-        await deleteSetApi(token, state.workout.id, setId)
+        await requests.current.track(deleteSetApi(token, state.workout.id, setId))
       } catch (e) {
         console.error('Failed to delete set:', e)
       }
@@ -515,7 +534,7 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
 
       try {
         dispatch({ type: 'SET_SAVING', saving: true })
-        const result = await finishWorkout(token, state.workout.id, data)
+        const result = await requests.current.track(finishWorkout(token, state.workout.id, data))
         dispatch({ type: 'FINISH', workout: result })
         return result
       } catch (e) {
@@ -539,7 +558,7 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
       dispatch({ type: 'UPDATE_EXERCISE', workoutExerciseId, updates })
 
       try {
-        await updateWorkoutExercise(token, state.workout.id, workoutExerciseId, updates)
+        await requests.current.track(updateWorkoutExercise(token, state.workout.id, workoutExerciseId, updates))
       } catch (e) {
         console.error('Failed to update exercise:', e)
       }
