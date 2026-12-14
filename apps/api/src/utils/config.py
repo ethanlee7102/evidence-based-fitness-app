@@ -26,7 +26,7 @@ class Config:
     # small talk included: each one makes paid calls (the gate, and the rewrite +
     # embedding that start alongside it).
     # Global daily ceiling: the hard cap on the bill. Worst case per day is about
-    # this many chats x the cost of one (see apps/api/results/COST-LIMITS.md).
+    # this many chats x the cost of one (see context/COST-LIMITS.md).
     DEMO_DAILY_CHAT_CEILING: int = int(os.getenv("DEMO_DAILY_CHAT_CEILING", "100"))
     # Per-account daily cap (DB-backed, so it survives restarts and is shared by
     # all instances). Anonymous accounts can be rotated: the IP cap and the global
