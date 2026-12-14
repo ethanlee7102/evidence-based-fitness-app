@@ -81,7 +81,7 @@ EXHAUSTED` and `PROVIDER API KEY REJECTED`, both CRITICAL. They are logged even 
 fallback writer still answers (e.g. Anthropic out of credit, Gemini covering), so a
 silent switch to the fallback doesn't go unnoticed.
 
-## To check at deploy time (needs the real host)
+## To check at deploy time (needs the real host; see also PREDEPLOY-WORKSTREAM-A.md "Before deploying")
 
 - The visitor's IP is read from `X-Forwarded-For`, `TRUSTED_PROXY_HOPS` entries from the
   right (default 1 = App Runner). To confirm it after deploying: temporarily set

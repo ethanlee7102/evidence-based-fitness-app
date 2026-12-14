@@ -2,9 +2,10 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies for OpenCV
-RUN apt-get update && apt-get install -y \
-    libgl1-mesa-glx \
+# System library for opencv-python-headless (pulled in by docling's OCR, ingest only).
+# libgl1-mesa-glx (for the removed video feature's full OpenCV) is gone: it no longer
+# exists in Debian bookworm, which python:3.11-slim is built on.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 

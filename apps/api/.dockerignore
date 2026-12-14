@@ -1,0 +1,20 @@
+# Keep secrets and local state out of the image (`COPY . .` copies the build context).
+.env
+.env.*
+!.env.example
+.envrc
+.venv
+venv
+venv-*
+venv.bak*
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+# Not needed to serve requests.
+tests
+results
+papers
+data
+scripts

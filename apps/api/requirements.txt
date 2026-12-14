@@ -1,17 +1,28 @@
-# Web framework
-fastapi>=0.111.0
+# Web framework. Floors raised 2026-12-13 (pip-audit, pre-deploy security pass): each is
+# the first release without the known advisories, or (fastapi/starlette) the tested pair.
+# No lock file yet: majors are capped so a release can't silently break the tested pair
+# (a lock for the Docker image is part of the slim serve image, pre-deploy).
+fastapi>=0.168.0
+starlette>=1.10.0,<2
 uvicorn[standard]>=0.30.0
-python-multipart>=0.0.9
 
 # Database
 supabase>=2.5.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
 
 # HTTP client
 httpx>=0.27.0
+# Transitive (httpx / supabase / requests), floored past known advisories.
+urllib3>=2.8.0
+requests>=2.33.0
+anyio>=4.14.2
+h2>=4.4.1
+certifi>=2026.10.18
+idna>=3.15
 
 # Auth - local ES256 JWT verification against Supabase's JWKS
-pyjwt[crypto]>=2.8.0
+pyjwt[crypto]>=2.15.0,<3
+cryptography>=50.0.0
 
 # Rate limiting (public-demo abuse control - per-IP throttle on the chat endpoint)
 limits>=3.0

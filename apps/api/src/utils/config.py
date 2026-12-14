@@ -44,6 +44,11 @@ class Config:
     # socket peer and ignore the header).
     TRUSTED_PROXY_HOPS: int = int(os.getenv("TRUSTED_PROXY_HOPS", "1"))
 
+    # Interactive API docs (/docs, /redoc, /openapi.json). Off unless
+    # API_DOCS_ENABLED=true (set in the local .env for development): a production deploy
+    # that forgets the variable doesn't publish a map of its endpoints.
+    API_DOCS_ENABLED: bool = os.getenv("API_DOCS_ENABLED", "false").strip().lower() == "true"
+
     @staticmethod
     def cors_origins() -> list[str]:
         return [
