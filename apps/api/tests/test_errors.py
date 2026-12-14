@@ -11,7 +11,12 @@ from pydantic import BaseModel, Field
 
 from src.api.errors import chat_failure_code, register_error_handlers
 from src.core.provider_errors import (
-    ProviderError, alert_if_account_problem, classify, failure_kind, http_error)
+    ProviderError,
+    alert_if_account_problem,
+    classify,
+    failure_kind,
+    http_error,
+)
 
 ORIGIN = "http://localhost:5173"
 
