@@ -90,15 +90,15 @@ export function StepPhysicalStats({ formData, updateFormData }: StepPhysicalStat
     <div className="space-y-6">
       {/* Units toggle */}
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-2">Units</label>
-        <div className="flex rounded-lg overflow-hidden border border-gray-700">
+        <label className="block text-sm font-medium text-fg-2 mb-2">Units</label>
+        <div className="flex rounded-lg overflow-hidden border border-line">
           <button
             type="button"
             onClick={() => handleUnitsChange('imperial')}
             className={`flex-1 py-3 text-center transition-colors ${
               isImperial
-                ? 'bg-flame-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                ? 'bg-accent text-white'
+                : 'bg-raised text-fg-2 hover:bg-raised-2'
             }`}
           >
             Imperial (ft, lbs)
@@ -108,8 +108,8 @@ export function StepPhysicalStats({ formData, updateFormData }: StepPhysicalStat
             onClick={() => handleUnitsChange('metric')}
             className={`flex-1 py-3 text-center transition-colors ${
               !isImperial
-                ? 'bg-flame-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                ? 'bg-accent text-white'
+                : 'bg-raised text-fg-2 hover:bg-raised-2'
             }`}
           >
             Metric (cm, kg)
@@ -119,8 +119,8 @@ export function StepPhysicalStats({ formData, updateFormData }: StepPhysicalStat
 
       {/* Height */}
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-1">
-          Height <span className="text-flame-400">*</span>
+        <label className="block text-sm font-medium text-fg-2 mb-1">
+          Height <span className="text-accent-text">*</span>
         </label>
         {isImperial ? (
           <div className="flex gap-3">
@@ -135,9 +135,9 @@ export function StepPhysicalStats({ formData, updateFormData }: StepPhysicalStat
                   placeholder="5"
                   min="0"
                   max="8"
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors pr-12"
+                  className="w-full px-4 py-3 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors pr-12"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">ft</span>
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-3">ft</span>
               </div>
             </div>
             <div className="flex-1">
@@ -151,9 +151,9 @@ export function StepPhysicalStats({ formData, updateFormData }: StepPhysicalStat
                   placeholder="10"
                   min="0"
                   max="11"
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors pr-12"
+                  className="w-full px-4 py-3 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors pr-12"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">in</span>
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-3">in</span>
               </div>
             </div>
           </div>
@@ -168,17 +168,17 @@ export function StepPhysicalStats({ formData, updateFormData }: StepPhysicalStat
               placeholder="175"
               min="50"
               max="250"
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors pr-12"
+              className="w-full px-4 py-3 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors pr-12"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">cm</span>
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-3">cm</span>
           </div>
         )}
       </div>
 
       {/* Weight */}
       <div>
-        <label htmlFor="weight" className="block text-sm font-medium text-gray-300 mb-1">
-          Weight <span className="text-flame-400">*</span>
+        <label htmlFor="weight" className="block text-sm font-medium text-fg-2 mb-1">
+          Weight <span className="text-accent-text">*</span>
         </label>
         <div className="relative">
           <input
@@ -192,9 +192,9 @@ export function StepPhysicalStats({ formData, updateFormData }: StepPhysicalStat
             min="20"
             max={isImperial ? 700 : 300}
             step="0.1"
-            className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors pr-12"
+            className="w-full px-4 py-3 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors pr-12"
           />
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-3">
             {isImperial ? 'lbs' : 'kg'}
           </span>
         </div>

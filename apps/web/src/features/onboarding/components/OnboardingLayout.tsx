@@ -17,25 +17,25 @@ export function OnboardingLayout({ currentStep, children }: OnboardingLayoutProp
             <div
               key={step.title}
               className={`flex-1 text-center text-xs ${
-                index <= currentStep ? 'text-flame-400' : 'text-gray-500'
+                index <= currentStep ? 'text-accent-text' : 'text-fg-3'
               }`}
             >
               {step.title}
             </div>
           ))}
         </div>
-        <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
+        <div className="h-2 bg-raised-2 rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-flame-600 to-flame-400 transition-all duration-300"
-            style={{ width: `${((currentStep + 1) / ONBOARDING_STEPS.length) * 100}%` }}
+            className="h-full w-full origin-left bg-accent transition-transform duration-300"
+            style={{ transform: `scaleX(${(currentStep + 1) / ONBOARDING_STEPS.length})` }}
           />
         </div>
       </div>
 
       {/* Step header */}
       <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold mb-2">{stepInfo.title}</h1>
-        <p className="text-gray-400">{stepInfo.description}</p>
+        <h1 className="text-2xl font-medium mb-2">{stepInfo.title}</h1>
+        <p className="text-fg-2">{stepInfo.description}</p>
       </div>
 
       {/* Step content */}

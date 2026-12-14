@@ -1,4 +1,9 @@
 /** @type {import('tailwindcss').Config} */
+
+// Design tokens. Values live as CSS variables in src/index.css (RGB channels,
+// so opacity modifiers like bg-accent/20 work); components use only these roles.
+const rgb = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 export default {
   content: [
     "./index.html",
@@ -7,27 +12,56 @@ export default {
   theme: {
     extend: {
       colors: {
-        flame: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          200: '#fed7aa',
-          300: '#fdba74',
-          400: '#fb923c',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
-          800: '#9a3412',
-          900: '#7c2d12',
+        // Neutral surfaces, darkest to lightest
+        sunken: rgb('sunken'), // sidebars, tab bar
+        canvas: rgb('canvas'), // page background
+        surface: rgb('surface'), // cards, dialogs
+        raised: rgb('raised'), // inputs, active rows, hover on cards
+        'raised-2': rgb('raised-2'), // hover on raised controls
+        // Text roles
+        fg: rgb('fg'), // primary
+        'fg-2': rgb('fg-2'), // secondary
+        'fg-3': rgb('fg-3'), // muted: meta, captions, placeholders
+        // Hairlines: primary text at low opacity
+        line: 'rgb(var(--fg) / 0.08)',
+        'line-strong': 'rgb(var(--fg) / 0.14)',
+        // The one accent. DEFAULT is a fill (white text on it passes 4.5:1);
+        // -text is the lighter shade for accent-coloured text on dark surfaces.
+        accent: {
+          DEFAULT: rgb('accent'),
+          hover: rgb('accent-hover'),
+          text: rgb('accent-text'),
+          'text-hover': rgb('accent-text-hover'),
+        },
+        // Meaning only
+        positive: rgb('positive'),
+        negative: rgb('negative'),
+        warning: rgb('warning'),
+        // Competition-plate colours, for charts and categories only (not chrome)
+        plate: {
+          red: rgb('plate-red'),
+          blue: rgb('plate-blue'),
+          yellow: rgb('plate-yellow'),
+          green: rgb('plate-green'),
         },
       },
-      animation: {
-        'flame-flicker': 'flicker 0.5s ease-in-out infinite alternate',
+      fontFamily: {
+        sans: ['"Instrument Sans Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
-      keyframes: {
-        flicker: {
-          '0%': { opacity: '1', transform: 'scale(1)' },
-          '100%': { opacity: '0.8', transform: 'scale(1.02)' },
-        },
+      fontSize: {
+        // Page titles: 32px (Tailwind's default 3xl is 30px)
+        '3xl': ['2rem', { lineHeight: '1.15' }],
+      },
+      boxShadow: {
+        // Dark theme: depth comes from surface steps; only floating layers get a shadow.
+        overlay: '0 16px 48px rgb(0 0 0 / 0.45)',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+      transitionDuration: {
+        DEFAULT: '150ms',
       },
     },
   },

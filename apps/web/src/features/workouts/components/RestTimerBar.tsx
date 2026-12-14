@@ -44,18 +44,18 @@ export function RestTimerBar({
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-[55] bg-gray-800 border-t border-gray-700 px-4 py-3 flex items-center justify-between ${
+      className={`fixed bottom-0 left-0 right-0 z-[55] bg-raised border-t border-line px-4 py-3 flex items-center justify-between ${
         isAlmostDone ? 'animate-pulse' : ''
       }`}
     >
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-gray-400 truncate">Rest &mdash; {exerciseName}</p>
-        <p className="text-2xl font-mono font-bold">{display}</p>
+        <p className="text-xs text-fg-2 truncate">Rest &mdash; {exerciseName}</p>
+        <p className="text-2xl font-mono font-medium">{display}</p>
       </div>
       <button
         type="button"
         onClick={onSkip}
-        className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
+        className="px-4 py-2 text-sm font-medium text-fg-2 hover:text-fg bg-raised hover:bg-raised-2 rounded-lg transition-colors"
       >
         Skip
       </button>

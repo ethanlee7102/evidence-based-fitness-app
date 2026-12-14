@@ -27,7 +27,7 @@ export function WorkoutHistoryList({
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-semibold text-gray-300">Workout History</h2>
+      <h2 className="text-lg font-semibold text-fg-2">Workout History</h2>
       {workouts.map((workout) => (
         <WorkoutHistoryCard
           key={workout.id}

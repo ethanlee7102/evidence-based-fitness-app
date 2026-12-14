@@ -12,17 +12,21 @@
     "clean": "rm -rf dist node_modules"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/instrument-sans": "5.3.1",
     "@supabase/supabase-js": "^2.45.0",
+    "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^0.563.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "^6.26.0",
+    "react-router-dom": "^6.30.6",
     "recharts": "^3.8.1",
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.8.0",
+    "@tanstack/react-query-devtools": "^5.108.7",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",

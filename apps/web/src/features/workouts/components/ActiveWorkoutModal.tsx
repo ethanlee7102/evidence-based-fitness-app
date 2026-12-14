@@ -104,17 +104,17 @@ export function ActiveWorkoutModal({
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-flame-500" />
+      <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
       </div>
     )
   }
 
   if (!workout) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-900 flex items-center justify-center">
+      <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-400 mb-4">Failed to start workout</p>
+          <p className="text-negative mb-4">Failed to start workout</p>
           <Button onClick={onClose}>Go Back</Button>
         </div>
       </div>
@@ -123,13 +123,13 @@ export function ActiveWorkoutModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 bg-gray-900 flex flex-col">
+      <div className="fixed inset-0 z-50 bg-canvas flex flex-col">
         {/* Top bar */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700">
+        <div className="flex items-center justify-between p-4 border-b border-line">
           <button
             type="button"
             onClick={handleDiscard}
-            className="text-gray-400 hover:text-gray-200 text-sm"
+            className="text-fg-2 hover:text-fg text-sm"
           >
             Close
           </button>
@@ -147,12 +147,12 @@ export function ActiveWorkoutModal({
 
         {/* Error banner */}
         {error && (
-          <div className="mx-4 mt-2 bg-red-900/30 border border-red-700 rounded-lg p-2 text-sm text-red-300 flex items-center justify-between">
+          <div className="mx-4 mt-2 bg-negative/10 border border-negative/40 rounded-lg p-2 text-sm text-negative flex items-center justify-between">
             <span>{error}</span>
             <button
               type="button"
               onClick={clearError}
-              className="text-red-400 hover:text-red-300 ml-2"
+              className="text-negative hover:text-fg ml-2"
             >
               &times;
             </button>
@@ -163,7 +163,7 @@ export function ActiveWorkoutModal({
         <div className={`flex-1 overflow-y-auto p-4 space-y-3 max-w-2xl mx-auto w-full ${restTimer ? 'pb-24' : ''}`}>
           {workout.exercises.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-gray-500 mb-4">
+              <p className="text-fg-3 mb-4">
                 No exercises yet. Add one to get started.
               </p>
             </div>
@@ -173,40 +173,40 @@ export function ActiveWorkoutModal({
                 // Skeleton card while exercise is being added — matches ExerciseCard layout
                 <div
                   key={we.id}
-                  className="bg-gray-800/50 border border-gray-700 rounded-xl overflow-hidden animate-pulse"
+                  className="bg-surface border border-line rounded-xl overflow-hidden animate-pulse"
                 >
                   <div className="flex items-center justify-between p-3">
                     <div className="flex-1 min-w-0">
-                      <div className="h-5 w-36 bg-gray-700 rounded" />
-                      <div className="h-4 w-24 bg-gray-700/60 rounded mt-0.5" />
+                      <div className="h-5 w-36 bg-raised-2 rounded-md" />
+                      <div className="h-4 w-24 bg-raised rounded-md mt-0.5" />
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      <div className="h-4 w-14 bg-gray-700/50 rounded" />
-                      <div className="h-6 w-6 bg-gray-700/40 rounded" />
-                      <div className="h-7 w-7 bg-gray-700/40 rounded" />
-                      <div className="h-5 w-5 bg-gray-700/40 rounded" />
+                      <div className="h-4 w-14 bg-raised rounded-md" />
+                      <div className="h-6 w-6 bg-raised rounded-md" />
+                      <div className="h-7 w-7 bg-raised rounded-md" />
+                      <div className="h-5 w-5 bg-raised rounded-md" />
                     </div>
                   </div>
                   <div className="px-3 pb-3">
-                    <div className="flex items-center gap-2 py-1">
-                      <div className="w-8 h-4 bg-gray-700/40 rounded" />
-                      <div className="w-24 h-4 bg-gray-700/40 rounded" />
-                      <div className="flex-1 h-4 bg-gray-700/40 rounded" />
-                      <div className="flex-1 h-4 bg-gray-700/40 rounded" />
-                      <div className="w-14 h-4 bg-gray-700/40 rounded" />
+                    <div className="flex items-center gap-1.5 sm:gap-2 py-1 px-1 sm:px-2">
+                      <div className="w-6 sm:w-8 h-4 bg-raised rounded-md" />
+                      <div className="hidden min-[360px]:block w-14 sm:w-24 h-4 bg-raised rounded-md" />
+                      <div className="flex-1 h-4 bg-raised rounded-md" />
+                      <div className="flex-1 h-4 bg-raised rounded-md" />
+                      <div className="w-12 sm:w-14 h-4 bg-raised rounded-md" />
                       <div className="w-8 h-4" />
                       <div className="w-5 h-4" />
                     </div>
-                    <div className="flex items-center gap-2 py-1.5 px-2">
-                      <div className="w-8 h-7 bg-gray-700/30 rounded" />
-                      <div className="w-24 h-7 bg-gray-700/30 rounded" />
-                      <div className="flex-1 h-7 bg-gray-700/30 rounded" />
-                      <div className="flex-1 h-7 bg-gray-700/30 rounded" />
-                      <div className="w-14 h-7 bg-gray-700/30 rounded" />
-                      <div className="w-8 h-8 bg-gray-700/30 rounded" />
+                    <div className="flex items-center gap-1.5 sm:gap-2 py-1.5 px-1 sm:px-2">
+                      <div className="w-6 sm:w-8 h-7 bg-raised rounded-md" />
+                      <div className="hidden min-[360px]:block w-14 sm:w-24 h-7 bg-raised rounded-md" />
+                      <div className="flex-1 h-7 bg-raised rounded-md" />
+                      <div className="flex-1 h-7 bg-raised rounded-md" />
+                      <div className="w-12 sm:w-14 h-7 bg-raised rounded-md" />
+                      <div className="w-8 h-8 bg-raised rounded-md" />
                       <div className="w-5 h-4" />
                     </div>
-                    <div className="h-8 mt-2 bg-gray-700/20 rounded-lg" />
+                    <div className="h-8 mt-2 bg-raised rounded-lg" />
                   </div>
                 </div>
               ) : (
@@ -231,8 +231,8 @@ export function ActiveWorkoutModal({
           <button
             type="button"
             onClick={() => setShowExerciseSearch(true)}
-            className="w-full py-3 border-2 border-dashed border-gray-700 rounded-xl text-gray-400
-              hover:border-flame-600 hover:text-flame-400 transition-colors text-sm font-medium"
+            className="w-full py-3 border-2 border-dashed border-line rounded-xl text-fg-2
+              hover:border-accent hover:text-accent-text-hover transition-colors text-sm font-medium"
           >
             + Add Exercise
           </button>

@@ -10,6 +10,7 @@ import { ChatScreen } from '../features/chat'
 import { ProfileScreen } from '../features/profile'
 import { ProtectedRoute } from './ProtectedRoute'
 import { OnboardingRoute } from './OnboardingRoute'
+import { SignedOutRoute } from './SignedOutRoute'
 
 export function AppRouter() {
   return (
@@ -17,8 +18,22 @@ export function AppRouter() {
       {/* Public routes with Layout */}
       <Route path="/" element={<Layout />}>
         <Route index element={<HomeScreen />} />
-        <Route path="login" element={<LoginScreen />} />
-        <Route path="signup" element={<SignupScreen />} />
+        <Route
+          path="login"
+          element={
+            <SignedOutRoute>
+              <LoginScreen />
+            </SignedOutRoute>
+          }
+        />
+        <Route
+          path="signup"
+          element={
+            <SignedOutRoute>
+              <SignupScreen />
+            </SignedOutRoute>
+          }
+        />
         <Route
           path="onboarding"
           element={

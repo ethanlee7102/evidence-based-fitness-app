@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/hooks'
-import { Loading } from '../shared/components'
+import { RouteLoading } from './RouteLoading'
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -11,11 +11,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const location = useLocation()
 
   if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Loading />
-      </div>
-    )
+    return <RouteLoading />
   }
 
   if (!user) {

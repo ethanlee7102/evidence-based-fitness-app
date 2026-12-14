@@ -13,9 +13,9 @@ export function Loading({ text, size = 'md' }: LoadingProps) {
   return (
     <div className="text-center">
       <div
-        className={`${sizes[size]} border-flame-500 border-t-transparent rounded-full animate-spin mx-auto mb-4`}
+        className={`${sizes[size]} border-accent border-t-transparent rounded-full animate-spin mx-auto mb-4`}
       />
-      {text && <p className="text-gray-400">{text}</p>}
+      {text && <p className="text-fg-2">{text}</p>}
     </div>
   )
 }

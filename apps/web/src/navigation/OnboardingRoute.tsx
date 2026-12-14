@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/hooks'
 import { useProfile } from '../features/onboarding/hooks'
-import { Loading } from '../shared/components'
+import { RouteLoading } from './RouteLoading'
 
 interface OnboardingRouteProps {
   children: React.ReactNode
@@ -18,11 +18,7 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
 
   // Still checking auth or profile
   if (authLoading || profileLoading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Loading />
-      </div>
-    )
+    return <RouteLoading />
   }
 
   // Not authenticated - let ProtectedRoute handle this
@@ -45,10 +41,10 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
   if (error) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-        <p className="text-gray-400">We couldn't load your profile.</p>
+        <p className="text-fg-2">We couldn't load your profile.</p>
         <button
           onClick={() => refetch()}
-          className="px-4 py-2 rounded-lg bg-flame-600 hover:bg-flame-500 font-medium transition-colors"
+          className="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover font-medium transition-colors"
         >
           Retry
         </button>
@@ -57,9 +53,5 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
   }
 
   // Default: show loading while we figure things out
-  return (
-    <div className="min-h-[60vh] flex items-center justify-center">
-      <Loading />
-    </div>
-  )
+  return <RouteLoading />
 }

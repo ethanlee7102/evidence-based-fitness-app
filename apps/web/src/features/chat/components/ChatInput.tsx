@@ -43,7 +43,7 @@ export function ChatInput({ onSend, isSending }: ChatInputProps) {
   )
 
   return (
-    <div className="border-t border-gray-800 px-4 py-3">
+    <div className="border-t border-line px-4 py-3">
       <div className="flex items-end gap-2 max-w-3xl mx-auto">
         <textarea
           ref={textareaRef}
@@ -52,12 +52,12 @@ export function ChatInput({ onSend, isSending }: ChatInputProps) {
           disabled={isSending}
           placeholder={isSending ? 'Thinking...' : 'Ask about exercise science...'}
           rows={1}
-          className="flex-1 bg-gray-800/50 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 resize-none max-h-[200px] overflow-y-auto focus:outline-none focus:border-flame-500 transition-colors disabled:opacity-50"
+          className="flex-1 bg-surface border border-line rounded-xl px-4 py-3 text-fg placeholder-fg-3 resize-none max-h-[200px] overflow-y-auto focus:outline-none focus:border-accent transition-colors disabled:opacity-50"
         />
         <button
           onClick={handleSend}
           disabled={isSending}
-          className="flex-shrink-0 w-10 h-10 rounded-full bg-flame-600 hover:bg-flame-500 disabled:bg-gray-700 disabled:opacity-50 flex items-center justify-center text-white transition-colors"
+          className="flex-shrink-0 w-10 h-10 rounded-full bg-accent hover:bg-accent-hover disabled:bg-raised-2 disabled:opacity-50 flex items-center justify-center text-white transition-colors"
         >
           <ArrowUp className="w-5 h-5" />
         </button>

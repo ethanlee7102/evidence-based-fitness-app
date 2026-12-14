@@ -56,14 +56,14 @@ export function WorkoutSummaryModal({
   }, [rating, bodyWeight, notes, units, onFinish])
 
   return (
-    <div className="fixed inset-0 z-[70] bg-gray-900/95 flex items-center justify-center p-4">
-      <div className="bg-gray-800 border border-gray-700 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[70] bg-canvas/95 flex items-center justify-center p-4">
+      <div className="bg-raised border border-line rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
-          <h2 className="text-xl font-bold mb-4">Finish Workout</h2>
+          <h2 className="text-xl font-medium mb-4">Finish Workout</h2>
 
           {/* Warning for unchecked sets */}
           {uncheckedSets.length > 0 && (
-            <div className="bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-3 mb-4 text-sm text-yellow-300">
+            <div className="bg-warning/10 border border-warning/50 rounded-lg p-3 mb-4 text-sm text-warning">
               {uncheckedSets.length} unchecked set{uncheckedSets.length !== 1 ? 's' : ''} will not be counted.
             </div>
           )}
@@ -71,22 +71,22 @@ export function WorkoutSummaryModal({
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4 mb-6">
             <div className="text-center">
-              <p className="text-2xl font-bold">{formatDuration(elapsed)}</p>
-              <p className="text-xs text-gray-500">Duration</p>
+              <p className="text-2xl font-medium">{formatDuration(elapsed)}</p>
+              <p className="text-xs text-fg-3">Duration</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold">{exerciseCount}</p>
-              <p className="text-xs text-gray-500">Exercises</p>
+              <p className="text-2xl font-medium">{exerciseCount}</p>
+              <p className="text-xs text-fg-3">Exercises</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold">{setCount}</p>
-              <p className="text-xs text-gray-500">Sets</p>
+              <p className="text-2xl font-medium">{setCount}</p>
+              <p className="text-xs text-fg-3">Sets</p>
             </div>
           </div>
 
           <div className="text-center mb-6">
             <p className="text-lg font-semibold">{formatVolume(totalVolume, units)}</p>
-            <p className="text-xs text-gray-500">Total Volume</p>
+            <p className="text-xs text-fg-3">Total Volume</p>
           </div>
 
           {/* Exercise summary */}
@@ -105,8 +105,8 @@ export function WorkoutSummaryModal({
                   key={we.id}
                   className="flex items-center justify-between text-sm"
                 >
-                  <span className="text-gray-300">{we.exercise.name}</span>
-                  <span className="text-gray-500">
+                  <span className="text-fg-2">{we.exercise.name}</span>
+                  <span className="text-fg-3">
                     {completed.length} set{completed.length !== 1 ? 's' : ''}
                     {bestSet.set && (
                       <>
@@ -122,7 +122,7 @@ export function WorkoutSummaryModal({
 
           {/* Rating */}
           <div className="mb-4">
-            <label className="text-sm text-gray-400 mb-2 block">
+            <label className="text-sm text-fg-2 mb-2 block">
               How was this workout?
             </label>
             <div className="flex gap-2 justify-center">
@@ -132,7 +132,7 @@ export function WorkoutSummaryModal({
                   type="button"
                   onClick={() => setRating(rating === star ? 0 : star)}
                   className={`p-1 transition-colors ${
-                    star <= rating ? 'text-yellow-400' : 'text-gray-600'
+                    star <= rating ? 'text-warning' : 'text-fg-3'
                   }`}
                 >
                   <svg
@@ -150,7 +150,7 @@ export function WorkoutSummaryModal({
 
           {/* Body weight */}
           <div className="mb-4">
-            <label className="text-sm text-gray-400 mb-1 block">
+            <label className="text-sm text-fg-2 mb-1 block">
               Body Weight ({weightUnit(units)}) — optional
             </label>
             <input
@@ -159,15 +159,15 @@ export function WorkoutSummaryModal({
               value={bodyWeight}
               onChange={(e) => setBodyWeight(e.target.value)}
               placeholder={`e.g. ${units === 'imperial' ? '180' : '82'}`}
-              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-sm
-                focus:outline-none focus:border-flame-500
+              className="w-full bg-raised-2 border border-line-strong rounded-lg px-3 py-2 text-sm
+                focus:outline-none focus:border-accent
                 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
 
           {/* Notes */}
           <div className="mb-6">
-            <label className="text-sm text-gray-400 mb-1 block">
+            <label className="text-sm text-fg-2 mb-1 block">
               Notes — optional
             </label>
             <textarea
@@ -175,8 +175,8 @@ export function WorkoutSummaryModal({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="How did it feel?"
               rows={2}
-              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-sm
-                focus:outline-none focus:border-flame-500 resize-none"
+              className="w-full bg-raised-2 border border-line-strong rounded-lg px-3 py-2 text-sm
+                focus:outline-none focus:border-accent resize-none"
             />
           </div>
 

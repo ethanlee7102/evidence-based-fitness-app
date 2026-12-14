@@ -96,7 +96,7 @@ export interface SSECallbacks {
 }
 
 export const SUGGESTED_QUESTIONS = [
-  'What rep range is best for muscle hypertrophy?',
+  'How close to failure do sets need to be to build muscle?',
   'How does protein timing affect muscle growth?',
   'Is periodized resistance training necessary for maximizing hypertrophy, and how do linear vs undulating compare?',
   'How does blood flow restriction training compare to heavy lifting for muscle and strength?',

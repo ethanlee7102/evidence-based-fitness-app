@@ -1,70 +1,49 @@
-import { useState, useCallback, useEffect } from 'react'
-import { useAuth } from '../../auth/hooks/useAuth'
+import { useCallback } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { currentToken, qk, useQueryScope } from '../../../shared/query'
 import {
-  listRoutines,
   deleteRoutine as deleteRoutineApi,
   duplicateRoutine as duplicateRoutineApi,
 } from '../services/workoutService'
+import { routinesQuery } from '../queries'
 import type { RoutineSummary } from '../types'
 
+const NONE: RoutineSummary[] = []
+
 export function useRoutines() {
-  const { session: authSession } = useAuth()
-  const token = authSession?.access_token
+  const { uid, enabled, authLoading } = useQueryScope()
+  const client = useQueryClient()
+  const query = useQuery({ ...routinesQuery(uid), enabled })
 
-  const [routines, setRoutines] = useState<RoutineSummary[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const loadRoutines = useCallback(async () => {
-    if (!token) return
-    try {
-      setIsLoading(true)
-      setError(null)
-      const data = await listRoutines(token)
-      setRoutines(data)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load routines')
-    } finally {
-      setIsLoading(false)
-    }
-  }, [token])
-
-  const deleteRoutine = useCallback(
-    async (routineId: string) => {
-      if (!token) return
-      setRoutines((prev) => prev.filter((r) => r.id !== routineId))
-      try {
-        await deleteRoutineApi(token, routineId)
-      } catch (e) {
-        console.error('Failed to delete routine:', e)
-        loadRoutines()
-      }
+  const { mutate: deleteMutate } = useMutation({
+    mutationFn: async (routineId: string) => deleteRoutineApi(await currentToken(uid), routineId),
+    onMutate: async (routineId) => {
+      const key = qk.routines.list(uid)
+      await client.cancelQueries({ queryKey: key })
+      const previous = client.getQueryData<RoutineSummary[]>(key)
+      client.setQueryData<RoutineSummary[]>(key, (old) => old?.filter((r) => r.id !== routineId))
+      return { previous }
     },
-    [token, loadRoutines],
-  )
-
-  const duplicateRoutine = useCallback(
-    async (routineId: string) => {
-      if (!token) return
-      try {
-        await duplicateRoutineApi(token, routineId)
-        loadRoutines()
-      } catch (e) {
-        console.error('Failed to duplicate routine:', e)
-      }
+    onError: (e, _id, context) => {
+      console.error('Failed to delete routine:', e)
+      if (context?.previous) client.setQueryData(qk.routines.list(uid), context.previous)
     },
-    [token, loadRoutines],
-  )
+    onSettled: () => client.invalidateQueries({ queryKey: qk.routines.all(uid) }),
+  })
 
-  useEffect(() => {
-    loadRoutines()
-  }, [loadRoutines])
+  const { mutate: duplicateMutate } = useMutation({
+    mutationFn: async (routineId: string) => duplicateRoutineApi(await currentToken(uid), routineId),
+    onError: (e) => console.error('Failed to duplicate routine:', e),
+    onSuccess: () => client.invalidateQueries({ queryKey: qk.routines.all(uid) }),
+  })
+
+  const deleteRoutine = useCallback((routineId: string) => deleteMutate(routineId), [deleteMutate])
+  const duplicateRoutine = useCallback((routineId: string) => duplicateMutate(routineId), [duplicateMutate])
 
   return {
-    routines,
-    isLoading,
-    error,
-    loadRoutines,
+    routines: query.data ?? NONE,
+    isLoading: authLoading || (enabled && query.isPending),
+    error: query.error && !query.data ? query.error.message || 'Failed to load routines' : null,
     deleteRoutine,
     duplicateRoutine,
   }

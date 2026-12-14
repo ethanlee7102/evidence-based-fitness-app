@@ -34,7 +34,7 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
 
   return (
     <div
-      className="bg-gray-800/50 border border-gray-700 rounded-xl p-4 hover:border-gray-600 transition-colors cursor-pointer"
+      className="bg-surface border border-line rounded-xl p-4 hover:border-line-strong transition-colors cursor-pointer"
       onClick={() => (isComplete ? onView(workout.id) : onResume(workout.id))}
     >
       <div className="flex items-start justify-between mb-3">
@@ -44,21 +44,21 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
             <span
               className={`text-xs px-2 py-0.5 rounded-full ${
                 isComplete
-                  ? 'bg-green-900/50 text-green-400'
-                  : 'bg-yellow-900/50 text-yellow-400'
+                  ? 'bg-positive/15 text-positive'
+                  : 'bg-warning/15 text-warning'
               }`}
             >
               {isComplete ? 'Completed' : 'In Progress'}
             </span>
           </div>
-          <p className="text-sm text-gray-400">{timeStr}</p>
+          <p className="text-sm text-fg-2">{timeStr}</p>
         </div>
 
         <div className="flex items-center gap-1">
           {!isComplete && (
             <button
               type="button"
-              className="text-sm font-medium text-flame-400 hover:text-flame-300 px-3 py-1 rounded-lg hover:bg-flame-400/10 transition-colors"
+              className="text-sm font-medium text-accent-text hover:text-accent-text-hover px-3 py-1 rounded-lg hover:bg-accent/10 transition-colors"
               onClick={(e) => {
                 e.stopPropagation()
                 onResume(workout.id)
@@ -70,7 +70,7 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
           {canDelete && (
             <button
               type="button"
-              className="text-gray-500 hover:text-red-400 transition-colors p-1"
+              className="text-fg-3 hover:text-negative transition-colors p-2 -m-1"
               aria-label="Delete workout"
               onClick={(e) => {
                 e.stopPropagation()
@@ -89,7 +89,7 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
         </div>
       </div>
 
-      <div className="flex items-center gap-4 text-sm text-gray-400">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-fg-2">
         <div className="flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
@@ -118,7 +118,7 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
         {workout.rating && (
           <div className="flex items-center gap-0.5">
             {Array.from({ length: workout.rating }, (_, i) => (
-              <svg key={i} xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+              <svg key={i} xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-warning" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
             ))}
