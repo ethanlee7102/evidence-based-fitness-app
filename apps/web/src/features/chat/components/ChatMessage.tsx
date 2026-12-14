@@ -51,8 +51,8 @@ function processCitations(content: string): string {
 }
 
 function highlightCard(card: Element) {
-  card.classList.add('ring-2', 'ring-flame-500/70')
-  setTimeout(() => card.classList.remove('ring-2', 'ring-flame-500/70'), 1500)
+  card.classList.add('ring-2', 'ring-accent/70')
+  setTimeout(() => card.classList.remove('ring-2', 'ring-accent/70'), 1500)
 }
 
 export function ChatMessage({ role, bottomLine, content, citations, grounded, isStreaming }: ChatMessageProps) {
@@ -74,19 +74,19 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
       p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
       ul: ({ children }) => <ul className="list-disc list-inside mb-3 space-y-1">{children}</ul>,
       ol: ({ children }) => <ol className="list-decimal list-inside mb-3 space-y-1">{children}</ol>,
-      li: ({ children }) => <li className="text-gray-200">{children}</li>,
-      strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+      li: ({ children }) => <li className="text-fg">{children}</li>,
+      strong: ({ children }) => <strong className="font-semibold text-fg">{children}</strong>,
       code: ({ children, className }) => {
         const isBlock = className?.includes('language-')
         if (isBlock) {
           return (
-            <code className={`${className} block bg-gray-900 rounded-lg p-3 text-sm overflow-x-auto mb-3`}>
+            <code className={`${className} block bg-sunken rounded-lg p-3 text-sm overflow-x-auto mb-3`}>
               {children}
             </code>
           )
         }
         return (
-          <code className="bg-gray-700/50 text-flame-300 px-1.5 py-0.5 rounded text-sm">
+          <code className="bg-raised text-accent-text px-1.5 py-0.5 rounded-md text-sm">
             {children}
           </code>
         )
@@ -99,7 +99,7 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
             <button
               type="button"
               onClick={() => handleCiteClick(key)}
-              className="text-flame-400 hover:text-flame-300 font-medium cursor-pointer transition-colors"
+              className="text-accent-text hover:text-accent-text-hover font-medium cursor-pointer transition-colors"
             >
               [{children}]
             </button>
@@ -110,17 +110,17 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-flame-400 hover:text-flame-300 underline transition-colors"
+            className="text-accent-text hover:text-accent-text-hover underline transition-colors"
           >
             {children}
           </a>
         )
       },
-      h1: ({ children }) => <h1 className="text-xl font-bold text-white mb-2 mt-4 first:mt-0">{children}</h1>,
-      h2: ({ children }) => <h2 className="text-lg font-bold text-white mb-2 mt-3 first:mt-0">{children}</h2>,
-      h3: ({ children }) => <h3 className="text-base font-semibold text-white mb-1 mt-3 first:mt-0">{children}</h3>,
+      h1: ({ children }) => <h1 className="text-xl font-medium text-fg mb-2 mt-4 first:mt-0">{children}</h1>,
+      h2: ({ children }) => <h2 className="text-lg font-medium text-fg mb-2 mt-3 first:mt-0">{children}</h2>,
+      h3: ({ children }) => <h3 className="text-base font-semibold text-fg mb-1 mt-3 first:mt-0">{children}</h3>,
       blockquote: ({ children }) => (
-        <blockquote className="border-l-2 border-gray-600 pl-3 italic text-gray-300 mb-3">{children}</blockquote>
+        <blockquote className="border-l-2 border-line-strong pl-3 italic text-fg-2 mb-3">{children}</blockquote>
       ),
     }),
     [handleCiteClick],
@@ -131,7 +131,7 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
     () => (bottomLine ? processCitations(bottomLine) : ''),
     [bottomLine],
   )
-  const cursor = <span className="inline-block w-2 h-4 bg-flame-400 ml-0.5 animate-pulse" />
+  const cursor = <span className="inline-block w-2 h-4 bg-accent ml-0.5 animate-pulse" />
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} px-4 py-2`}>
@@ -139,16 +139,16 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
         <div
           className={`rounded-2xl px-4 py-3 ${
             isUser
-              ? 'bg-flame-600/20 text-white rounded-tr-sm'
-              : 'bg-gray-800/50 text-gray-200 rounded-tl-sm'
+              ? 'bg-accent/20 text-fg rounded-tr-sm'
+              : 'bg-surface text-fg rounded-tl-sm'
           }`}
         >
           {isUser ? (
             <p className="whitespace-pre-wrap">{content}</p>
           ) : bottomLine ? (
             <div className="prose-invert max-w-none text-sm leading-relaxed">
-              <div className="border-l-2 border-flame-500 pl-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-flame-400 mb-1">
+              <div className="border-l-2 border-accent pl-3">
+                <p className="text-sm font-medium text-accent-text mb-1">
                   Bottom line
                 </p>
                 <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
@@ -162,7 +162,7 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
                     onClick={() => setShowDetails((v) => !v)}
                     aria-expanded={showDetails}
                     aria-controls={detailsId}
-                    className="flex items-center gap-1 font-medium text-gray-400 hover:text-gray-200 transition-colors"
+                    className="flex items-center gap-1 font-medium text-fg-2 hover:text-fg transition-colors"
                   >
                     <ChevronDown
                       className={`h-4 w-4 transition-transform ${showDetails ? 'rotate-180' : ''}`}
@@ -170,14 +170,14 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
                     {showDetails ? 'Hide the research' : 'Show the research'}
                   </button>
                   {isStreaming && !showDetails && (
-                    <span className="text-gray-500" aria-live="polite">· still writing…</span>
+                    <span className="text-fg-3" aria-live="polite">· still writing…</span>
                   )}
                 </div>
               )}
               <div
                 id={detailsId}
                 hidden={!showDetails}
-                className="mt-3 pt-3 border-t border-gray-700/50"
+                className="mt-3 pt-3 border-t border-line"
               >
                 <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                   {processedContent}
@@ -195,15 +195,15 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
           )}
 
           {grounded === false && !isUser && (
-            <p className="text-amber-400 text-xs mt-2 pt-2 border-t border-gray-700/50">
+            <p className="text-warning text-xs mt-2 pt-2 border-t border-line">
               No relevant research found — this response is based on general knowledge.
             </p>
           )}
         </div>
 
         {citations && citations.length > 0 && (
-          <div ref={citationsRef} className="mt-2 border-t border-gray-700/30 pt-2">
-            <p className="text-xs text-gray-500 mb-1.5">Sources</p>
+          <div ref={citationsRef} className="mt-2 border-t border-line pt-2">
+            <p className="text-xs text-fg-3 mb-1.5">Sources</p>
             <div className="flex flex-wrap gap-2">
               {groupCitations(citations).map((g) => (
                 <CitationCard key={`${g.title}::${g.year}`} citation={g} />

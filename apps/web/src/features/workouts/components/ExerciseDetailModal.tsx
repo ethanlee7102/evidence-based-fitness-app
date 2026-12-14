@@ -12,6 +12,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts'
+import { chartTheme } from '../../../shared/chartTheme'
 
 interface ExerciseDetailModalProps {
   exerciseId: string
@@ -19,10 +20,11 @@ interface ExerciseDetailModalProps {
 }
 
 const ACTIVATION_CONFIG: Record<string, { label: string; color: string; dot: string }> = {
-  maximum: { label: 'Maximum', color: 'text-orange-400', dot: 'bg-orange-400' },
-  high: { label: 'High', color: 'text-amber-400', dot: 'bg-amber-400' },
-  medium: { label: 'Medium', color: 'text-yellow-400', dot: 'bg-yellow-400' },
-  partial: { label: 'Partial', color: 'text-gray-400', dot: 'bg-gray-500' },
+  // An ordered scale, so one hue in steps (not category or status colours).
+  maximum: { label: 'Maximum', color: 'text-accent-text', dot: 'bg-accent-text' },
+  high: { label: 'High', color: 'text-accent-text/80', dot: 'bg-accent-text/70' },
+  medium: { label: 'Medium', color: 'text-fg-2', dot: 'bg-accent-text/40' },
+  partial: { label: 'Partial', color: 'text-fg-2', dot: 'bg-fg-3' },
 }
 
 const ACTIVATION_ORDER = ['maximum', 'high', 'medium', 'partial']
@@ -74,14 +76,14 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
     : []
 
   return (
-    <div className="fixed inset-0 z-[60] bg-gray-900/95 flex justify-center">
+    <div className="fixed inset-0 z-[60] bg-canvas/95 flex justify-center">
       <div className="flex flex-col w-full max-w-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700">
+        <div className="flex items-center justify-between p-4 border-b border-line">
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-200 p-1"
+            className="text-fg-2 hover:text-fg p-1"
           >
             <X className="w-6 h-6" />
           </button>
@@ -94,19 +96,19 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
         {/* Content */}
         {isLoading ? (
           <div className="flex items-center justify-center flex-1">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-flame-500" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
           </div>
         ) : exercise ? (
-          <div className="flex-1 overflow-y-auto p-4 space-y-6 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+          <div className="flex-1 overflow-y-auto p-4 space-y-6 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-raised-2 [&::-webkit-scrollbar-thumb]:rounded-full">
             {/* Metadata grid */}
             {metadataItems.length > 0 && (
               <div className="grid grid-cols-3 gap-2">
                 {metadataItems.map((item) => (
                   <div
                     key={item.label}
-                    className="bg-gray-800/50 border border-gray-700 rounded-lg p-3"
+                    className="bg-surface border border-line rounded-lg p-3"
                   >
-                    <p className="text-xs text-gray-500 mb-0.5">{item.label}</p>
+                    <p className="text-xs text-fg-3 mb-0.5">{item.label}</p>
                     <p className="text-sm font-medium capitalize">{item.value}</p>
                   </div>
                 ))}
@@ -116,7 +118,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
             {/* Muscles worked */}
             {muscleGroups.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-gray-300 mb-3">Muscles Worked</h3>
+                <h3 className="text-sm font-semibold text-fg-2 mb-3">Muscles Worked</h3>
                 <div className="space-y-3">
                   {muscleGroups.map((group) => (
                     <div key={group.level}>
@@ -130,7 +132,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                         {group.muscles.map((name) => (
                           <span
                             key={name}
-                            className="bg-gray-800 rounded-full px-3 py-1 text-xs text-gray-300"
+                            className="bg-raised rounded-full px-3 py-1 text-xs text-fg-2"
                           >
                             {name}
                           </span>
@@ -144,36 +146,36 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
 
             {/* Instructions */}
             <div>
-              <h3 className="text-sm font-semibold text-gray-300 mb-3">Instructions</h3>
+              <h3 className="text-sm font-semibold text-fg-2 mb-3">Instructions</h3>
               {exercise.instructions.length > 0 ? (
                 <div className="space-y-2.5">
                   {exercise.instructions.map((step, i) => (
                     <div key={i} className="flex gap-3">
-                      <div className="w-6 h-6 rounded-full bg-gray-800 text-xs flex items-center justify-center text-gray-400 shrink-0 mt-0.5">
+                      <div className="w-6 h-6 rounded-full bg-raised text-xs flex items-center justify-center text-fg-2 shrink-0 mt-0.5">
                         {i + 1}
                       </div>
-                      <p className="text-sm text-gray-300 leading-relaxed">{step}</p>
+                      <p className="text-sm text-fg-2 leading-relaxed">{step}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-600">No instructions available.</p>
+                <p className="text-sm text-fg-3">No instructions available.</p>
               )}
             </div>
 
             {/* Your Stats */}
             <div>
-              <h3 className="text-sm font-semibold text-gray-300 mb-3">Your Stats</h3>
+              <h3 className="text-sm font-semibold text-fg-2 mb-3">Your Stats</h3>
 
               {stats && stats.recent_sets.length > 0 ? (
                 <div className="space-y-4">
                   {/* Recent sets table */}
                   <div>
-                    <p className="text-xs text-gray-500 mb-2">Recent Sets</p>
-                    <div className="bg-gray-800/50 border border-gray-700 rounded-lg overflow-hidden">
+                    <p className="text-xs text-fg-3 mb-2">Recent Sets</p>
+                    <div className="bg-surface border border-line rounded-lg overflow-hidden">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-gray-700 text-xs text-gray-500">
+                          <tr className="border-b border-line text-xs text-fg-3">
                             <th className="text-left py-2 px-3 font-medium">Date</th>
                             <th className="text-right py-2 px-3 font-medium">Weight</th>
                             <th className="text-right py-2 px-3 font-medium">Reps</th>
@@ -185,19 +187,19 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                           {stats.recent_sets.map((set, i) => (
                             <tr
                               key={i}
-                              className={i < stats.recent_sets.length - 1 ? 'border-b border-gray-700/50' : ''}
+                              className={i < stats.recent_sets.length - 1 ? 'border-b border-line' : ''}
                             >
-                              <td className="py-2 px-3 text-gray-400">{set.date}</td>
-                              <td className="py-2 px-3 text-right text-gray-300">
+                              <td className="py-2 px-3 text-fg-2">{set.date}</td>
+                              <td className="py-2 px-3 text-right text-fg-2">
                                 {set.weight_kg != null ? `${set.weight_kg} kg` : '-'}
                               </td>
-                              <td className="py-2 px-3 text-right text-gray-300">
+                              <td className="py-2 px-3 text-right text-fg-2">
                                 {set.reps ?? '-'}
                               </td>
-                              <td className="py-2 px-3 text-right text-gray-300">
+                              <td className="py-2 px-3 text-right text-fg-2">
                                 {set.rpe ?? '-'}
                               </td>
-                              <td className="py-2 px-3 text-right text-gray-300">
+                              <td className="py-2 px-3 text-right text-fg-2">
                                 {set.volume > 0 ? `${set.volume}` : '-'}
                               </td>
                             </tr>
@@ -210,39 +212,39 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                   {/* Volume chart */}
                   {stats.volume_history.length > 1 && (
                     <div>
-                      <p className="text-xs text-gray-500 mb-2">Volume Over Time</p>
-                      <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-3">
+                      <p className="text-xs text-fg-3 mb-2">Volume over time</p>
+                      <div className="bg-surface border border-line rounded-lg p-3">
                         <ResponsiveContainer width="100%" height={200}>
                           <LineChart data={stats.volume_history}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                            <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
                             <XAxis
                               dataKey="date"
-                              tick={{ fontSize: 11, fill: '#6b7280' }}
+                              tick={{ fontSize: 11, fill: chartTheme.tick, fontFamily: chartTheme.fontMono }}
                               tickLine={false}
-                              axisLine={{ stroke: '#374151' }}
+                              axisLine={{ stroke: chartTheme.axis }}
                             />
                             <YAxis
-                              tick={{ fontSize: 11, fill: '#6b7280' }}
+                              tick={{ fontSize: 11, fill: chartTheme.tick, fontFamily: chartTheme.fontMono }}
                               tickLine={false}
-                              axisLine={{ stroke: '#374151' }}
+                              axisLine={{ stroke: chartTheme.axis }}
                               width={50}
                             />
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: '#1f2937',
-                                border: '1px solid #374151',
+                                backgroundColor: chartTheme.tooltipBg,
+                                border: `1px solid ${chartTheme.axis}`,
                                 borderRadius: '0.5rem',
                                 fontSize: '0.75rem',
                               }}
-                              labelStyle={{ color: '#9ca3af' }}
+                              labelStyle={{ color: chartTheme.label }}
                               formatter={(value) => [`${value} kg`, 'Volume']}
                             />
                             <Line
                               type="monotone"
                               dataKey="volume"
-                              stroke="#f97316"
+                              stroke={chartTheme.series}
                               strokeWidth={2}
-                              dot={{ r: 4, fill: '#f97316' }}
+                              dot={{ r: 4, fill: chartTheme.series }}
                               activeDot={{ r: 6 }}
                             />
                           </LineChart>
@@ -252,8 +254,8 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                   )}
                 </div>
               ) : (
-                <div className="bg-gray-800/30 border border-dashed border-gray-700 rounded-xl p-6 text-center">
-                  <p className="text-sm text-gray-600">
+                <div className="bg-surface border border-dashed border-line rounded-xl p-6 text-center">
+                  <p className="text-sm text-fg-3">
                     No stats yet. Start logging this exercise to see your progress.
                   </p>
                 </div>
@@ -262,7 +264,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
           </div>
         ) : (
           <div className="flex items-center justify-center flex-1">
-            <p className="text-gray-500">Exercise not found.</p>
+            <p className="text-fg-3">Exercise not found.</p>
           </div>
         )}
       </div>

@@ -70,7 +70,7 @@ export function FlameVisualization({
 
       {score >= 90 && animated && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="absolute w-full h-full bg-green-400/20 rounded-full animate-ping" />
+          <div className="absolute w-full h-full bg-positive/20 rounded-full animate-ping" />
         </div>
       )}
     </div>

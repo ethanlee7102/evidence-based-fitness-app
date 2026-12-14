@@ -25,8 +25,8 @@ export function StepFitnessProfile({ formData, updateFormData }: StepFitnessProf
     <div className="space-y-8">
       {/* Experience Level */}
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-3">
-          Experience Level <span className="text-flame-400">*</span>
+        <label className="block text-sm font-medium text-fg-2 mb-3">
+          Experience Level <span className="text-accent-text">*</span>
         </label>
         <div className="space-y-3">
           {EXPERIENCE_OPTIONS.map((option) => (
@@ -36,18 +36,18 @@ export function StepFitnessProfile({ formData, updateFormData }: StepFitnessProf
               onClick={() => updateFormData({ experienceLevel: option.value })}
               className={`w-full px-4 py-4 rounded-lg border text-left transition-colors ${
                 formData.experienceLevel === option.value
-                  ? 'bg-flame-600/20 border-flame-500'
-                  : 'bg-gray-800 border-gray-700 hover:border-gray-600'
+                  ? 'bg-accent/20 border-accent'
+                  : 'bg-raised border-line hover:border-line-strong'
               }`}
             >
               <div
                 className={`font-medium ${
-                  formData.experienceLevel === option.value ? 'text-flame-400' : 'text-white'
+                  formData.experienceLevel === option.value ? 'text-accent-text' : 'text-fg'
                 }`}
               >
                 {option.label}
               </div>
-              <div className="text-sm text-gray-400 mt-1">{option.description}</div>
+              <div className="text-sm text-fg-2 mt-1">{option.description}</div>
             </button>
           ))}
         </div>
@@ -55,8 +55,8 @@ export function StepFitnessProfile({ formData, updateFormData }: StepFitnessProf
 
       {/* Fitness Goal */}
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-3">
-          Primary Goal <span className="text-flame-400">*</span>
+        <label className="block text-sm font-medium text-fg-2 mb-3">
+          Primary Goal <span className="text-accent-text">*</span>
         </label>
         <div className="grid grid-cols-2 gap-3">
           {GOAL_OPTIONS.map((option) => (
@@ -66,14 +66,14 @@ export function StepFitnessProfile({ formData, updateFormData }: StepFitnessProf
               onClick={() => updateFormData({ goal: option.value })}
               className={`px-4 py-4 rounded-lg border text-center transition-colors ${
                 formData.goal === option.value
-                  ? 'bg-flame-600/20 border-flame-500'
-                  : 'bg-gray-800 border-gray-700 hover:border-gray-600'
+                  ? 'bg-accent/20 border-accent'
+                  : 'bg-raised border-line hover:border-line-strong'
               }`}
             >
               <div className="text-2xl mb-1">{option.icon}</div>
               <div
                 className={`text-sm font-medium ${
-                  formData.goal === option.value ? 'text-flame-400' : 'text-white'
+                  formData.goal === option.value ? 'text-accent-text' : 'text-fg'
                 }`}
               >
                 {option.label}

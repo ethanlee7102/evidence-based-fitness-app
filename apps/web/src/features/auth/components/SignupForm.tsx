@@ -43,13 +43,13 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400 text-sm">
+        <div className="p-3 bg-negative/20 border border-negative/50 rounded-lg text-negative text-sm">
           {error}
         </div>
       )}
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="email" className="block text-sm font-medium text-fg-2 mb-1">
           Email
         </label>
         <input
@@ -58,12 +58,12 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors"
+          className="w-full px-4 py-2 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="password" className="block text-sm font-medium text-fg-2 mb-1">
           Password
         </label>
         <input
@@ -73,12 +73,12 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
           onChange={(e) => setPassword(e.target.value)}
           required
           minLength={6}
-          className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors"
+          className="w-full px-4 py-2 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors"
         />
       </div>
 
       <div>
-        <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="confirmPassword" className="block text-sm font-medium text-fg-2 mb-1">
           Confirm Password
         </label>
         <input
@@ -87,14 +87,14 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
-          className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors"
+          className="w-full px-4 py-2 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-3 bg-flame-600 hover:bg-flame-500 disabled:bg-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-colors"
+        className="w-full py-3 bg-accent hover:bg-accent-hover disabled:bg-raised-2 disabled:cursor-not-allowed rounded-lg font-medium transition-colors"
       >
         {loading ? 'Creating account...' : 'Sign Up'}
       </button>

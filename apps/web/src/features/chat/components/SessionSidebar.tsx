@@ -40,19 +40,19 @@ export function SessionSidebar({
   return (
     <>
       <div className="lg:hidden fixed inset-0 z-50 bg-black/60" onClick={onToggle} aria-hidden="true" />
-      <div className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:static lg:z-auto lg:max-w-none flex-shrink-0 bg-gray-900 border-r border-gray-800 flex flex-col h-full">
+      <div className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:static lg:z-auto lg:max-w-none flex-shrink-0 bg-sunken border-r border-line flex flex-col h-full">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-gray-800">
+        <div className="flex items-center justify-between px-4 py-2 border-b border-line">
           <button
             onClick={onNewChat}
-            className="flex items-center gap-2 py-2 text-sm text-gray-300 hover:text-white transition-colors"
+            className="flex items-center gap-2 py-2 text-sm text-fg-2 hover:text-fg transition-colors"
           >
             <Plus className="w-4 h-4" />
             New Chat
           </button>
           <button
             onClick={onToggle}
-            className="p-2 -mr-2 text-gray-400 hover:text-white transition-colors"
+            className="p-2 -mr-2 text-fg-2 hover:text-fg transition-colors"
             title="Collapse sidebar"
             aria-label="Collapse sidebar"
           >
@@ -63,7 +63,7 @@ export function SessionSidebar({
         {/* Session list */}
         <div className="flex-1 overflow-y-auto py-2">
           {sessions.length === 0 ? (
-            <p className="text-gray-500 text-sm text-center py-4">No conversations yet</p>
+            <p className="text-fg-3 text-sm text-center py-4">No conversations yet</p>
           ) : (
             sessions.map((session) => {
               const isActive = session.id === activeSessionId
@@ -72,8 +72,8 @@ export function SessionSidebar({
                   key={session.id}
                   className={`group flex items-center gap-2 pl-3 pr-1 py-1 mx-2 rounded-lg cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-flame-600/20 text-flame-400'
-                      : 'text-gray-300 hover:bg-gray-800/50 hover:text-white'
+                      ? 'bg-accent/20 text-accent-text'
+                      : 'text-fg-2 hover:bg-raised/60 hover:text-fg'
                   }`}
                   onClick={() => onSelectSession(session.id)}
                 >
@@ -87,7 +87,7 @@ export function SessionSidebar({
                       onDeleteSession(session.id)
                     }}
                     aria-label="Delete conversation"
-                    className="p-2 text-gray-500 hover:text-red-400 transition-all flex-shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
+                    className="p-2 text-fg-3 hover:text-negative transition-[color,opacity] flex-shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

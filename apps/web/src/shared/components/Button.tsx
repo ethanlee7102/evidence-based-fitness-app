@@ -16,9 +16,9 @@ export function Button({
   const baseStyles = 'font-medium rounded-lg transition-colors disabled:cursor-not-allowed'
 
   const variants = {
-    primary: 'bg-flame-600 hover:bg-flame-500 disabled:bg-gray-700 text-white',
-    secondary: 'bg-gray-800 hover:bg-gray-700 disabled:bg-gray-800 disabled:text-gray-600 text-white',
-    ghost: 'text-gray-400 hover:text-gray-200',
+    primary: 'bg-accent hover:bg-accent-hover disabled:bg-raised-2 text-white',
+    secondary: 'bg-raised hover:bg-raised-2 disabled:bg-raised disabled:text-fg-3 text-fg',
+    ghost: 'text-fg-2 hover:text-fg',
   }
 
   const sizes = {

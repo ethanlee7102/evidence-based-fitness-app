@@ -54,7 +54,7 @@ export function OnboardingScreen() {
   return (
     <OnboardingLayout currentStep={currentStep}>
       {error && (
-        <div className="mb-6 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400 text-sm">
+        <div className="mb-6 p-3 bg-negative/20 border border-negative/50 rounded-lg text-negative text-sm">
           {error}
         </div>
       )}
@@ -68,7 +68,7 @@ export function OnboardingScreen() {
             type="button"
             onClick={goToPreviousStep}
             disabled={submitting}
-            className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:cursor-not-allowed rounded-lg font-medium transition-colors"
+            className="flex-1 py-3 bg-raised hover:bg-raised-2 disabled:bg-raised disabled:cursor-not-allowed rounded-lg font-medium transition-colors"
           >
             Back
           </button>
@@ -77,7 +77,7 @@ export function OnboardingScreen() {
           type="button"
           onClick={handleNext}
           disabled={!canGoNext() || submitting}
-          className="flex-1 py-3 bg-flame-600 hover:bg-flame-500 disabled:bg-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-colors"
+          className="flex-1 py-3 bg-accent hover:bg-accent-hover disabled:bg-raised-2 disabled:cursor-not-allowed rounded-lg font-medium transition-colors"
         >
           {submitting ? 'Saving...' : isLastStep ? 'Complete Setup' : 'Continue'}
         </button>

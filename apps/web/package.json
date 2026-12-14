@@ -12,6 +12,8 @@
     "clean": "rm -rf dist node_modules"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/instrument-sans": "5.3.1",
     "@supabase/supabase-js": "^2.45.0",
     "lucide-react": "^0.563.0",
     "react": "^18.3.1",

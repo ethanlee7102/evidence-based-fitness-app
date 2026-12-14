@@ -97,12 +97,12 @@ export function WorkoutFilterBar({
       <div className="flex items-center justify-between">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-gray-200 transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg transition-colors"
         >
           <SlidersHorizontal className="w-4 h-4" />
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="bg-flame-500 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
+            <span className="bg-accent text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -110,7 +110,7 @@ export function WorkoutFilterBar({
         {activeFilterCount > 0 && (
           <button
             onClick={handleClearAll}
-            className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+            className="text-xs text-fg-3 hover:text-fg transition-colors"
           >
             Clear All
           </button>
@@ -119,11 +119,11 @@ export function WorkoutFilterBar({
 
       {/* Filter panel */}
       {isOpen && (
-        <div className="mt-3 space-y-4 bg-gray-800/50 border border-gray-700 rounded-lg p-4">
+        <div className="mt-3 space-y-4 bg-surface border border-line rounded-lg p-4">
           {/* Date range */}
           <div>
-            <label className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2 block">
-              Date Range
+            <label className="text-xs font-medium text-fg-2 mb-2 block">
+              Date range
             </label>
             <div className="flex flex-wrap gap-2">
               {DATE_PRESETS.map(({ value, label }) => (
@@ -132,8 +132,8 @@ export function WorkoutFilterBar({
                   onClick={() => handlePresetClick(value as DatePreset)}
                   className={`px-3 py-1.5 text-xs rounded-lg border transition-colors ${
                     filters.datePreset === value && !showCustomRange
-                      ? 'bg-flame-600 border-flame-600 text-white'
-                      : 'bg-gray-800 border-gray-600 text-gray-300 hover:border-gray-500'
+                      ? 'bg-accent border-accent text-white'
+                      : 'bg-raised border-line-strong text-fg-2 hover:border-fg-3'
                   }`}
                 >
                   {label}
@@ -143,8 +143,8 @@ export function WorkoutFilterBar({
                 onClick={handleCustomClick}
                 className={`px-3 py-1.5 text-xs rounded-lg border transition-colors ${
                   showCustomRange
-                    ? 'bg-flame-600 border-flame-600 text-white'
-                    : 'bg-gray-800 border-gray-600 text-gray-300 hover:border-gray-500'
+                    ? 'bg-accent border-accent text-white'
+                    : 'bg-raised border-line-strong text-fg-2 hover:border-fg-3'
                 }`}
               >
                 Custom
@@ -156,14 +156,14 @@ export function WorkoutFilterBar({
                   type="date"
                   value={filters.dateFrom || ''}
                   onChange={(e) => handleCustomDate('dateFrom', e.target.value)}
-                  className="bg-gray-800 border border-gray-600 rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:border-flame-500 focus:outline-none"
+                  className="bg-raised border border-line-strong rounded-lg px-3 py-1.5 text-xs text-fg focus:border-accent focus:outline-none"
                 />
-                <span className="text-xs text-gray-500">to</span>
+                <span className="text-xs text-fg-3">to</span>
                 <input
                   type="date"
                   value={filters.dateTo || ''}
                   onChange={(e) => handleCustomDate('dateTo', e.target.value)}
-                  className="bg-gray-800 border border-gray-600 rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:border-flame-500 focus:outline-none"
+                  className="bg-raised border border-line-strong rounded-lg px-3 py-1.5 text-xs text-fg focus:border-accent focus:outline-none"
                 />
               </div>
             )}
@@ -171,8 +171,8 @@ export function WorkoutFilterBar({
 
           {/* Star rating */}
           <div>
-            <label className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2 block">
-              Min Rating
+            <label className="text-xs font-medium text-fg-2 mb-2 block">
+              Min rating
             </label>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
@@ -184,14 +184,14 @@ export function WorkoutFilterBar({
                   <Star
                     className={`w-5 h-5 ${
                       filters.minRating && star <= filters.minRating
-                        ? 'fill-yellow-400 text-yellow-400'
-                        : 'text-gray-600 hover:text-gray-400'
+                        ? 'fill-warning text-warning'
+                        : 'text-fg-3 hover:text-fg'
                     }`}
                   />
                 </button>
               ))}
               {filters.minRating && (
-                <span className="text-xs text-gray-500 ml-2 self-center">
+                <span className="text-xs text-fg-3 ml-2 self-center">
                   {filters.minRating}+ stars
                 </span>
               )}
@@ -200,15 +200,15 @@ export function WorkoutFilterBar({
 
           {/* Exercise filter */}
           <div>
-            <label className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2 block">
+            <label className="text-xs font-medium text-fg-2 mb-2 block">
               Exercise
             </label>
             {filters.exerciseName ? (
-              <div className="inline-flex items-center gap-2 bg-gray-800 border border-gray-600 rounded-lg px-3 py-1.5">
-                <span className="text-sm text-gray-200">{filters.exerciseName}</span>
+              <div className="inline-flex items-center gap-2 bg-raised border border-line-strong rounded-lg px-3 py-1.5">
+                <span className="text-sm text-fg">{filters.exerciseName}</span>
                 <button
                   onClick={handleClearExercise}
-                  className="text-gray-500 hover:text-gray-300 transition-colors"
+                  className="text-fg-3 hover:text-fg transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -216,7 +216,7 @@ export function WorkoutFilterBar({
             ) : (
               <button
                 onClick={() => setShowExerciseSearch(true)}
-                className="text-sm text-gray-400 hover:text-gray-200 bg-gray-800 border border-gray-600 rounded-lg px-3 py-1.5 transition-colors"
+                className="text-sm text-fg-2 hover:text-fg bg-raised border border-line-strong rounded-lg px-3 py-1.5 transition-colors"
               >
                 Any Exercise
               </button>

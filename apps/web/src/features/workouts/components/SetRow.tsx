@@ -148,11 +148,11 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
   return (
     <div
       className={`flex items-center gap-1.5 sm:gap-2 py-1.5 px-1 sm:px-2 rounded-lg text-sm ${
-        set.completed ? 'bg-green-900/20' : ''
+        set.completed ? 'bg-positive/10' : ''
       }`}
     >
       {/* Set number */}
-      <div className="w-6 sm:w-8 text-center text-gray-500 font-medium flex-shrink-0">
+      <div className="w-6 sm:w-8 text-center text-fg-3 font-medium flex-shrink-0">
         {setTypeLabel || set.set_number}
       </div>
 
@@ -161,12 +161,12 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
         <button
           type="button"
           onClick={handlePrevTap}
-          className="hidden min-[360px]:block w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0 cursor-pointer hover:text-gray-300 hover:bg-gray-700/30 rounded py-0.5 transition-colors"
+          className="hidden min-[360px]:block w-14 sm:w-24 text-center text-fg-3 text-xs flex-shrink-0 cursor-pointer hover:text-fg hover:bg-raised-2 rounded-md py-0.5 transition-colors"
         >
           {prevDisplay}
         </button>
       ) : (
-        <div className="hidden min-[360px]:block w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0">
+        <div className="hidden min-[360px]:block w-14 sm:w-24 text-center text-fg-3 text-xs flex-shrink-0">
           {prevDisplay}
         </div>
       )}
@@ -181,8 +181,8 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           onChange={handleWeightChange}
           onBlur={handleWeightBlur}
           disabled={set.completed}
-          className="w-full bg-gray-700/50 border border-gray-600 rounded px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
-            focus:outline-none focus:border-flame-500 disabled:opacity-50 disabled:cursor-not-allowed
+          className="w-full bg-raised border border-line-strong rounded-md px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
+            focus:outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed
             [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
@@ -197,8 +197,8 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           onChange={handleRepsChange}
           onBlur={handleRepsBlur}
           disabled={set.completed}
-          className="w-full bg-gray-700/50 border border-gray-600 rounded px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
-            focus:outline-none focus:border-flame-500 disabled:opacity-50 disabled:cursor-not-allowed
+          className="w-full bg-raised border border-line-strong rounded-md px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
+            focus:outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed
             [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
@@ -214,8 +214,8 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           onChange={handleRpeChange}
           onBlur={handleRpeBlur}
           disabled={set.completed}
-          className="w-full bg-gray-700/50 border border-gray-600 rounded px-1 py-1.5 sm:py-1 text-center text-base sm:text-sm
-            focus:outline-none focus:border-flame-500 disabled:opacity-50 disabled:cursor-not-allowed
+          className="w-full bg-raised border border-line-strong rounded-md px-1 py-1.5 sm:py-1 text-center text-base sm:text-sm
+            focus:outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed
             [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
@@ -226,12 +226,12 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
         aria-label={set.completed ? 'Uncheck set' : 'Complete set'}
         onClick={handleToggleComplete}
         disabled={!canComplete && !set.completed}
-        className={`w-8 h-8 flex items-center justify-center rounded flex-shrink-0 transition-colors ${
+        className={`w-8 h-8 flex items-center justify-center rounded-md flex-shrink-0 transition-colors ${
           set.completed
-            ? 'bg-green-600 text-white'
+            ? 'bg-positive text-canvas'
             : canComplete
-              ? 'bg-gray-700 text-gray-400 hover:bg-gray-600'
-              : 'bg-gray-800 text-gray-600 cursor-not-allowed'
+              ? 'bg-raised text-fg-2 hover:bg-raised-2'
+              : 'bg-raised text-fg-3 cursor-not-allowed'
         }`}
       >
         <svg
@@ -254,7 +254,7 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
           type="button"
           aria-label="Set options"
           onClick={() => setShowOptions(!showOptions)}
-          className="text-gray-600 hover:text-gray-400 p-1.5 -m-1"
+          className="text-fg-3 hover:text-fg p-1.5 -m-1"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
@@ -263,10 +263,10 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
         {showOptions && (
           <>
             <div className="fixed inset-0 z-10" onClick={() => setShowOptions(false)} />
-            <div className="absolute right-0 top-6 z-20 bg-gray-700 border border-gray-600 rounded-lg shadow-lg py-1 min-w-[120px]">
+            <div className="absolute right-0 top-6 z-20 bg-raised border border-line-strong rounded-lg shadow-overlay py-1 min-w-[120px]">
               <button
                 type="button"
-                className="w-full text-left px-3 py-1.5 text-sm text-red-400 hover:bg-gray-600"
+                className="w-full text-left px-3 py-1.5 text-sm text-negative hover:bg-raised-2"
                 onClick={() => {
                   onDelete(set.id)
                   setShowOptions(false)

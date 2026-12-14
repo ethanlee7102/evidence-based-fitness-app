@@ -39,11 +39,11 @@ export function SaveAsRoutineModal({ workoutId, onSaved, onClose }: SaveAsRoutin
     <div className="fixed inset-0 z-[60] flex items-center justify-center">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
 
-      <div className="relative z-10 bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-sm mx-4 p-6">
+      <div className="relative z-10 bg-surface border border-line rounded-2xl w-full max-w-sm mx-4 p-6">
         <h2 className="text-lg font-semibold mb-4">Save as Routine</h2>
 
         {error && (
-          <div className="bg-red-900/30 border border-red-700 rounded-lg p-2 mb-3 text-xs text-red-300">
+          <div className="bg-negative/10 border border-negative/40 rounded-lg p-2 mb-3 text-xs text-negative">
             {error}
           </div>
         )}
@@ -55,7 +55,7 @@ export function SaveAsRoutineModal({ workoutId, onSaved, onClose }: SaveAsRoutin
           placeholder="Routine name (e.g. Push Day)"
           maxLength={100}
           autoFocus
-          className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2.5 text-sm placeholder-gray-600 focus:outline-none focus:border-flame-500 mb-4"
+          className="w-full bg-raised border border-line rounded-lg px-4 py-2.5 text-sm placeholder-fg-3 focus:outline-none focus:border-accent mb-4"
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSave()
           }}
@@ -65,7 +65,7 @@ export function SaveAsRoutineModal({ workoutId, onSaved, onClose }: SaveAsRoutin
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 text-sm text-gray-400 hover:text-gray-300 border border-gray-700 rounded-lg transition-colors"
+            className="flex-1 py-2 text-sm text-fg-2 hover:text-fg border border-line rounded-lg transition-colors"
           >
             Cancel
           </button>
@@ -73,7 +73,7 @@ export function SaveAsRoutineModal({ workoutId, onSaved, onClose }: SaveAsRoutin
             type="button"
             onClick={handleSave}
             disabled={isSaving || !name.trim()}
-            className="flex-1 py-2 text-sm font-medium bg-flame-500 hover:bg-flame-600 text-white rounded-lg transition-colors disabled:opacity-50"
+            className="flex-1 py-2 text-sm font-medium bg-accent hover:bg-accent-hover text-white rounded-lg transition-colors disabled:opacity-50"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>

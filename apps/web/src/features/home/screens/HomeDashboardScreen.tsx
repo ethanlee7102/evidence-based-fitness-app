@@ -7,9 +7,9 @@ import type { WorkoutSummary } from '../../workouts/types'
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-4">
+    <div className="bg-surface border border-line rounded-xl p-4">
       <p className="text-2xl font-semibold">{value}</p>
-      <p className="text-sm text-gray-400 mt-1">{label}</p>
+      <p className="text-sm text-fg-2 mt-1">{label}</p>
     </div>
   )
 }
@@ -45,10 +45,10 @@ export function HomeDashboardScreen() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-2">
+      <h1 className="text-3xl font-medium mb-2">
         Welcome{profile?.displayName ? `, ${profile.displayName}` : ''}!
       </h1>
-      <p className="text-gray-400 mb-8">Your last 20 sessions at a glance.</p>
+      <p className="text-fg-2 mb-8">Your last 20 sessions at a glance.</p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatTile label="Recent workouts" value={dash ?? String(stats.count)} />
@@ -60,13 +60,13 @@ export function HomeDashboardScreen() {
         />
       </div>
 
-      <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-6">
+      <div className="bg-surface border border-line rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">Recent Activity</h2>
           {recent.length > 0 && (
             <button
               onClick={() => navigate('/dashboard/workouts/history')}
-              className="text-sm text-flame-400 hover:text-flame-300"
+              className="text-sm text-accent-text hover:text-accent-text-hover"
             >
               View all
             </button>
@@ -74,16 +74,16 @@ export function HomeDashboardScreen() {
         </div>
 
         {isLoading ? (
-          <p className="text-gray-400">Loading...</p>
+          <p className="text-fg-2">Loading...</p>
         ) : recent.length === 0 ? (
-          <p className="text-gray-400">No workouts logged yet. Start your first one!</p>
+          <p className="text-fg-2">No workouts logged yet. Start your first one!</p>
         ) : (
-          <ul className="divide-y divide-gray-700">
+          <ul className="divide-y divide-line">
             {recent.map((w) => (
               <li
                 key={w.id}
                 onClick={() => navigate('/dashboard/workouts/history')}
-                className="py-3 -mx-2 px-2 rounded flex items-center justify-between cursor-pointer hover:bg-gray-700/30"
+                className="py-3 -mx-2 px-2 rounded-md flex items-center justify-between cursor-pointer hover:bg-raised"
               >
                 <div>
                   <p className="font-medium">
@@ -93,11 +93,11 @@ export function HomeDashboardScreen() {
                       day: 'numeric',
                     })}
                   </p>
-                  <p className="text-sm text-gray-400">
+                  <p className="text-sm text-fg-2">
                     {w.exercise_count} exercises · {w.set_count} sets
                   </p>
                 </div>
-                <span className="text-sm text-gray-300">
+                <span className="text-sm text-fg-2">
                   {formatVolume(w.total_volume_kg, units)}
                 </span>
               </li>
@@ -110,7 +110,7 @@ export function HomeDashboardScreen() {
         <button
           type="button"
           onClick={() => navigate('/dashboard/workouts')}
-          className="px-8 py-4 bg-flame-600 hover:bg-flame-500 rounded-xl font-medium text-lg transition-colors"
+          className="px-8 py-4 bg-accent hover:bg-accent-hover rounded-xl font-medium text-lg transition-colors"
         >
           Log Workout
         </button>

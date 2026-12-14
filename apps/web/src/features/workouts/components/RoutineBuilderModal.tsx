@@ -218,13 +218,13 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-900 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-canvas flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-700">
+      <div className="flex items-center justify-between p-4 border-b border-line">
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-400 hover:text-gray-200 text-sm font-medium"
+          className="text-fg-2 hover:text-fg text-sm font-medium"
         >
           Cancel
         </button>
@@ -233,7 +233,7 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
           type="button"
           onClick={handleSave}
           disabled={state.isSaving}
-          className="text-flame-400 hover:text-flame-300 text-sm font-medium disabled:opacity-50"
+          className="text-accent-text hover:text-accent-text-hover text-sm font-medium disabled:opacity-50"
         >
           {state.isSaving ? 'Saving...' : 'Save'}
         </button>
@@ -242,7 +242,7 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 max-w-2xl mx-auto w-full">
         {state.error && (
-          <div className="bg-red-900/30 border border-red-700 rounded-lg p-3 mb-4 text-sm text-red-300">
+          <div className="bg-negative/10 border border-negative/40 rounded-lg p-3 mb-4 text-sm text-negative">
             {state.error}
           </div>
         )}
@@ -254,7 +254,7 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
           onChange={(e) => dispatch({ type: 'SET_NAME', name: e.target.value })}
           placeholder="Routine name (e.g. Push Day)"
           maxLength={100}
-          className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-lg font-semibold placeholder-gray-600 focus:outline-none focus:border-flame-500 mb-4"
+          className="w-full bg-raised border border-line rounded-lg px-4 py-3 text-lg font-semibold placeholder-fg-3 focus:outline-none focus:border-accent mb-4"
         />
 
         {/* Exercise list */}
@@ -286,7 +286,7 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
         <button
           type="button"
           onClick={() => setShowExerciseSearch(true)}
-          className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-gray-700 rounded-xl text-gray-400 hover:text-gray-300 hover:border-gray-600 transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-line rounded-xl text-fg-2 hover:text-fg hover:border-line-strong transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Exercise
@@ -307,7 +307,7 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
 
       {/* Create exercise form */}
       {showCreateExercise && (
-        <div className="fixed inset-0 z-[65] bg-gray-900/95 flex items-start justify-center pt-12 overflow-y-auto">
+        <div className="fixed inset-0 z-[65] bg-canvas/95 flex items-start justify-center pt-12 overflow-y-auto">
           <div className="w-full max-w-lg p-4">
             <CreateExerciseForm
               onCreated={(exercise) => {

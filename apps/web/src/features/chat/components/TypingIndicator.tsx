@@ -33,23 +33,23 @@ export function TypingIndicator({ stage = null, citations = [] }: TypingIndicato
 
   return (
     <div className="flex items-start gap-3 px-4 py-3" role="status" aria-live="polite">
-      <div className="bg-gray-800/50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] min-w-0">
+      <div className="bg-surface rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] min-w-0">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
             {[0, 1, 2].map((i) => (
               <span
                 key={i}
-                className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                className="w-2 h-2 bg-fg-3 rounded-full animate-bounce"
                 style={{ animationDelay: `${i * 150}ms` }}
               />
             ))}
           </div>
-          {label && <span className="text-sm text-gray-300">{label}</span>}
+          {label && <span className="text-sm text-fg-2">{label}</span>}
         </div>
 
         {stage === 'writing' && papers.length > 0 && (
           // line-clamp, not truncate: nowrap text would widen the whole chat column
-          <ul className="mt-2 space-y-1 text-xs text-gray-400">
+          <ul className="mt-2 space-y-1 text-xs text-fg-2">
             {papers.slice(0, MAX_LISTED).map((p) => (
               <li key={p.chunk_id} className="line-clamp-1 break-words">
                 {p.authors.split(',')[0]} ({p.year}) — {p.title}

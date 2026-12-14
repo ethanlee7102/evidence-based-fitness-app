@@ -60,18 +60,18 @@ export function ChatScreen() {
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-800">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
           {!sidebarOpen && (
             <button
               onClick={() => setSidebarOpen(true)}
-              className="p-2 -m-2 text-gray-400 hover:text-white transition-colors"
+              className="p-2 -m-2 text-fg-2 hover:text-fg transition-colors"
               title="Expand sidebar"
               aria-label="Show conversations"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           )}
-          <h1 className="text-sm font-medium text-gray-300 truncate">
+          <h1 className="text-sm font-medium text-fg-2 truncate">
             {activeSessionId
               ? sessions.find((s) => s.id === activeSessionId)?.title || 'New Chat'
               : 'New Chat'}
@@ -80,18 +80,18 @@ export function ChatScreen() {
 
         {/* Error banner */}
         {error && (
-          <div className="flex items-center gap-3 px-4 py-2 bg-red-500/10 border-b border-red-500/20">
-            <p className="flex-1 text-sm text-red-400">{error.detail}</p>
+          <div className="flex items-center gap-3 px-4 py-2 bg-negative/10 border-b border-negative/20">
+            <p className="flex-1 text-sm text-negative">{error.detail}</p>
             <div className="flex items-center gap-2">
               {lastFailedMessage && error.retryable && (
                 <button
                   onClick={retry}
-                  className="text-xs text-red-300 hover:text-white bg-red-500/20 hover:bg-red-500/30 px-3 py-1 rounded-md transition-colors"
+                  className="text-xs text-negative hover:text-fg bg-negative/20 hover:bg-negative/30 px-3 py-1 rounded-md transition-colors"
                 >
                   Retry
                 </button>
               )}
-              <button onClick={clearError} aria-label="Dismiss error" className="p-1.5 -m-1.5 text-red-400 hover:text-red-300">
+              <button onClick={clearError} aria-label="Dismiss error" className="p-1.5 -m-1.5 text-negative hover:text-fg">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -101,7 +101,7 @@ export function ChatScreen() {
         {/* Loading overlay for session switch */}
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-flame-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
           <ChatMessageList

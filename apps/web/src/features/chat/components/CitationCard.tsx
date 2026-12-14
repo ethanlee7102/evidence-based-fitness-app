@@ -1,14 +1,12 @@
 import type { Citation } from '../types'
 
-const CATEGORY_COLORS: Record<string, string> = {
-  hypertrophy: 'bg-purple-500/20 text-purple-300',
-  strength: 'bg-blue-500/20 text-blue-300',
-  nutrition: 'bg-green-500/20 text-green-300',
-  endurance: 'bg-yellow-500/20 text-yellow-300',
-  recovery: 'bg-teal-500/20 text-teal-300',
-  mobility: 'bg-orange-500/20 text-orange-300',
-  programming: 'bg-indigo-500/20 text-indigo-300',
-  general: 'bg-gray-500/20 text-gray-300',
+// Paper categories: a small plate-coloured dot on a neutral tag. Status colours
+// (positive/warning) mean good/bad, so they are not used for categories.
+const CATEGORY_DOTS: Record<string, string> = {
+  hypertrophy: 'bg-plate-red',
+  strength: 'bg-plate-blue',
+  nutrition: 'bg-plate-green',
+  endurance: 'bg-plate-yellow',
 }
 
 interface GroupedCitation {
@@ -78,19 +76,19 @@ interface CitationCardProps {
 }
 
 export function CitationCard({ citation }: CitationCardProps) {
-  const categoryColor = CATEGORY_COLORS[citation.category] || CATEGORY_COLORS.general
+  const categoryDot = CATEGORY_DOTS[citation.category] ?? 'bg-fg-3'
 
   const titleElement = citation.doi ? (
     <a
       href={`https://doi.org/${citation.doi}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-flame-400 hover:text-flame-300 text-sm font-medium line-clamp-1 transition-colors"
+      className="text-accent-text hover:text-accent-text-hover text-sm font-medium line-clamp-1 transition-colors"
     >
       {citation.title}
     </a>
   ) : (
-    <span className="text-gray-200 text-sm font-medium line-clamp-1">{citation.title}</span>
+    <span className="text-fg text-sm font-medium line-clamp-1">{citation.title}</span>
   )
 
   const citeKey = normalizeCiteKey(citation.authors, citation.year)
@@ -98,25 +96,26 @@ export function CitationCard({ citation }: CitationCardProps) {
   return (
     <div
       data-cite-key={citeKey}
-      className="bg-gray-800/60 border border-gray-700/50 rounded-lg px-3 py-2 min-w-0 transition-all duration-300"
+      className="bg-surface border border-line rounded-lg px-3 py-2 min-w-0 transition-shadow duration-300"
     >
       {titleElement}
-      <p className="text-gray-400 text-xs mt-0.5 truncate">
+      <p className="text-fg-2 text-xs mt-0.5 truncate">
         {citation.authors} ({citation.year})
       </p>
       <div className="flex items-center gap-1.5 mt-1">
-        <span className={`text-xs px-1.5 py-0.5 rounded ${categoryColor}`}>
+        <span className="inline-flex items-center gap-1.5 text-xs px-1.5 py-0.5 rounded-md bg-raised text-fg-2">
+          <span className={`w-1.5 h-1.5 rounded-full ${categoryDot}`} aria-hidden="true" />
           {citation.category}
         </span>
       </div>
       {citation.sections.length > 0 && (
-        <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 pt-1.5 border-t border-gray-700/40">
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 pt-1.5 border-t border-line">
           {citation.sections.map((s, i) => (
-            <span key={i} className="text-xs text-gray-500">
+            <span key={i} className="text-xs text-fg-3">
               {s.section && <span>{s.section}</span>}
               {s.section && s.page_start != null && ' · '}
               {s.page_start != null && (
-                <span className="text-gray-400">
+                <span className="text-fg-2">
                   p.{s.page_start}{s.page_end != null && s.page_end !== s.page_start && `–${s.page_end}`}
                 </span>
               )}

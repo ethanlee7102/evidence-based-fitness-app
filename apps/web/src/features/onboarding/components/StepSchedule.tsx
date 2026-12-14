@@ -30,7 +30,7 @@ export function StepSchedule({ formData, updateFormData }: StepScheduleProps) {
     <div className="space-y-8">
       {/* Workout days per week */}
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-3">
+        <label className="block text-sm font-medium text-fg-2 mb-3">
           How many days per week do you want to work out?
         </label>
         <div className="px-2">
@@ -40,13 +40,13 @@ export function StepSchedule({ formData, updateFormData }: StepScheduleProps) {
             max="7"
             value={formData.workoutDaysPerWeek}
             onChange={(e) => updateFormData({ workoutDaysPerWeek: Number(e.target.value) })}
-            className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-flame-500"
+            className="w-full h-2 bg-raised-2 rounded-lg appearance-none cursor-pointer accent-accent"
           />
-          <div className="flex justify-between text-sm text-gray-500 mt-2">
+          <div className="flex justify-between text-sm text-fg-3 mt-2">
             {[1, 2, 3, 4, 5, 6, 7].map((num) => (
               <span
                 key={num}
-                className={num === formData.workoutDaysPerWeek ? 'text-flame-400 font-medium' : ''}
+                className={num === formData.workoutDaysPerWeek ? 'text-accent-text font-medium' : ''}
               >
                 {num}
               </span>
@@ -54,15 +54,15 @@ export function StepSchedule({ formData, updateFormData }: StepScheduleProps) {
           </div>
         </div>
         <div className="text-center mt-4">
-          <span className="text-3xl font-bold text-flame-400">{formData.workoutDaysPerWeek}</span>
-          <span className="text-gray-400 ml-2">days per week</span>
+          <span className="text-3xl font-medium text-accent-text">{formData.workoutDaysPerWeek}</span>
+          <span className="text-fg-2 ml-2">days per week</span>
         </div>
       </div>
 
       {/* Preferred days */}
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-3">
-          Preferred workout days <span className="text-gray-500">(optional)</span>
+        <label className="block text-sm font-medium text-fg-2 mb-3">
+          Preferred workout days <span className="text-fg-3">(optional)</span>
         </label>
         <div className="flex gap-2 justify-center">
           {DAYS.map((day) => (
@@ -73,8 +73,8 @@ export function StepSchedule({ formData, updateFormData }: StepScheduleProps) {
               title={day.label}
               className={`w-10 h-10 rounded-full flex items-center justify-center font-medium transition-colors ${
                 formData.preferredDays.includes(day.value)
-                  ? 'bg-flame-600 text-white'
-                  : 'bg-gray-800 border border-gray-700 text-gray-400 hover:border-gray-600'
+                  ? 'bg-accent text-white'
+                  : 'bg-raised border border-line text-fg-2 hover:border-line-strong'
               }`}
             >
               {day.short}
@@ -82,7 +82,7 @@ export function StepSchedule({ formData, updateFormData }: StepScheduleProps) {
           ))}
         </div>
         {formData.preferredDays.length > 0 && (
-          <p className="text-center text-sm text-gray-500 mt-2">
+          <p className="text-center text-sm text-fg-3 mt-2">
             {formData.preferredDays.length} day{formData.preferredDays.length !== 1 ? 's' : ''}{' '}
             selected
           </p>
@@ -91,8 +91,8 @@ export function StepSchedule({ formData, updateFormData }: StepScheduleProps) {
 
       {/* Injuries/limitations */}
       <div>
-        <label htmlFor="injuries" className="block text-sm font-medium text-gray-300 mb-1">
-          Any injuries or limitations? <span className="text-gray-500">(optional)</span>
+        <label htmlFor="injuries" className="block text-sm font-medium text-fg-2 mb-1">
+          Any injuries or limitations? <span className="text-fg-3">(optional)</span>
         </label>
         <textarea
           id="injuries"
@@ -100,7 +100,7 @@ export function StepSchedule({ formData, updateFormData }: StepScheduleProps) {
           onChange={(e) => updateFormData({ injuriesLimitations: e.target.value })}
           placeholder="e.g., Lower back pain, recovering from shoulder surgery..."
           rows={3}
-          className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-flame-500 transition-colors resize-none"
+          className="w-full px-4 py-3 bg-raised border border-line rounded-lg focus:outline-none focus:border-accent transition-colors resize-none"
         />
       </div>
     </div>

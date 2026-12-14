@@ -38,7 +38,7 @@ export function GuestDemoChrome() {
   return (
     <>
       {!onChat && (
-        <div className="mb-6 flex items-start gap-3 p-3 rounded-lg bg-flame-500/10 border border-flame-500/30 text-sm text-flame-300">
+        <div className="mb-6 flex items-start gap-3 p-3 rounded-lg bg-accent/10 border border-accent/30 text-sm text-accent-text">
           <p>
             You're exploring in <span className="font-semibold">guest mode</span>. We've loaded a
             sample training history so the app isn't empty. Your session and anything you log reset
@@ -53,11 +53,11 @@ export function GuestDemoChrome() {
           onClick={dismissIntro}
         >
           <div
-            className="max-w-md w-full bg-gray-900 border border-gray-700 rounded-xl p-6"
+            className="max-w-md w-full bg-surface border border-line rounded-xl p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-xl font-bold mb-3">Welcome to the demo</h2>
-            <ul className="space-y-2 text-gray-300 text-sm mb-5 list-disc pl-5">
+            <h2 className="text-xl font-medium mb-3">Welcome to the demo</h2>
+            <ul className="space-y-2 text-fg-2 text-sm mb-5 list-disc pl-5">
               <li>This is a guest account, no sign-up needed.</li>
               <li>
                 A sample <span className="font-medium">12-week training history</span> is preloaded
@@ -71,7 +71,7 @@ export function GuestDemoChrome() {
             </ul>
             <button
               onClick={dismissIntro}
-              className="w-full py-2.5 rounded-lg bg-flame-600 hover:bg-flame-500 font-medium transition-colors"
+              className="w-full py-2.5 rounded-lg bg-accent hover:bg-accent-hover font-medium transition-colors"
             >
               Start exploring
             </button>

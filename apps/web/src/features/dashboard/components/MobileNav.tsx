@@ -11,7 +11,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Main"
-      className="md:hidden fixed inset-x-0 bottom-0 z-40 h-[var(--mobile-nav-h)] pb-[env(safe-area-inset-bottom)] bg-gray-900/95 backdrop-blur border-t border-gray-800"
+      className="md:hidden fixed inset-x-0 bottom-0 z-40 h-[var(--mobile-nav-h)] pb-[env(safe-area-inset-bottom)] bg-sunken/95 backdrop-blur border-t border-line"
     >
       <ul className="flex h-full">
         {navItems.map((item) => (
@@ -20,7 +20,7 @@ export function MobileNav() {
               to={item.path}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-1 h-full text-xs font-medium transition-colors ${
-                  isActive ? 'text-flame-400' : 'text-gray-400 hover:text-white'
+                  isActive ? 'text-accent-text' : 'text-fg-2 hover:text-fg'
                 }`
               }
             >

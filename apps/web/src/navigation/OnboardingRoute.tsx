@@ -45,10 +45,10 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
   if (error) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-        <p className="text-gray-400">We couldn't load your profile.</p>
+        <p className="text-fg-2">We couldn't load your profile.</p>
         <button
           onClick={() => refetch()}
-          className="px-4 py-2 rounded-lg bg-flame-600 hover:bg-flame-500 font-medium transition-colors"
+          className="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover font-medium transition-colors"
         >
           Retry
         </button>

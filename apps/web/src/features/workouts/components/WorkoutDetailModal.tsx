@@ -50,21 +50,21 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-flame-500" />
+      <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
       </div>
     )
   }
 
   if (error || !workout) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-900 flex items-center justify-center">
+      <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-400 mb-4">{error || 'Workout not found'}</p>
+          <p className="text-negative mb-4">{error || 'Workout not found'}</p>
           <button
             type="button"
             onClick={onClose}
-            className="text-flame-400 hover:text-flame-300"
+            className="text-accent-text hover:text-accent-text-hover"
           >
             Go Back
           </button>
@@ -86,23 +86,23 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
   })
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-900 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-canvas flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-700">
-        <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-200">
+      <div className="flex items-center justify-between p-4 border-b border-line">
+        <button type="button" onClick={onClose} className="text-fg-2 hover:text-fg">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
           </svg>
         </button>
         <div className="text-center">
           <h2 className="font-semibold">{dateStr}</h2>
-          <p className="text-sm text-gray-400">{timeStr}</p>
+          <p className="text-sm text-fg-2">{timeStr}</p>
         </div>
         {workout?.completed_at && (
           <button
             type="button"
             onClick={() => setShowSaveAsRoutine(true)}
-            className="flex items-center gap-1 text-sm text-flame-400 hover:text-flame-300 transition-colors"
+            className="flex items-center gap-1 text-sm text-accent-text hover:text-accent-text-hover transition-colors"
             title="Save as Routine"
           >
             <ClipboardList className="w-4 h-4" />
@@ -116,23 +116,23 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
       <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
         {/* Stats grid */}
         <div className="grid grid-cols-4 gap-3">
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-3 text-center">
-            <p className="text-lg font-bold">
+          <div className="bg-surface border border-line rounded-lg p-3 text-center">
+            <p className="text-lg font-medium">
               {workout.duration_seconds != null ? formatDuration(workout.duration_seconds) : '-'}
             </p>
-            <p className="text-xs text-gray-500">Duration</p>
+            <p className="text-xs text-fg-3">Duration</p>
           </div>
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-3 text-center">
-            <p className="text-lg font-bold">{workout.exercises.length}</p>
-            <p className="text-xs text-gray-500">Exercises</p>
+          <div className="bg-surface border border-line rounded-lg p-3 text-center">
+            <p className="text-lg font-medium">{workout.exercises.length}</p>
+            <p className="text-xs text-fg-3">Exercises</p>
           </div>
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-3 text-center">
-            <p className="text-lg font-bold">{completedSets}</p>
-            <p className="text-xs text-gray-500">Sets</p>
+          <div className="bg-surface border border-line rounded-lg p-3 text-center">
+            <p className="text-lg font-medium">{completedSets}</p>
+            <p className="text-xs text-fg-3">Sets</p>
           </div>
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-3 text-center">
-            <p className="text-lg font-bold">{formatVolume(totalVolume, units)}</p>
-            <p className="text-xs text-gray-500">Volume</p>
+          <div className="bg-surface border border-line rounded-lg p-3 text-center">
+            <p className="text-lg font-medium">{formatVolume(totalVolume, units)}</p>
+            <p className="text-xs text-fg-3">Volume</p>
           </div>
         </div>
 
@@ -141,13 +141,13 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
           <div className="space-y-2">
             {workout.rating != null && (
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-400">Rating:</span>
+                <span className="text-sm text-fg-2">Rating:</span>
                 <div className="flex gap-0.5">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <svg
                       key={star}
                       xmlns="http://www.w3.org/2000/svg"
-                      className={`h-5 w-5 ${star <= workout.rating! ? 'text-yellow-400' : 'text-gray-600'}`}
+                      className={`h-5 w-5 ${star <= workout.rating! ? 'text-warning' : 'text-fg-3'}`}
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -158,12 +158,12 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
               </div>
             )}
             {workout.body_weight_kg != null && (
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-fg-2">
                 Body weight: {displayWeight(workout.body_weight_kg, units)} {weightUnit(units)}
               </p>
             )}
             {workout.notes && (
-              <p className="text-sm text-gray-400 italic">{workout.notes}</p>
+              <p className="text-sm text-fg-2 italic">{workout.notes}</p>
             )}
           </div>
         )}
@@ -178,17 +178,17 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
           const hasRpe = we.sets.some((s) => s.rpe != null)
 
           return (
-            <div key={we.id} className="bg-gray-800/50 border border-gray-700 rounded-xl overflow-hidden">
+            <div key={we.id} className="bg-surface border border-line rounded-xl overflow-hidden">
               <div className="p-3">
                 <h3 className="font-semibold text-sm">{we.exercise.name}</h3>
                 {muscles && muscles.length > 0 && (
-                  <p className="text-xs text-gray-500">{muscles.join(', ')}</p>
+                  <p className="text-xs text-fg-3">{muscles.join(', ')}</p>
                 )}
               </div>
 
               <div className="px-3 pb-3">
                 {/* Header */}
-                <div className="flex items-center gap-3 py-1 text-xs text-gray-500 font-medium">
+                <div className="flex items-center gap-3 py-1 text-xs text-fg-3 font-medium">
                   <div className="w-8 text-center">SET</div>
                   <div className="flex-1 text-center">{weightUnit(units).toUpperCase()}</div>
                   <div className="flex-1 text-center">REPS</div>
@@ -201,10 +201,10 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
                   <div
                     key={s.id}
                     className={`flex items-center gap-3 py-1.5 text-sm ${
-                      s.completed ? 'text-gray-200' : 'text-gray-500'
+                      s.completed ? 'text-fg' : 'text-fg-3'
                     }`}
                   >
-                    <div className="w-8 text-center text-gray-500 font-medium">
+                    <div className="w-8 text-center text-fg-3 font-medium">
                       {s.set_type !== 'normal' ? s.set_type.charAt(0).toUpperCase() : s.set_number}
                     </div>
                     <div className="flex-1 text-center">
@@ -220,7 +220,7 @@ export function WorkoutDetailModal({ workoutId, onClose }: WorkoutDetailModalPro
                     )}
                     <div className="w-16 text-center">
                       {s.set_type !== 'normal' && (
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-gray-700 text-gray-400 capitalize">
+                        <span className="text-xs px-1.5 py-0.5 rounded-md bg-raised-2 text-fg-2 capitalize">
                           {s.set_type}
                         </span>
                       )}

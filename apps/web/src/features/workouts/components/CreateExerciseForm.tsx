@@ -71,14 +71,14 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
   )
 
   return (
-    <div className="fixed inset-0 z-[65] bg-gray-900/95 flex flex-col">
+    <div className="fixed inset-0 z-[65] bg-canvas/95 flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-700">
+      <div className="flex items-center justify-between p-4 border-b border-line">
         <h2 className="text-lg font-semibold">Create Exercise</h2>
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-400 hover:text-gray-200 p-1"
+          className="text-fg-2 hover:text-fg p-1"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -88,14 +88,14 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {error && (
-          <div className="bg-red-900/30 border border-red-700 rounded-lg p-3 text-sm text-red-300">
+          <div className="bg-negative/10 border border-negative/40 rounded-lg p-3 text-sm text-negative">
             {error}
           </div>
         )}
 
         {/* Name */}
         <div>
-          <label className="text-sm text-gray-400 mb-1 block">
+          <label className="text-sm text-fg-2 mb-1 block">
             Exercise Name *
           </label>
           <input
@@ -103,18 +103,18 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Reverse Grip Pulldown"
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm
-              placeholder-gray-500 focus:outline-none focus:border-flame-500"
+            className="w-full bg-raised border border-line rounded-lg px-4 py-2.5 text-sm
+              placeholder-fg-3 focus:outline-none focus:border-accent"
           />
         </div>
 
         {/* Equipment */}
         <div>
-          <label className="text-sm text-gray-400 mb-1 block">Equipment</label>
+          <label className="text-sm text-fg-2 mb-1 block">Equipment</label>
           <select
             value={equipment}
             onChange={(e) => setEquipment(e.target.value as Equipment | '')}
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-300"
+            className="w-full bg-raised border border-line rounded-lg px-3 py-2 text-sm text-fg-2"
           >
             <option value="">Select equipment</option>
             {EQUIPMENT_OPTIONS.map((eq) => (
@@ -127,7 +127,7 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
 
         {/* Body region */}
         <div>
-          <label className="text-sm text-gray-400 mb-1 block">
+          <label className="text-sm text-fg-2 mb-1 block">
             Body Region
           </label>
           <div className="flex gap-2">
@@ -138,8 +138,8 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
                 onClick={() => setBodyRegion(bodyRegion === region ? '' : region)}
                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
                   bodyRegion === region
-                    ? 'bg-flame-600 text-white'
-                    : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                    ? 'bg-accent text-white'
+                    : 'bg-raised text-fg-2 hover:bg-raised-2'
                 }`}
               >
                 {region.charAt(0).toUpperCase() + region.slice(1)}
@@ -150,13 +150,13 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
 
         {/* Muscle groups */}
         <div>
-          <label className="text-sm text-gray-400 mb-2 block">
+          <label className="text-sm text-fg-2 mb-2 block">
             Target Muscles (optional)
           </label>
           <div className="space-y-3">
             {Object.entries(musclesByCategory).map(([category, muscles]) => (
               <div key={category}>
-                <p className="text-xs text-gray-500 font-medium mb-1">
+                <p className="text-xs text-fg-3 font-medium mb-1">
                   {category}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -167,8 +167,8 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
                       onClick={() => toggleMuscle(mg.id)}
                       className={`px-2.5 py-1 rounded-full text-xs transition-colors ${
                         selectedMuscles.has(mg.id)
-                          ? 'bg-flame-600 text-white'
-                          : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                          ? 'bg-accent text-white'
+                          : 'bg-raised text-fg-2 hover:bg-raised-2'
                       }`}
                     >
                       {mg.name}
@@ -182,7 +182,7 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
       </div>
 
       {/* Submit */}
-      <div className="p-4 border-t border-gray-700">
+      <div className="p-4 border-t border-line">
         <Button
           className="w-full"
           onClick={handleSubmit}

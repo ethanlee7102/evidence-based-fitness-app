@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Load Theory: tab icon only (the logo is the wordmark). Page colour + accent. -->
+  <rect width="32" height="32" rx="7" fill="#0e0e10"/>
+  <path d="M10 7h4v14h8v4H10z" fill="#2d5fcc"/>
+</svg>

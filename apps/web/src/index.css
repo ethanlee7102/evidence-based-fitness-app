@@ -1,12 +1,44 @@
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/geist-mono';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
+  /* Design tokens (RGB channels; tailwind.config.js maps them to roles).
+     Contrast checked on canvas #0e0e10 / surface #151517. */
+  --sunken: 9 9 10; /* #09090a */
+  --canvas: 14 14 16; /* #0e0e10 */
+  --surface: 21 21 23; /* #151517 */
+  --raised: 29 29 32; /* #1d1d20 */
+  --raised-2: 38 38 42; /* #26262a */
+
+  --fg: 237 237 237; /* #ededed  16.5:1 */
+  --fg-2: 161 161 166; /* #a1a1a6  7.5:1 */
+  --fg-3: 138 138 144; /* #8a8a90  5.6:1 */
+
+  --accent: 45 95 204; /* #2d5fcc  white 5.8:1, fg 4.95:1 */
+  --accent-hover: 40 86 189; /* #2856bd  white 6.7:1, fg 5.7:1 */
+  --accent-text: 110 155 255; /* #6e9bff  7.2:1 */
+  --accent-text-hover: 143 178 255; /* #8fb2ff  9.2:1 */
+
+  --positive: 76 195 138; /* #4cc38a */
+  --negative: 236 93 98; /* #ec5d62  5.8:1 */
+  --warning: 224 164 74; /* #e0a44a */
+
+  /* Competition plates (IWF colours), for charts and categories */
+  --plate-red: 217 72 59; /* #d9483b */
+  --plate-blue: 74 127 224; /* #4a7fe0 */
+  --plate-yellow: 230 193 58; /* #e6c13a */
+  --plate-green: 63 165 100; /* #3fa564 */
+
   /* Height of the phone tab bar (MobileNav). Layouts subtract it; it is 0 from
      md up, where the sidebar shows. The safe-area term is 0 unless index.html
      opts into viewport-fit=cover (it does not: nothing else handles insets). */
   --mobile-nav-h: calc(4rem + env(safe-area-inset-bottom));
+
+  color-scheme: dark;
 }
 
 @media (min-width: 768px) {
@@ -16,5 +48,5 @@
 }
 
 body {
-  @apply bg-gray-900 text-gray-100 antialiased;
+  @apply bg-canvas text-fg font-sans antialiased;
 }
