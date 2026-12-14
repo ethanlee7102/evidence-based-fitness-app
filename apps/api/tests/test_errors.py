@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
 from src.api.errors import chat_failure_code, register_error_handlers
-from src.core.provider_errors import ProviderError, classify, failure_kind, http_error
+from src.core.provider_errors import (
+    ProviderError, alert_if_account_problem, classify, failure_kind, http_error)
 
 ORIGIN = "http://localhost:5173"
 
@@ -139,3 +140,23 @@ def test_limit_message_uses_the_configured_limit():
     from src.api.errors import CHAT_ERRORS
     from src.utils.config import config
     assert f"today's {config.DEMO_USER_DAILY_CHAT_LIMIT} demo questions" in CHAT_ERRORS["user_limit"][0]
+
+
+@pytest.mark.parametrize("rate, words", [
+    ("40/day", "past 24 hours"), ("10/hour", "past hour"), ("5/minute", "past minute"),
+    ("100/2 hours", "past 2 hours"), ("3/30 seconds", "past 30 seconds"),
+])
+def test_ip_limit_names_the_configured_window(rate, words):
+    from src.api.errors import _rate_window
+    assert _rate_window(rate) == words
+
+
+def test_one_failure_alerts_once(caplog):
+    # The writer alerts on the error it re-raises, then the chat route sees it again.
+    e = ProviderError("Anthropic API error 400: credit balance is too low",
+                      provider="anthropic", status=400, kind="budget")
+    with caplog.at_level("CRITICAL"):
+        alert_if_account_problem(e, "writer claude-sonnet-5-5")
+        alert_if_account_problem(e, "chat session s1")
+    critical = [r for r in caplog.records if r.levelname == "CRITICAL"]
+    assert len(critical) == 1 and "writer claude-sonnet-5-5" in critical[0].message

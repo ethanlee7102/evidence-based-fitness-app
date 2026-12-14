@@ -70,8 +70,10 @@ export function useChat() {
   const selectSession = useCallback(
     async (id: string) => {
       if (!token) return
-      // Abort any in-flight stream
+      // Abort any in-flight stream. An aborted send ends without reaching onDone/onError,
+      // so it can't clear isSending itself.
       abortControllerRef.current?.abort()
+      setIsSending(false)
       setStreamingMessage(null)
       setError(null)
       setLastFailedMessage(null)
@@ -98,6 +100,7 @@ export function useChat() {
   // Start a new chat
   const startNewChat = useCallback(() => {
     abortControllerRef.current?.abort()
+    setIsSending(false) // see selectSession
     setActiveSessionId(null)
     setMessages([])
     setStreamingMessage(null)

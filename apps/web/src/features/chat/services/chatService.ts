@@ -71,6 +71,9 @@ export async function sendMessageSSE(
 
   if (!response.ok) {
     const body = await response.json().catch(() => null)
+    // Aborted while reading the body (the visitor moved to another chat): this request
+    // no longer owns the screen, so it must not report into the new one.
+    if (signal?.aborted) return
     callbacks.onError(toChatError(body, response.status))
     return
   }
@@ -159,6 +162,8 @@ export async function sendMessageSSE(
       }
     }
   } finally {
+    // After `done`/`error` nothing else is read: say so, rather than leave the body open.
+    if (finished) reader.cancel().catch(() => {})
     reader.releaseLock()
   }
   if (!finished && !signal?.aborted) callbacks.onError(INTERRUPTED)

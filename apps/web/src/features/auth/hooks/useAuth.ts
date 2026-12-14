@@ -72,6 +72,14 @@ function friendlyForGuest(error: AuthError): Error {
 
 const REDIRECT_PARAMS = ['error', 'error_code', 'error_description']
 
+// Errors that come back in the URL: from Google sign-in, and from Supabase's email
+// links (confirmation, magic link), which use the same parameters.
+const REDIRECT_FRIENDLY: Record<string, string> = {
+  ...FRIENDLY,
+  otp_expired: 'That link has expired or was already used. Please try again.',
+  flow_state_expired: 'Sign-in took too long. Please try again.',
+}
+
 /** An OAuth redirect that failed comes back with error details in the URL (hash and/or
  * query). Read them, then remove just those parameters, keeping the router's state.
  * Called once at module load: React StrictMode runs state initialisers twice in dev,
@@ -91,7 +99,7 @@ function takeRedirectError(): string | null {
   window.history.replaceState(window.history.state, '', url)
   // A provider's own wording (e.g. Google's "access_denied" when the visitor cancels)
   // isn't written for visitors: known codes get our text, the rest a fixed message.
-  return (code && FRIENDLY[code]) || "Google sign-in didn't complete. Please try again."
+  return (code && REDIRECT_FRIENDLY[code]) || "Sign-in didn't complete. Please try again."
 }
 
 const initialRedirectError = takeRedirectError()
@@ -178,14 +186,26 @@ export function useAuthProvider() {
   }
 
   const saveGuestWithEmail = async (rawEmail: string, password: string) => {
-    requireGuest()
     const email = rawEmail.trim()
     // Checked BEFORE step 1: once the email is set the account is no longer a guest, so
-    // a password rejected at step 2 would leave it with no way to sign in. (Calling
-    // this again finishes the job: setting the same email again is a no-op.)
+    // a password rejected at step 2 would leave it with no way to sign in.
     if (password.length < MIN_PASSWORD) {
       throw new Error(`Use a password of at least ${MIN_PASSWORD} characters.`)
     }
+    // A retry after step 2 failed: step 1 already made this a permanent account with
+    // this email, so it is no longer a guest. Go straight to the password. (Any signed-in
+    // user may set their own password, so this allows nothing new.)
+    const finishingSave =
+      user !== null && !user.is_anonymous && user.email?.toLowerCase() === email.toLowerCase()
+    if (finishingSave) {
+      await setPasswordAndRefresh(password)
+      return
+    }
+    // The same retry, with the email typed differently: the address can't change now.
+    if (user && !user.is_anonymous && user.email) {
+      throw new Error(`Your progress is saved as ${user.email}. Enter that email to set its password.`)
+    }
+    requireGuest()
     // Supabase only lets an anonymous user set a password once its email counts as
     // verified, so: email first, then password. With "Confirm email" off the email is
     // verified immediately; with it on, step 1 only records a pending address and sends
@@ -197,13 +217,24 @@ export function useAuthProvider() {
       console.warn('saveGuestWithEmail: email change is pending confirmation ("Confirm email" is on)')
       throw new Error("Saving with email isn't available right now. Please use Google instead.")
     }
+    await setPasswordAndRefresh(password)
+  }
+
+  /** Step 2 of saving with email (and its retry). */
+  const setPasswordAndRefresh = async (password: string) => {
     const { error: passwordError } = await supabase.auth.updateUser({ password })
     if (passwordError) {
       throw new Error(`${friendly(passwordError).message} Your email is saved: try the password again to finish.`)
     }
     // The access token still says is_anonymous: true until it's refreshed; refresh now so
-    // the app (and RLS) treat this as the permanent account straight away.
-    await supabase.auth.refreshSession()
+    // the app (and RLS) treat this as the permanent account straight away. The save
+    // itself succeeded, so a failed refresh isn't the visitor's problem: retry once, and
+    // otherwise the next automatic refresh (within the hour) catches up.
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const { error } = await supabase.auth.refreshSession()
+      if (!error) return
+      if (attempt === 2) console.warn('saveGuestWithEmail: session refresh failed after saving:', error)
+    }
   }
 
   const signOut = async () => {

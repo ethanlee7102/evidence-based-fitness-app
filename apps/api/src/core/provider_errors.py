@@ -76,9 +76,19 @@ def failure_kind(exc: BaseException) -> ProviderKind:
 def alert_if_account_problem(exc: BaseException, where: str) -> None:
     """A provider failure that won't fix itself (out of money, a bad or revoked key)
     gets a CRITICAL log line to alert on, wherever it is caught: the answer writer's
-    fallback can hide it from the visitor while the owner still needs to act."""
+    fallback can hide it from the visitor while the owner still needs to act.
+
+    Once per exception: the writer alerts on the error it then re-raises, and the chat
+    route alerts on whatever reaches it, so without the mark one failure would alert
+    twice."""
+    if getattr(exc, "_alerted", False):
+        return
     kind = failure_kind(exc)
     if kind in ("budget", "account"):
+        try:
+            exc._alerted = True  # type: ignore[attr-defined]
+        except AttributeError:  # an exception type that takes no attributes
+            pass
         provider = exc.provider if isinstance(exc, ProviderError) else "?"
         label = "BUDGET EXHAUSTED" if kind == "budget" else "API KEY REJECTED"
         logger.critical(f"PROVIDER {label} ({provider}, {where}): {str(exc)[:300]}")

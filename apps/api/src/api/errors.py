@@ -17,12 +17,26 @@ from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from limits import parse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src.core.provider_errors import failure_kind
 from src.utils.config import config
 
 logger = logging.getLogger(__name__)
+
+
+def _rate_window(rate: str) -> str:
+    """The per-IP limit's moving window in words: '40/day' -> 'past 24 hours'."""
+    item = parse(rate)
+    seconds = item.get_expiry()
+    if seconds % 3600 == 0:
+        n, unit = seconds // 3600, "hour"
+    elif seconds % 60 == 0:
+        n, unit = seconds // 60, "minute"
+    else:
+        n, unit = seconds, "second"
+    return f"past {unit}" if n == 1 else f"past {n} {unit}s"
 
 # code -> (detail, retryable)
 CHAT_ERRORS: dict[str, tuple[str, bool]] = {
@@ -33,8 +47,8 @@ CHAT_ERRORS: dict[str, tuple[str, bool]] = {
         "The demo has reached its daily question limit (it keeps the demo free to run). "
         "It resets at midnight UTC.", False),
     "ip_limit": (
-        "Today's demo question limit has been reached on this network. "
-        "Please try again tomorrow.", False),
+        "This network has reached the demo's question limit for the "
+        f"{_rate_window(config.DEMO_CHAT_RATE)}. Please try again later.", False),
     "budget_exhausted": (
         "The research assistant is paused: this demo runs on a small budget, and it's "
         "used up for now. Your workouts and history still work.", False),
