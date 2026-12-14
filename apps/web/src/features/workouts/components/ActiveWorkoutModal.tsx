@@ -188,21 +188,21 @@ export function ActiveWorkoutModal({
                     </div>
                   </div>
                   <div className="px-3 pb-3">
-                    <div className="flex items-center gap-2 py-1">
-                      <div className="w-8 h-4 bg-gray-700/40 rounded" />
-                      <div className="w-24 h-4 bg-gray-700/40 rounded" />
+                    <div className="flex items-center gap-1.5 sm:gap-2 py-1 px-1 sm:px-2">
+                      <div className="w-6 sm:w-8 h-4 bg-gray-700/40 rounded" />
+                      <div className="hidden min-[360px]:block w-14 sm:w-24 h-4 bg-gray-700/40 rounded" />
                       <div className="flex-1 h-4 bg-gray-700/40 rounded" />
                       <div className="flex-1 h-4 bg-gray-700/40 rounded" />
-                      <div className="w-14 h-4 bg-gray-700/40 rounded" />
+                      <div className="w-12 sm:w-14 h-4 bg-gray-700/40 rounded" />
                       <div className="w-8 h-4" />
                       <div className="w-5 h-4" />
                     </div>
-                    <div className="flex items-center gap-2 py-1.5 px-2">
-                      <div className="w-8 h-7 bg-gray-700/30 rounded" />
-                      <div className="w-24 h-7 bg-gray-700/30 rounded" />
+                    <div className="flex items-center gap-1.5 sm:gap-2 py-1.5 px-1 sm:px-2">
+                      <div className="w-6 sm:w-8 h-7 bg-gray-700/30 rounded" />
+                      <div className="hidden min-[360px]:block w-14 sm:w-24 h-7 bg-gray-700/30 rounded" />
                       <div className="flex-1 h-7 bg-gray-700/30 rounded" />
                       <div className="flex-1 h-7 bg-gray-700/30 rounded" />
-                      <div className="w-14 h-7 bg-gray-700/30 rounded" />
+                      <div className="w-12 sm:w-14 h-7 bg-gray-700/30 rounded" />
                       <div className="w-8 h-8 bg-gray-700/30 rounded" />
                       <div className="w-5 h-4" />
                     </div>

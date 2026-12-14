@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ChevronRight, X } from 'lucide-react'
 import { useChat } from '../hooks/useChat'
 import { ChatMessageList } from '../components/ChatMessageList'
@@ -28,6 +28,12 @@ export function ChatScreen() {
   const isWide = () => window.matchMedia('(min-width: 1024px)').matches
   const [sidebarOpen, setSidebarOpen] = useState(isWide)
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e: MediaQueryListEvent) => setSidebarOpen(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
   const closeIfDrawer = () => {
     if (!isWide()) setSidebarOpen(false)
   }

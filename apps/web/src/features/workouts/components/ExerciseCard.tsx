@@ -222,13 +222,13 @@ export function ExerciseCard({
         <div className="px-3 pb-3">
           {/* Header row */}
           <div className="flex items-center gap-1.5 sm:gap-2 py-1 px-1 sm:px-2 text-xs text-gray-500 font-medium">
-            <div className="w-6 sm:w-8 text-center">SET</div>
-            <div className="w-14 sm:w-24 text-center">PREV</div>
-            <div className="flex-1 text-center">{weightUnit(units).toUpperCase()}</div>
-            <div className="flex-1 text-center">REPS</div>
-            <div className="w-12 sm:w-14 text-center">RPE</div>
-            <div className="w-8" /> {/* checkmark space */}
-            <div className="w-5" /> {/* menu space */}
+            <div className="w-6 sm:w-8 flex-shrink-0 text-center">SET</div>
+            <div className="hidden min-[360px]:block w-14 sm:w-24 flex-shrink-0 text-center">PREV</div>
+            <div className="flex-1 min-w-0 text-center">{weightUnit(units).toUpperCase()}</div>
+            <div className="flex-1 min-w-0 text-center">REPS</div>
+            <div className="w-12 sm:w-14 flex-shrink-0 text-center">RPE</div>
+            <div className="w-8 flex-shrink-0" /> {/* checkmark space */}
+            <div className="w-5 flex-shrink-0" /> {/* menu space */}
           </div>
 
           {/* Set rows */}

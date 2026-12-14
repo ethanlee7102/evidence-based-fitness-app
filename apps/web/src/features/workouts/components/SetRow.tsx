@@ -161,12 +161,12 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
         <button
           type="button"
           onClick={handlePrevTap}
-          className="w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0 cursor-pointer hover:text-gray-300 hover:bg-gray-700/30 rounded py-0.5 transition-colors"
+          className="hidden min-[360px]:block w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0 cursor-pointer hover:text-gray-300 hover:bg-gray-700/30 rounded py-0.5 transition-colors"
         >
           {prevDisplay}
         </button>
       ) : (
-        <div className="w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0">
+        <div className="hidden min-[360px]:block w-14 sm:w-24 text-center text-gray-500 text-xs flex-shrink-0">
           {prevDisplay}
         </div>
       )}

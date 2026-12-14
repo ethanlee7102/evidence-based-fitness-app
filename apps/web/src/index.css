@@ -3,8 +3,9 @@
 @tailwind utilities;
 
 :root {
-  /* Height of the phone tab bar (MobileNav), including the iOS home-indicator
-     inset. Layouts subtract it; it is 0 from md up, where the sidebar shows. */
+  /* Height of the phone tab bar (MobileNav). Layouts subtract it; it is 0 from
+     md up, where the sidebar shows. The safe-area term is 0 unless index.html
+     opts into viewport-fit=cover (it does not: nothing else handles insets). */
   --mobile-nav-h: calc(4rem + env(safe-area-inset-bottom));
 }
 
