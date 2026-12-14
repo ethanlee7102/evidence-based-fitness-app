@@ -59,9 +59,9 @@ export function ChatScreen() {
         {/* Error banner */}
         {error && (
           <div className="flex items-center gap-3 px-4 py-2 bg-red-500/10 border-b border-red-500/20">
-            <p className="flex-1 text-sm text-red-400">{error}</p>
+            <p className="flex-1 text-sm text-red-400">{error.detail}</p>
             <div className="flex items-center gap-2">
-              {lastFailedMessage && (
+              {lastFailedMessage && error.retryable && (
                 <button
                   onClick={retry}
                   className="text-xs text-red-300 hover:text-white bg-red-500/20 hover:bg-red-500/30 px-3 py-1 rounded-md transition-colors"

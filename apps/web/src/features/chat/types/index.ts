@@ -65,14 +65,32 @@ export interface SendMessageRequest {
   category?: string
 }
 
+/** A failed chat request, in the API's error shape (apps/api/src/api/errors.py).
+ * `detail` is visitor-facing text; `retryable` says whether Retry can help. Codes:
+ * user_limit, global_limit, ip_limit, budget_exhausted (not retryable); unavailable,
+ * internal, interrupted, network (retryable); invalid_request, history. */
+export interface ChatError {
+  code: string
+  detail: string
+  retryable: boolean
+}
+
+/** Today's chat allowance. `limit` (and `remaining`) null = no limit (owner account). */
+export interface ChatUsage {
+  used: number
+  limit: number | null
+  remaining: number | null
+  resets_at: string | null
+}
+
 export interface SSECallbacks {
   onSession: (data: { session_id: string; title: string | null }) => void
   onStatus: (data: StreamStatus) => void
   onCitations: (data: { chunks: Citation[]; grounded: boolean }) => void
   onBottomLine: (data: { text: string }) => void
   onData: (data: { text: string }) => void
-  onDone: (data: { message_id: string }) => void
-  onError: (data: { detail: string }) => void
+  onDone: (data: { message_id: string; usage?: ChatUsage | null }) => void
+  onError: (data: ChatError & { usage?: ChatUsage | null }) => void
 }
 
 export const SUGGESTED_QUESTIONS = [

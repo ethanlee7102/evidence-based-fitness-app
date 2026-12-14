@@ -1,5 +1,12 @@
 import { apiRequest } from '../../../lib/api'
-import type { ChatMessageData, ChatSession, SendMessageRequest, SSECallbacks } from '../types'
+import type {
+  ChatError,
+  ChatMessageData,
+  ChatSession,
+  ChatUsage,
+  SendMessageRequest,
+  SSECallbacks,
+} from '../types'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
@@ -19,6 +26,33 @@ export async function deleteSession(token: string, sessionId: string): Promise<v
   await apiRequest(`/chat/sessions/${sessionId}`, { method: 'DELETE', token })
 }
 
+export async function getUsage(token: string): Promise<ChatUsage> {
+  return apiRequest<ChatUsage>('/chat/usage', { token })
+}
+
+const INTERRUPTED: ChatError = {
+  code: 'interrupted',
+  detail: 'The answer was cut off because the connection dropped. Please try again.',
+  retryable: true,
+}
+
+/** The API's error body as a ChatError, with fallbacks for a body that isn't one
+ * (e.g. a proxy's HTML error page). */
+function toChatError(body: unknown, status: number): ChatError & { usage?: ChatUsage | null } {
+  const b = (body ?? {}) as Partial<ChatError> & { usage?: ChatUsage | null }
+  return {
+    code: typeof b.code === 'string' ? b.code : status >= 500 ? 'unavailable' : 'internal',
+    detail:
+      typeof b.detail === 'string'
+        ? b.detail
+        : 'Something went wrong on our side. Please try again.',
+    // Without a code (e.g. a 401 or 404 from the framework), only server-side failures
+    // are worth retrying.
+    retryable: typeof b.retryable === 'boolean' ? b.retryable : status >= 500 || status === 408,
+    usage: b.usage,
+  }
+}
+
 export async function sendMessageSSE(
   token: string,
   request: SendMessageRequest,
@@ -36,23 +70,36 @@ export async function sendMessageSSE(
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Request failed' }))
-    callbacks.onError({ detail: error.detail || 'Request failed' })
+    const body = await response.json().catch(() => null)
+    callbacks.onError(toChatError(body, response.status))
     return
   }
 
   const reader = response.body?.getReader()
   if (!reader) {
-    callbacks.onError({ detail: 'No response stream available' })
+    callbacks.onError(INTERRUPTED)
     return
   }
+
+  // A stream that ends without `done` or `error` (connection dropped) must still end
+  // the request, or the UI would wait forever.
+  let finished = false
 
   const decoder = new TextDecoder()
   let buffer = ''
 
   try {
-    while (true) {
-      const { done, value } = await reader.read()
+    // Stop at `done`/`error`: anything after it (e.g. the connection closing badly) must
+    // not turn a delivered answer into an error.
+    while (!finished) {
+      let chunk: ReadableStreamReadResult<Uint8Array>
+      try {
+        chunk = await reader.read()
+      } catch (e) {
+        if (signal?.aborted) throw e
+        break // dropped connection: reported as INTERRUPTED below
+      }
+      const { done, value } = chunk
       if (done) break
 
       buffer += decoder.decode(value, { stream: true })
@@ -98,10 +145,12 @@ export async function sendMessageSSE(
               callbacks.onData(parsed)
               break
             case 'done':
+              finished = true
               callbacks.onDone(parsed)
               break
             case 'error':
-              callbacks.onError(parsed)
+              finished = true
+              callbacks.onError(toChatError(parsed, 200))
               break
           }
         } catch {
@@ -112,4 +161,5 @@ export async function sendMessageSSE(
   } finally {
     reader.releaseLock()
   }
+  if (!finished && !signal?.aborted) callbacks.onError(INTERRUPTED)
 }

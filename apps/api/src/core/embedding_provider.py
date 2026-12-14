@@ -3,6 +3,7 @@ import logging
 
 import httpx
 
+from src.core.provider_errors import http_error
 from src.utils.config import config
 
 RETRYABLE_STATUSES = {429, 500, 503}
@@ -65,9 +66,7 @@ async def embed_texts(texts: list[str]) -> list[list[float]]:
                 await asyncio.sleep(delay)
                 continue
 
-            raise RuntimeError(
-                f"Voyage API error {response.status_code}: {response.text}"
-            )
+            raise http_error("voyage", "Voyage API error", response.status_code, response.text)
 
         data = response.json()
         total_tokens = data.get("usage", {}).get("total_tokens", 0)
@@ -104,9 +103,7 @@ async def embed_query(query: str) -> list[float]:
     )
 
     if response.status_code != 200:
-        raise RuntimeError(
-            f"Voyage API error {response.status_code}: {response.text}"
-        )
+        raise http_error("voyage", "Voyage API error", response.status_code, response.text)
 
     data = response.json()
     total_tokens = data.get("usage", {}).get("total_tokens", 0)

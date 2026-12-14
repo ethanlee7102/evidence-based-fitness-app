@@ -18,6 +18,11 @@ The account and global counts are charged together in one call (`bump_chat_usage
 message refused by the global ceiling doesn't cost the visitor one of their questions.
 Days reset at midnight in the database's time zone (UTC).
 
+A failed answer (provider out of money, outage, bug) is refunded to the visitor's
+account count (migration 026), so "N of 10 left" counts only delivered answers. It still
+counts toward the global ceiling: it was paid for, and refunding it there would let
+failures run past the daily cost cap.
+
 Other bounds on cost per message: message ≤ 2,000 characters (422 otherwise); writer
 history = the last 10 messages, compacted to questions + bottom lines.
 
@@ -59,6 +64,22 @@ but could cut long answers off; it is a quality decision, not changed here.
   quota on the Generative Language API in the Cloud console (Quotas).
 - **Voyage AI dashboard**: a usage limit / alert on the organization, and a separate key for
   the deployed app.
+
+- **Supabase** (billing / usage): a spend cap or alert too. If the project is paused or
+  over quota the whole app is down (sign-in included), not only the chat.
+
+## What a visitor sees when something fails
+
+Every failure has one shape, `{code, detail, retryable}` (src/api/errors.py), with plain
+visitor text: limits, `budget_exhausted` (a provider is out of money: "paused", no Retry),
+`unavailable` (outage / rate limit), `internal` (our bug or a rejected API key),
+`interrupted` (cut off partway). Unhandled errors on any endpoint return the same shape
+(503 for an outage, 500 otherwise), never a bare "Internal Server Error".
+
+**Alert on these log lines** (monitoring, pre-deploy section 6): `PROVIDER BUDGET
+EXHAUSTED` and `PROVIDER API KEY REJECTED`, both CRITICAL. They are logged even when the
+fallback writer still answers (e.g. Anthropic out of credit, Gemini covering), so a
+silent switch to the fallback doesn't go unnoticed.
 
 ## To check at deploy time (needs the real host)
 

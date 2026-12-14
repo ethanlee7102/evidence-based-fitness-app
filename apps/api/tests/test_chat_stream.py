@@ -314,3 +314,107 @@ def test_usage_endpoint(client, monkeypatch):
                         lambda uid: ChatUsage(used=4, limit=10, remaining=6))
     assert client.get("/chat/usage").json() == {
         "used": 4, "limit": 10, "remaining": 6, "resets_at": None}
+
+
+# --- Honest errors: what a visitor sees when an answer fails ---
+
+from src.core.provider_errors import ProviderError  # noqa: E402
+
+
+def _failing_rag(monkeypatch, exc, after_text=None):
+    async def stream():
+        if after_text:
+            yield after_text
+        raise exc
+
+    async def fake_rag(**kw):
+        if after_text is None:
+            raise exc
+        r = _rag_result([_chunk(1)])
+        r.stream = stream()
+        return r
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+
+
+def _guest_with_refunds(client, monkeypatch):
+    _as_guest(client, monkeypatch, ChargeResult(True, None, ChatUsage(1, 10, 9)))
+    refunds: list[str] = []
+    monkeypatch.setattr(chat_api, "refund_chat", lambda uid: refunds.append(uid))
+    return refunds
+
+
+@pytest.mark.parametrize("exc, after_text, code, retryable", [
+    (ProviderError("Voyage API error 402: payment required", provider="voyage",
+                   status=402, kind="budget"), None, "budget_exhausted", False),
+    (ProviderError("Anthropic API error 529: overloaded", provider="anthropic",
+                   status=529, kind="unavailable"), None, "unavailable", True),
+    (RuntimeError("a bug"), None, "internal", True),
+    (ProviderError("Anthropic stream error: overloaded_error", provider="anthropic",
+                   status=None, kind="unavailable"), "Half an ans", "interrupted", True),
+    (ProviderError("Anthropic stream error: billing_error", provider="anthropic",
+                   status=None, kind="budget"), "Half an ans", "budget_exhausted", False),
+])
+def test_failed_answer_is_an_honest_error_and_refunded(client, monkeypatch, exc, after_text,
+                                                       code, retryable):
+    refunds = _guest_with_refunds(client, monkeypatch)
+    _failing_rag(monkeypatch, exc, after_text)
+    events = _events(client.post("/chat/message", json={"message": "how many sets?"}))
+    name, data = events[-1]
+    assert name == "error"
+    assert (data["code"], data["retryable"]) == (code, retryable)
+    assert data["detail"] and "Error" not in data["detail"]  # visitor text, not internals
+    assert refunds == ["guest"]  # a failed answer doesn't use up a question
+
+
+def test_budget_failure_alerts_the_owner(client, monkeypatch, caplog):
+    _guest_with_refunds(client, monkeypatch)
+    _failing_rag(monkeypatch, ProviderError("Voyage API error 402: x", provider="voyage",
+                                            status=402, kind="budget"))
+    with caplog.at_level("CRITICAL"):
+        client.post("/chat/message", json={"message": "q"})
+    assert any("PROVIDER BUDGET EXHAUSTED (voyage" in r.message for r in caplog.records)
+
+
+def test_owner_failure_is_not_refunded(client, monkeypatch):
+    refunds: list[str] = []
+    monkeypatch.setattr(chat_api, "refund_chat", lambda uid: refunds.append(uid))
+    _failing_rag(monkeypatch, RuntimeError("x"))
+    events = _events(client.post("/chat/message", json={"message": "q"}))
+    assert events[-1][1]["code"] == "internal"
+    assert refunds == []  # the owner was never charged
+
+
+def test_db_failure_before_the_stream_is_refunded(client, monkeypatch):
+    refunds = _guest_with_refunds(client, monkeypatch)
+
+    def broken_save(self, *a, **kw):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(_FakeChatService, "save_message", broken_save)
+    with pytest.raises(RuntimeError):  # the app-wide handler answers it (tested below)
+        client.post("/chat/message", json={"message": "q"})
+    assert refunds == ["guest"]
+
+
+def test_answer_save_failure_is_an_error_not_a_hang(client, monkeypatch):
+    async def fake_rag(**kw):
+        return _rag_result([_chunk(1)])
+
+    def save(self, session_id, role, content, citations=None):
+        if role == "assistant":
+            raise RuntimeError("db down")
+        return {"id": "M-user"}
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    monkeypatch.setattr(_FakeChatService, "save_message", save)
+    events = _events(client.post("/chat/message", json={"message": "q"}))
+    assert events[-1][0] == "error" and events[-1][1]["code"] == "internal"
+    assert "done" not in [e for e, _ in events]
+
+
+def test_limit_429_has_the_error_shape(client, monkeypatch):
+    _as_guest(client, monkeypatch, ChargeResult(False, "user_limit", ChatUsage(10, 10, 0)))
+    body = client.post("/chat/message", json={"message": "q"}).json()
+    assert (body["code"], body["retryable"]) == ("user_limit", False)
+    assert "10 demo questions" in body["detail"]

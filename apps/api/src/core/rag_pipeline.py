@@ -23,6 +23,7 @@ from collections.abc import AsyncGenerator
 from src.core.bottom_line import split_bottom_line
 from src.core.llm_provider import generate
 from src.core.message_gate import GateDecision, gate_message
+from src.core.provider_errors import alert_if_account_problem
 from src.core.retrieval import retrieve_chunks, retrieve_reranked
 from src.core.writer import WriterStream, write
 from src.schema.rag import (
@@ -129,17 +130,25 @@ async def _rewrite_query(
         for msg in history
     )
 
-    rewritten = await generate(
-        prompt=REWRITE_PROMPT.format(history=history_text, query=query),
-        temperature=0.0,  # Deterministic rewrite
-        # Query rewriting is mechanical, not a reasoning task: run it on the fast
-        # model with thinking off. Left on, hidden thinking tokens spend most of
-        # max_tokens and truncate the rewrite mid-sentence — dropping terms like
-        # "sleep" and silently corrupting retrieval on multi-turn follow-ups.
-        max_tokens=512,
-        model=config.LLM_FAST_MODEL,
-        thinking_level=config.LLM_FAST_THINKING_LEVEL,
-    )
+    try:
+        rewritten = await generate(
+            prompt=REWRITE_PROMPT.format(history=history_text, query=query),
+            temperature=0.0,  # Deterministic rewrite
+            # Query rewriting is mechanical, not a reasoning task: run it on the fast
+            # model with thinking off. Left on, hidden thinking tokens spend most of
+            # max_tokens and truncate the rewrite mid-sentence — dropping terms like
+            # "sleep" and silently corrupting retrieval on multi-turn follow-ups.
+            max_tokens=512,
+            model=config.LLM_FAST_MODEL,
+            thinking_level=config.LLM_FAST_THINKING_LEVEL,
+        )
+    except Exception as e:  # noqa: BLE001 - search with the question as asked instead
+        # Like the gate and relevance check: a failed helper call degrades the answer
+        # (a vague follow-up searches less well) instead of failing it.
+        logger.warning(f"Follow-up rewrite failed ({type(e).__name__}: {str(e)[:200]}); "
+                       "searching with the question as asked")
+        alert_if_account_problem(e, "follow-up rewrite")
+        return query
     rewritten = rewritten.strip()
 
     logger.info(

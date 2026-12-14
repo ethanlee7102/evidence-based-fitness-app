@@ -4,9 +4,22 @@ import {
   getSessions,
   getMessages as fetchMessages,
   deleteSession as deleteSessionApi,
+  getUsage,
   sendMessageSSE,
 } from '../services/chatService'
-import type { ChatSession, ChatMessageData, StreamingMessage } from '../types'
+import type {
+  ChatError,
+  ChatSession,
+  ChatMessageData,
+  ChatUsage,
+  StreamingMessage,
+} from '../types'
+
+const NETWORK_ERROR: ChatError = {
+  code: 'network',
+  detail: "Couldn't reach the server. Check your connection and try again.",
+  retryable: true,
+}
 
 export function useChat() {
   const { session: authSession } = useAuth()
@@ -18,7 +31,9 @@ export function useChat() {
   const [streamingMessage, setStreamingMessage] = useState<StreamingMessage | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isSending, setIsSending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ChatError | null>(null)
+  // Today's allowance ("N of 10 left"). null until loaded, or when unknown.
+  const [usage, setUsage] = useState<ChatUsage | null>(null)
   const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null)
 
   const abortControllerRef = useRef<AbortController | null>(null)
@@ -38,6 +53,19 @@ export function useChat() {
     loadSessions()
   }, [loadSessions])
 
+  const loadUsage = useCallback(async () => {
+    if (!token) return
+    try {
+      setUsage(await getUsage(token))
+    } catch (e) {
+      console.error('Failed to load chat usage:', e)
+    }
+  }, [token])
+
+  useEffect(() => {
+    loadUsage()
+  }, [loadUsage])
+
   // Select a session — load its messages
   const selectSession = useCallback(
     async (id: string) => {
@@ -55,7 +83,11 @@ export function useChat() {
         setMessages(msgs)
       } catch (e) {
         console.error('Failed to load messages:', e)
-        setError('Failed to load conversation history.')
+        setError({
+          code: 'history',
+          detail: "Couldn't load this conversation. Please try again.",
+          retryable: false,
+        })
       } finally {
         setIsLoading(false)
       }
@@ -159,12 +191,15 @@ export function useChat() {
                 setMessages((msgs) => [...msgs, finalMsg])
                 return null
               })
+              // null for the owner account (no limit): keep what /chat/usage returned.
+              if (data.usage) setUsage(data.usage)
               setIsSending(false)
               // Re-fetch sessions after delay for auto-title
               setTimeout(() => loadSessions(), 3000)
             },
-            onError: (data) => {
-              setError(data.detail)
+            onError: ({ usage: limitUsage, ...chatError }) => {
+              setError(chatError)
+              if (limitUsage) setUsage(limitUsage)
               setLastFailedMessage(text)
               setStreamingMessage((prev) =>
                 prev ? { ...prev, isStreaming: false } : prev,
@@ -176,7 +211,7 @@ export function useChat() {
         )
       } catch (e) {
         if ((e as Error).name === 'AbortError') return
-        setError('Failed to connect to the server.')
+        setError(NETWORK_ERROR)
         setLastFailedMessage(text)
         setStreamingMessage((prev) =>
           prev ? { ...prev, isStreaming: false } : prev,
@@ -238,6 +273,7 @@ export function useChat() {
     isLoading,
     isSending,
     error,
+    usage,
     lastFailedMessage,
     loadSessions,
     selectSession,

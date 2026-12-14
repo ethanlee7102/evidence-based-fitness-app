@@ -5,6 +5,7 @@ from collections.abc import AsyncGenerator
 
 import httpx
 
+from src.core.provider_errors import http_error
 from src.utils.config import config
 
 logger = logging.getLogger(__name__)
@@ -194,9 +195,7 @@ async def generate(
         )
 
     if response.status_code != 200:
-        raise RuntimeError(
-            f"Gemini API error {response.status_code}: {response.text}"
-        )
+        raise http_error("google", "Gemini API error", response.status_code, response.text)
 
     data = response.json()
     parts = data["candidates"][0]["content"]["parts"]
@@ -254,9 +253,7 @@ async def generate_stream(
     ) as response:
         if response.status_code != 200:
             body = await response.aread()
-            raise RuntimeError(
-                f"Gemini API error {response.status_code}: {body.decode()}"
-            )
+            raise http_error("google", "Gemini API error", response.status_code, body.decode())
 
         finish_reason = None
         async for line in response.aiter_lines():

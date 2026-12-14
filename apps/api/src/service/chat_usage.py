@@ -4,12 +4,15 @@ both counted in the DB (migration 025) so they hold across restarts and instance
 Uses the admin client: the counter tables and their functions are service-role-only.
 """
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Optional
 
 from src.db import get_admin_supabase
 from src.utils.config import config
+
+logger = logging.getLogger(__name__)
 
 LimitReason = Literal["user_limit", "global_limit"]
 
@@ -82,3 +85,14 @@ def get_chat_usage(user_id: str) -> ChatUsage:
         global_exhausted=row["global_used"] >= config.DEMO_DAILY_CHAT_CEILING,
         resets_at=datetime.fromisoformat(row["resets_at"]),
     )
+
+
+def refund_chat(user_id: str) -> None:
+    """Give back the account's unit of a chat that failed on our side (migration 026),
+    so the visitor's count only includes answers actually delivered. The global ceiling
+    keeps it: the failed answer was still paid for. Never raises: a failed refund must
+    not turn into a second error for the visitor."""
+    try:
+        get_admin_supabase().rpc("refund_chat_usage", {"p_user_id": user_id}).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"Chat usage refund failed for {user_id}: {type(e).__name__}: {e}")

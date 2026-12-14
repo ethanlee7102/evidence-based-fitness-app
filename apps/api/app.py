@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.api.errors import register_error_handlers
 from src.api.router import api_router
 from src.core import anthropic_provider, embedding_provider, llm_provider, reranker
 from src.utils import auth
@@ -36,6 +37,9 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+# Error handlers first: their middleware must sit inside CORS (see src/api/errors.py).
+register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

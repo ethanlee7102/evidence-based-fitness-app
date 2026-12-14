@@ -18,6 +18,7 @@ from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 
 from src.core import anthropic_provider, llm_provider
+from src.core.provider_errors import alert_if_account_problem
 from src.utils.config import config
 
 logger = logging.getLogger(__name__)
@@ -75,6 +76,7 @@ async def write(prompt: str, system: str, max_tokens: int,
                 raise EmptyAnswer(f"{model} returned no answer text")
             return answer, model
         except Exception as e:  # noqa: BLE001 - any failure moves to the fallback
+            alert_if_account_problem(e, f"writer {model}")
             if i == len(models) - 1:
                 raise
             logger.warning(f"Writer {model} failed ({type(e).__name__}: {str(e)[:200]}); "
@@ -111,6 +113,8 @@ class WriterStream:
                     raise EmptyAnswer(f"{model} streamed no answer text")
                 return
             except Exception as e:  # noqa: BLE001 - any failure before text moves on
+                # The fallback may answer, so the visitor never sees this: alert here.
+                alert_if_account_problem(e, f"writer {model}")
                 if sent or i == len(models) - 1:
                     raise
                 logger.warning(f"Writer {model} failed before its first text "
