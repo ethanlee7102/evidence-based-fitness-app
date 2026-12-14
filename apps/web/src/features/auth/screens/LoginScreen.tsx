@@ -1,10 +1,11 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { LoginForm, TryDemo } from '../components'
+import { getRedirectFrom } from '../../../navigation/routeUtils'
 
 export function LoginScreen() {
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/dashboard'
+  const from = getRedirectFrom(location) || '/dashboard'
 
   const handleSuccess = () => {
     navigate(from, { replace: true })

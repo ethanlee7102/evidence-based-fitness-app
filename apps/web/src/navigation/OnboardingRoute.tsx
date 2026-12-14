@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/hooks'
 import { useProfile } from '../features/onboarding/hooks'
-import { Loading } from '../shared/components'
+import { RouteLoading } from './RouteLoading'
 
 interface OnboardingRouteProps {
   children: React.ReactNode
@@ -18,11 +18,7 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
 
   // Still checking auth or profile
   if (authLoading || profileLoading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Loading />
-      </div>
-    )
+    return <RouteLoading />
   }
 
   // Not authenticated - let ProtectedRoute handle this
@@ -57,9 +53,5 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
   }
 
   // Default: show loading while we figure things out
-  return (
-    <div className="min-h-[60vh] flex items-center justify-center">
-      <Loading />
-    </div>
-  )
+  return <RouteLoading />
 }
