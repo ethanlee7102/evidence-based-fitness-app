@@ -216,6 +216,8 @@ class SessionResponse(BaseModel):
     title: Optional[str] = None
     created_at: datetime
     updated_at: datetime
+    # A guest's copy of the example chat (migration 029), e.g. to open it first.
+    is_example: bool = False
 
 
 class MessageResponse(BaseModel):

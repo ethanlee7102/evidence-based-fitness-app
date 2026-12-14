@@ -305,6 +305,24 @@ def test_write_without_fallback_raises_instead_of_swapping_writers(monkeypatch, 
     assert gemini_called == []
 
 
+def test_primary_out_of_money_alerts_even_when_the_fallback_answers(
+        monkeypatch, sonnet_with_fallback, caplog):
+    from src.core.provider_errors import http_error
+    broke = http_error("anthropic", "Anthropic API error", 400,
+                       "Your credit balance is too low to access the Anthropic API.")
+    _fake_streams(monkeypatch, {"claude-sonnet-5-5": broke, "gemini-4-hydrogen": ["ok"]})
+    w = writer.WriterStream(prompt="p", system="s", max_tokens=10)
+
+    async def run():
+        return [t async for t in w.stream()]
+
+    with caplog.at_level("CRITICAL"):
+        assert asyncio.run(run()) == ["ok"]  # the visitor still gets an answer...
+    # ...and the owner still gets a line to alert on
+    assert any("PROVIDER BUDGET EXHAUSTED (anthropic, writer claude-sonnet-5-5)" in r.message
+               for r in caplog.records if r.levelname == "CRITICAL")
+
+
 def test_error_trace_names_the_last_model_tried(monkeypatch, sonnet_with_fallback):
     _fake_streams(monkeypatch, {"claude-sonnet-5-5": RuntimeError("down"),
                                 "gemini-4-hydrogen": RuntimeError("also down")})

@@ -300,3 +300,18 @@ def test_breaker_skips_rewrite_after_repeated_failures_then_recovers(monkeypatch
     calls["fail"] = False
     assert _run(qr.rewrite_for_retrieval("q")).text == "recovered query"
     assert qr._consecutive_failures == 0
+
+
+def test_follow_up_rewrite_failure_searches_with_the_question(monkeypatch):
+    """rag_pipeline._rewrite_query (Gemini fast model): a failure, e.g. the Google budget
+    running out, must not fail every follow-up; search with the question as asked."""
+    import src.core.rag_pipeline as rp
+    from src.core.provider_errors import http_error
+
+    async def broke(**kw):
+        raise http_error("google", "Gemini API error", 400, "Billing account is disabled")
+
+    monkeypatch.setattr(rp, "generate", broke)
+    history = [{"role": "user", "content": "how much protein?"},
+               {"role": "assistant", "content": "About 1.6 g/kg."}]
+    assert asyncio.run(rp._rewrite_query("and for older adults?", history)) == "and for older adults?"

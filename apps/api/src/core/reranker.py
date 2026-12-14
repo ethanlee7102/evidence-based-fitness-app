@@ -25,6 +25,7 @@ from typing import Protocol
 
 import httpx
 
+from src.core.provider_errors import http_error
 from src.schema.rag import ChunkResponse
 from src.utils.config import config
 
@@ -175,7 +176,7 @@ class _VoyageReranker:
                     f"(attempt {attempt + 1}/{_MAX_ATTEMPTS})"
                 )
                 continue
-            raise RuntimeError(f"Voyage rerank API error {resp.status_code}: {resp.text}")
+            raise http_error("voyage", "Voyage rerank API error", resp.status_code, resp.text)
 
         data = resp.json()
         # Reference API returns "data"; older docs show "results" — accept either.

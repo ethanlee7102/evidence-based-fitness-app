@@ -18,15 +18,19 @@ jobs:
   api:
     name: API (lint + unit tests)
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
     defaults:
       run:
         working-directory: apps/api
     steps:
       - uses: actions/checkout@v4
 
+      # 3.11 = the Dockerfile's Python (what ships); 3.13 = local development.
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: apps/api/requirements-ci.txt
 

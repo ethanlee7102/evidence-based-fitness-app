@@ -63,6 +63,6 @@ def get_user_supabase(token: str) -> Client:
 
 
 def get_supabase() -> Client:
-    """Deprecated alias → admin client. Retained for non-user-data callers
-    (storage, system logging). Do NOT use for interactive user-data CRUD."""
+    """Deprecated alias → admin client. Retained for non-user-data callers (the paper
+    search RPC, ingestion). Do NOT use for interactive user-data CRUD."""
     return get_admin_supabase()

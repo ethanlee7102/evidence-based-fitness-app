@@ -17,6 +17,7 @@ from collections.abc import AsyncGenerator
 
 import httpx
 
+from src.core.provider_errors import ProviderError, ProviderKind, http_error
 from src.utils.config import config
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,15 @@ client = httpx.AsyncClient(timeout=180.0)
 # default), so allow a long gap between bytes. Sonnet 5.5 at medium: ~5s median to the
 # first word, 8s max on 10 questions; 120s leaves a wide margin for the tail.
 STREAM_TIMEOUT = httpx.Timeout(60.0, read=120.0)
+
+
+_STREAM_ERROR_KINDS: dict[str, ProviderKind] = {
+    "billing_error": "budget",
+    "overloaded_error": "unavailable",
+    "api_error": "unavailable",
+    "rate_limit_error": "unavailable",
+    "timeout_error": "unavailable",
+}
 
 
 class AnthropicRefusal(RuntimeError):
@@ -124,9 +134,7 @@ async def generate(
     response = await client.post(ANTHROPIC_URL, headers=_headers(), json=payload)
 
     if response.status_code != 200:
-        raise RuntimeError(
-            f"Anthropic API error {response.status_code}: {response.text}"
-        )
+        raise http_error("anthropic", "Anthropic API error", response.status_code, response.text)
 
     data = response.json()
     _check_stop(data.get("stop_reason"), model, max_tokens)
@@ -181,7 +189,8 @@ async def generate_stream(
                              timeout=STREAM_TIMEOUT) as response:
         if response.status_code != 200:
             body = await response.aread()
-            raise RuntimeError(f"Anthropic API error {response.status_code}: {body.decode()[:500]}")
+            raise http_error("anthropic", "Anthropic API error", response.status_code,
+                             body.decode()[:500])
 
         stop_reason = None
         finished = False
@@ -208,10 +217,16 @@ async def generate_stream(
                 finished = True
             elif kind == "error":
                 err = event.get("error") or {}
-                raise RuntimeError(f"Anthropic stream error: {err.get('type')}: {err.get('message')}")
+                detail = f"{err.get('type')}: {err.get('message')}"
+                # A mid-stream error carries a type, not a status.
+                err_kind = _STREAM_ERROR_KINDS.get(err.get("type"), "error")
+                raise ProviderError(f"Anthropic stream error: {detail}", provider="anthropic",
+                                    status=None, kind=err_kind)
 
     if not finished:
-        raise RuntimeError(f"Anthropic stream ended without message_stop ({model}): answer incomplete")
+        raise ProviderError(
+            f"Anthropic stream ended without message_stop ({model}): answer incomplete",
+            provider="anthropic", status=None, kind="unavailable")
     _check_stop(stop_reason, model, max_tokens)
     logger.info(
         f"Anthropic stream ({model}{', effort ' + effort if effort else ''}): "
@@ -255,7 +270,8 @@ async def generate_structured(
         **({"timeout": timeout_s} if timeout_s is not None else {}),
     )
     if response.status_code != 200:
-        raise RuntimeError(f"Anthropic API error {response.status_code}: {response.text[:300]}")
+        raise http_error("anthropic", "Anthropic API error", response.status_code,
+                         response.text[:300])
 
     data = response.json()
     text = "".join(

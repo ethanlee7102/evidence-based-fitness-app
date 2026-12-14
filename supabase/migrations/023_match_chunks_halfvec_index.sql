@@ -1,3 +1,5 @@
+-- NOTE (2026-12-13, migration 028): match_chunks also has `search_path = public` and
+-- EXECUTE for service_role only, set by 028. A redefinition must repeat both.
 -- Fix slow / timing-out vector search (Dec 2026, 24k chunks).
 --
 -- Two problems, measured with EXPLAIN (ANALYZE, BUFFERS) on the production project:

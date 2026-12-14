@@ -18,6 +18,7 @@ Run:  cd apps/api && source venv/bin/activate && python -m scripts.seed_demo_wor
 Requires migration 017 (is_demo column) to be applied first.
 """
 
+import secrets
 from datetime import datetime, timedelta, timezone
 
 from src.db import get_admin_supabase
@@ -99,11 +100,15 @@ def get_or_create_demo_user(admin) -> str:
         if len(users) < 1000:
             break
         page += 1
+    # The account never signs in (this script writes with the service role), so it gets a
+    # random password that isn't stored anywhere, and is banned so it can't sign in at all
+    # (the repo is public: a fixed password here was a working login). See migration 031.
     res = admin.auth.admin.create_user(
         {
             "email": DEMO_EMAIL,
-            "password": "demo-athlete-not-for-login-8f3a1c",
+            "password": secrets.token_urlsafe(32),
             "email_confirm": True,
+            "ban_duration": "876000h",
         }
     )
     uid = res.user.id
