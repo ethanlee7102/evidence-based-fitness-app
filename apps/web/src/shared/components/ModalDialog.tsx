@@ -13,7 +13,8 @@ interface ModalDialogProps {
 /**
  * A native <dialog> opened with showModal(): focus trap, an inert page behind and
  * Escape handling come from the browser. Focus returns to whatever had it before once
- * the dialog unmounts. Render it to open it; unmount it to close it.
+ * the dialog unmounts. Render it to open it; unmount it to close it. Put data-autofocus
+ * on the element that should get focus when it opens.
  */
 export function ModalDialog({ labelledBy, onClose, dismissible = true, children }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -35,6 +36,9 @@ export function ModalDialog({ labelledBy, onClose, dismissible = true, children 
     closingRef.current = false // StrictMode runs this effect twice in development
     const previouslyFocused = document.activeElement as HTMLElement | null
     dialog.showModal()
+    // showModal() focuses the first focusable element (often a close button), after
+    // React's autoFocus already ran. Mark the intended first focus with data-autofocus.
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     return () => {
       closingRef.current = true
       if (dialog.open) dialog.close()

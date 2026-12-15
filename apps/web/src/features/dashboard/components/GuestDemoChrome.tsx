@@ -122,7 +122,7 @@ function WelcomeDialog({ onClose }: { onClose: () => void }) {
 
         <button
           type="button"
-          autoFocus
+          data-autofocus
           onClick={onClose}
           className="mt-6 h-11 w-full rounded-lg bg-accent font-medium text-white transition-colors hover:bg-accent-hover"
         >
