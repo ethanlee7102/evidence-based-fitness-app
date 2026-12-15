@@ -148,7 +148,7 @@ function SaveProgressDialog({ onClose }: { onClose: () => void }) {
             ) : null}
             Next, a short setup so answers fit your training.
           </p>
-          <button type="button" autoFocus onClick={goToSetup} className={`mt-6 ${PRIMARY}`}>
+          <button type="button" autoFocus data-autofocus onClick={goToSetup} className={`mt-6 ${PRIMARY}`}>
             Continue
           </button>
         </div>
@@ -180,7 +180,7 @@ function SaveProgressDialog({ onClose }: { onClose: () => void }) {
               Your progress is saved, but we couldn't finish signing you in.
             </p>
             {error && <ErrorBox message={error} />}
-            <button type="button" autoFocus onClick={finish} disabled={busy} className={`mt-6 ${PRIMARY}`}>
+            <button type="button" autoFocus data-autofocus onClick={finish} disabled={busy} className={`mt-6 ${PRIMARY}`}>
               {pending === 'finish' ? 'Finishing...' : 'Finish'}
             </button>
           </>
@@ -233,7 +233,7 @@ function SaveProgressDialog({ onClose }: { onClose: () => void }) {
                 </label>
                 <input
                   ref={passwordRef}
-                  autoFocus={resuming}
+                  data-autofocus={resuming || undefined}
                   id={passwordId}
                   type="password"
                   autoComplete="new-password"
