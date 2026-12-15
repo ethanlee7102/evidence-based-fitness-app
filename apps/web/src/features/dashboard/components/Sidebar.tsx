@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import { LogOut, Save } from 'lucide-react'
 import { useDashboardNav } from '../hooks'
 
 interface SidebarProps {
@@ -7,7 +7,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ className = '' }: SidebarProps) {
-  const { navItems, signOutAndLeave, signOutLabel } = useDashboardNav()
+  const { navItems, canSaveProgress, openSaveProgress, signOutAndLeave, signOutLabel } = useDashboardNav()
 
   return (
     <aside className={`flex flex-col bg-sunken border-r border-line ${className}`}>
@@ -37,7 +37,17 @@ export function Sidebar({ className = '' }: SidebarProps) {
         </ul>
       </nav>
 
-      <div className="p-4 border-t border-line">
+      <div className="p-4 border-t border-line space-y-1">
+        {canSaveProgress && (
+          <button
+            type="button"
+            onClick={openSaveProgress}
+            className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-accent-text hover:bg-raised hover:text-accent-text-hover transition-colors"
+          >
+            <Save className="w-5 h-5" />
+            <span>Save progress</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={signOutAndLeave}

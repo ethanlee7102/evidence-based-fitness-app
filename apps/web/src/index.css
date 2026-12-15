@@ -50,3 +50,14 @@
 body {
   @apply bg-canvas text-fg font-sans antialiased;
 }
+
+/* Cloudflare Turnstile (src/lib/captcha.ts). Invisible unless Cloudflare asks for a
+   challenge; then it sits in a panel at the bottom centre, clear of the forms above.
+   The widget is 300px wide, so the panel fits a 320px phone. */
+.captcha-container {
+  @apply fixed bottom-4 left-1/2 z-50 -translate-x-1/2;
+}
+
+.captcha-container[data-visible] {
+  @apply rounded-xl border border-line bg-surface p-2 shadow-overlay;
+}

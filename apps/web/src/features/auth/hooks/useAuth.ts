@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { AuthError, User, Session, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { supabase } from '../../../lib/supabase'
 import { getCaptchaToken } from '../../../lib/captcha'
+import { tokenIsGuest } from '../../../lib/authClaims'
 
 interface AuthContextType {
   user: User | null
@@ -10,13 +11,18 @@ interface AuthContextType {
   signUp: (email: string, password: string) => Promise<void>
   signIn: (email: string, password: string) => Promise<void>
   signInAsGuest: () => Promise<void>
-  /** Sign in or sign up with Google (redirects to Google and back). */
-  signInWithGoogle: () => Promise<void>
+  /** Sign in or sign up with Google (redirects to Google and back, to `path`). */
+  signInWithGoogle: (path?: string) => Promise<void>
   /** Guest only: keep this account (same user id, so its workouts and chats stay) by
    * linking a Google identity. Redirects to Google and back. */
   saveGuestWithGoogle: () => Promise<void>
-  /** Guest only: keep this account by giving it an email + password. */
-  saveGuestWithEmail: (email: string, password: string) => Promise<void>
+  /** Guest only: keep this account by giving it an email + password. Resolves once it
+   * is saved; `refreshed` is false if the session couldn't be refreshed afterwards, so
+   * the app still sees a guest until refreshSession() succeeds. */
+  saveGuestWithEmail: (email: string, password: string) => Promise<{ refreshed: boolean }>
+  /** Fetch a new access token now (e.g. to finish a guest save). Throws a visitor-ready
+   * Error if it fails. */
+  refreshSession: () => Promise<void>
   /** A visitor-ready message when a Google redirect came back with an error, else null. */
   redirectError: string | null
   clearRedirectError: () => void
@@ -33,10 +39,40 @@ export function useAuth() {
   return context
 }
 
-/** True when the current session is an anonymous (guest demo) user. */
+/** True when the current session is an anonymous (guest demo) user.
+ *
+ * Read from the access token, which is what the database's RLS checks, so a guest
+ * part-way through saving with email still gets the guest UI (no delete buttons the
+ * database would refuse, guest nav) until the save completes. */
 export function useIsGuest() {
-  const { user } = useAuth()
-  return user?.is_anonymous === true
+  const { user, session } = useAuth()
+  if (!user) return false
+  return tokenIsGuest(session?.access_token) ?? user.is_anonymous === true
+}
+
+/** Marks an email save that is between its two steps, in user_metadata so it survives
+ * reloads and token refreshes (which stop the token saying "guest" even though no
+ * password has been set yet). */
+const SAVE_PENDING = 'save_pending'
+
+/**
+ * Where an unfinished guest save stands:
+ * - 'needs-password': the email step went through, the password step didn't. The
+ *   account has an email and no password: until one is set, signing out locks it.
+ * - 'needs-refresh': saved, but the access token hasn't been refreshed since, so the
+ *   app and RLS still see a guest.
+ * - 'none': no save in progress (a guest, a full account, or signed out).
+ * In both unfinished states the server has already reset the profile for onboarding
+ * (migration 033), so route guards must not act on that profile yet.
+ */
+export type GuestSaveState = 'none' | 'needs-password' | 'needs-refresh'
+
+export function useGuestSaveState(): GuestSaveState {
+  const { user, session } = useAuth()
+  if (!user || user.is_anonymous) return 'none'
+  if (user.user_metadata?.[SAVE_PENDING] === true) return 'needs-password'
+  if (tokenIsGuest(session?.access_token) === true) return 'needs-refresh'
+  return 'none'
 }
 
 // Supabase error codes -> text a visitor can act on. Anything else keeps Supabase's own
@@ -159,12 +195,14 @@ export function useAuthProvider() {
     if (error) throw friendly(error)
   }
 
-  const signInWithGoogle = async () => {
-    // Back to the app after Google; must be listed in Supabase → Authentication →
-    // URL Configuration → Redirect URLs.
+  const signInWithGoogle = async (path = '/dashboard/home') => {
+    // Back to the app after Google; must be covered by Supabase → Authentication →
+    // URL Configuration → Redirect URLs (the allow-list uses origin/** patterns).
+    // Only same-site paths: never an absolute URL taken from the location.
+    const safePath = path.startsWith('/') && !path.startsWith('//') ? path : '/dashboard/home'
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/dashboard/home` },
+      options: { redirectTo: `${window.location.origin}${safePath}` },
     })
     if (error) throw friendly(error)
   }
@@ -175,6 +213,7 @@ export function useAuthProvider() {
 
   const saveGuestWithGoogle = async () => {
     requireGuest()
+    await clearSavePending() // left by an email attempt that never got past step 1
     // Same user id afterwards: is_anonymous becomes false, the guest cleanup (72 h) no
     // longer applies, and their workouts and chats stay. Needs "Allow manual linking".
     // A fixed path: redirectTo must match Supabase's Redirect URLs allow-list.
@@ -198,8 +237,7 @@ export function useAuthProvider() {
     const finishingSave =
       user !== null && !user.is_anonymous && user.email?.toLowerCase() === email.toLowerCase()
     if (finishingSave) {
-      await setPasswordAndRefresh(password)
-      return
+      return setPasswordAndRefresh(password)
     }
     // The same retry, with the email typed differently: the address can't change now.
     if (user && !user.is_anonymous && user.email) {
@@ -211,30 +249,46 @@ export function useAuthProvider() {
     // verified immediately; with it on, step 1 only records a pending address and sends
     // an email Supabase's built-in mailer can't deliver to visitors, so say so instead
     // of failing at step 2 with a confusing error.
-    const { data, error } = await supabase.auth.updateUser({ email })
+    // SAVE_PENDING records that step 2 is still owed, in the same call as the email.
+    const { data, error } = await supabase.auth.updateUser({ email, data: { [SAVE_PENDING]: true } })
     if (error) throw friendlyForGuest(error)
     if (data.user?.email?.toLowerCase() !== email.toLowerCase()) {
       console.warn('saveGuestWithEmail: email change is pending confirmation ("Confirm email" is on)')
+      await clearSavePending() // still a guest: nothing is owed
       throw new Error("Saving with email isn't available right now. Please use Google instead.")
     }
-    await setPasswordAndRefresh(password)
+    return setPasswordAndRefresh(password)
+  }
+
+  /** Best effort: a stale flag would only mislabel the account later. */
+  const clearSavePending = async () => {
+    if (user?.user_metadata?.[SAVE_PENDING] !== true) return
+    const { error } = await supabase.auth.updateUser({ data: { [SAVE_PENDING]: false } })
+    if (error) console.warn('clearSavePending failed:', error)
   }
 
   /** Step 2 of saving with email (and its retry). */
-  const setPasswordAndRefresh = async (password: string) => {
-    const { error: passwordError } = await supabase.auth.updateUser({ password })
+  const setPasswordAndRefresh = async (password: string): Promise<{ refreshed: boolean }> => {
+    const { error: passwordError } = await supabase.auth.updateUser({ password, data: { [SAVE_PENDING]: false } })
     if (passwordError) {
       throw new Error(`${friendly(passwordError).message} Your email is saved: try the password again to finish.`)
     }
     // The access token still says is_anonymous: true until it's refreshed; refresh now so
     // the app (and RLS) treat this as the permanent account straight away. The save
-    // itself succeeded, so a failed refresh isn't the visitor's problem: retry once, and
-    // otherwise the next automatic refresh (within the hour) catches up.
+    // itself succeeded, so a failed refresh isn't an error: retry once, then report it so
+    // the UI can offer to finish (refreshSession). Otherwise the next automatic refresh
+    // (within the hour) catches up.
     for (let attempt = 1; attempt <= 2; attempt++) {
       const { error } = await supabase.auth.refreshSession()
-      if (!error) return
+      if (!error) return { refreshed: true }
       if (attempt === 2) console.warn('saveGuestWithEmail: session refresh failed after saving:', error)
     }
+    return { refreshed: false }
+  }
+
+  const refreshSession = async () => {
+    const { error } = await supabase.auth.refreshSession()
+    if (error) throw friendly(error)
   }
 
   const signOut = async () => {
@@ -252,6 +306,7 @@ export function useAuthProvider() {
     signInWithGoogle,
     saveGuestWithGoogle,
     saveGuestWithEmail,
+    refreshSession,
     redirectError,
     clearRedirectError: () => setRedirectError(null),
     signOut,

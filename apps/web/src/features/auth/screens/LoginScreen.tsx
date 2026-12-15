@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { LoginForm, TryDemo } from '../components'
+import { GoogleSignIn, LoginForm, TryDemo } from '../components'
 import { getRedirectFrom } from '../../../navigation/routeUtils'
 
 export function LoginScreen() {
@@ -14,6 +14,8 @@ export function LoginScreen() {
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <h1 className="text-3xl font-medium text-center mb-8">Welcome Back</h1>
+
+      <GoogleSignIn redirectPath={from} />
 
       <LoginForm onSuccess={handleSuccess} />
 

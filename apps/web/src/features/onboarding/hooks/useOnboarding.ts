@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { OnboardingData } from '@flame-fitness/shared'
 import { useAuth } from '../../auth/hooks'
 import { completeOnboarding } from '../services/profileService'
@@ -8,13 +8,24 @@ import { useProfile } from './useProfile'
 
 export function useOnboarding() {
   const { session } = useAuth()
-  const { setProfile } = useProfile()
+  const { profile, setProfile } = useProfile()
   const [currentStep, setCurrentStep] = useState<OnboardingStep>(0)
   const [formData, setFormData] = useState<OnboardingFormData>(INITIAL_FORM_DATA)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const totalSteps = ONBOARDING_STEPS.length
+
+  // A saved guest keeps the name they gave themselves (migration 033 clears only the
+  // 'Guest Lifter' placeholder), so start the form from it. Once, when the profile
+  // arrives, and never over anything already typed.
+  const prefilled = useRef(false)
+  const keptName = profile?.displayName
+  useEffect(() => {
+    if (prefilled.current || profile === null) return
+    prefilled.current = true
+    if (keptName) setFormData((prev) => (prev.displayName ? prev : { ...prev, displayName: keptName }))
+  }, [profile, keptName])
 
   const updateFormData = (updates: Partial<OnboardingFormData>) => {
     setFormData((prev) => ({ ...prev, ...updates }))
