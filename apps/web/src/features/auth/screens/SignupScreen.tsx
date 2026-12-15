@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { SignupForm, TryDemo } from '../components'
+import { GoogleSignIn, SignupForm, TryDemo } from '../components'
 
 export function SignupScreen() {
   const [successEmail, setSuccessEmail] = useState<string | null>(null)
@@ -28,6 +28,8 @@ export function SignupScreen() {
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <h1 className="text-3xl font-medium text-center mb-8">Create Account</h1>
+
+      <GoogleSignIn />
 
       <SignupForm onSuccess={setSuccessEmail} />
 

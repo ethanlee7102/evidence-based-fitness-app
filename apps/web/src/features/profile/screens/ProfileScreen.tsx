@@ -1,10 +1,10 @@
-import { LogOut } from 'lucide-react'
+import { LogOut, Save } from 'lucide-react'
 import { useProfile } from '../../onboarding/hooks'
 import { useDashboardNav } from '../../dashboard/hooks'
 
 export function ProfileScreen() {
   const { profile } = useProfile()
-  const { signOutAndLeave, signOutLabel } = useDashboardNav()
+  const { isGuest, canSaveProgress, openSaveProgress, signOutAndLeave, signOutLabel } = useDashboardNav()
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -38,14 +38,31 @@ export function ProfileScreen() {
             the only way out; on desktop it simply mirrors the sidebar. */}
         <div className="bg-surface border border-line rounded-xl p-6">
           <h2 className="text-lg font-semibold mb-4">Account</h2>
-          <button
-            type="button"
-            onClick={signOutAndLeave}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line-strong text-fg hover:bg-raised-2 transition-colors"
-          >
-            <LogOut className="w-4 h-4" aria-hidden="true" />
-            {signOutLabel}
-          </button>
+          {isGuest && (
+            <p className="text-sm text-fg-2 mb-4">
+              This guest demo is cleared after 3 days. Save your progress to keep what you've logged.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-3">
+            {canSaveProgress && (
+              <button
+                type="button"
+                onClick={openSaveProgress}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-white font-medium hover:bg-accent-hover transition-colors"
+              >
+                <Save className="w-4 h-4" aria-hidden="true" />
+                Save progress
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={signOutAndLeave}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line-strong text-fg hover:bg-raised-2 transition-colors"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              {signOutLabel}
+            </button>
+          </div>
         </div>
       </div>
     </div>

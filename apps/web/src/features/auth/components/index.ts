@@ -1,3 +1,7 @@
 export { LoginForm } from './LoginForm'
 export { SignupForm } from './SignupForm'
 export { TryDemo } from './TryDemo'
+export { GoogleButton } from './GoogleButton'
+export { GoogleSignIn } from './GoogleSignIn'
+export { RedirectErrorNotice } from './RedirectErrorNotice'
+export { SaveProgressProvider } from './SaveProgressDialog'

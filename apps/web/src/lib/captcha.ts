@@ -9,8 +9,9 @@
  * sign-in (including "Try the demo") is refused for lack of a token.
  *
  * Loaded from Cloudflare's script (no npm dependency). The widget is invisible unless
- * Cloudflare decides to show a challenge; then it appears in `.captcha-container`, fixed
- * at the bottom-right of the page. Tokens are single-use, so each sign-in gets a new one.
+ * Cloudflare decides to show a challenge; then it appears in `.captcha-container` (a panel
+ * at the bottom of the page, styled in index.css). Tokens are single-use, so each sign-in
+ * gets a new one.
  * Test site keys (localhost): 1x00000000000000000000AA always passes,
  * 2x00000000000000000000AB always blocks, 3x00000000000000000000FF forces a challenge;
  * the matching always-pass secret for Supabase is 1x0000000000000000000000000000000AA.
@@ -119,7 +120,7 @@ export async function getCaptchaToken(): Promise<string | undefined> {
       const turnstile = window.turnstile
       if (!turnstile) return fail()
       container = document.createElement('div')
-      container.className = 'captcha-container fixed bottom-4 right-4 z-50'
+      container.className = 'captcha-container' // placed and styled in index.css
       document.body.appendChild(container)
       try {
         widgetId =
@@ -130,9 +131,16 @@ export async function getCaptchaToken(): Promise<string | undefined> {
             'error-callback': fail,
             'expired-callback': fail,
             'timeout-callback': fail,
-            // A visible challenge: don't time the visitor out while they solve it.
-            'before-interactive-callback': () => window.clearTimeout(timer),
-            'after-interactive-callback': startTimer,
+            // A visible challenge: show its panel, and don't time the visitor out while
+            // they solve it.
+            'before-interactive-callback': () => {
+              window.clearTimeout(timer)
+              if (container) container.dataset.visible = 'true'
+            },
+            'after-interactive-callback': () => {
+              if (container) delete container.dataset.visible
+              startTimer()
+            },
           }) ?? null
       } catch {
         fail()

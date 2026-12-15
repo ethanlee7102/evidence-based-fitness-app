@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../features/auth/hooks'
+import { useAuth, useGuestSaveState } from '../features/auth/hooks'
 import { useProfile } from '../features/onboarding/hooks'
 import { RouteLoading } from './RouteLoading'
 
@@ -15,6 +15,7 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
   const { user, loading: authLoading } = useAuth()
   const { profile, loading: profileLoading, needsOnboarding, error, refetch } = useProfile()
   const location = useLocation()
+  const guestSave = useGuestSaveState()
 
   // Still checking auth or profile
   if (authLoading || profileLoading) {
@@ -24,6 +25,14 @@ export function OnboardingRoute({ children }: OnboardingRouteProps) {
   // Not authenticated - let ProtectedRoute handle this
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />
+  }
+
+  // A guest part-way through saving with email: the server reset their profile for
+  // onboarding at the email step, but the save isn't finished (no password yet, or the
+  // token not yet refreshed). Keep the dashboard, and the save dialog over it, until it
+  // is; redirecting now would strand the visitor mid-save.
+  if (needsOnboarding && guestSave !== 'none') {
+    return <>{children}</>
   }
 
   // Profile not loaded yet or needs onboarding

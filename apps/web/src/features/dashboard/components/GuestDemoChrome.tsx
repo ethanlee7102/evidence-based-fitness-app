@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Dumbbell, MessageSquareText, X } from 'lucide-react'
-import { useAuth, useIsGuest } from '../../auth/hooks'
+import { useAuth, useIsGuest, useSaveProgress } from '../../auth/hooks'
+import { ModalDialog } from '../../../shared/components'
 
 const INTRO_SEEN_KEY = 'demo-intro-seen'
 const BANNER_DISMISSED_KEY = 'demo-banner-dismissed'
@@ -32,6 +33,7 @@ export function GuestDemoChrome() {
   const isGuest = useIsGuest()
   const { user } = useAuth()
   const location = useLocation()
+  const { openSaveProgress } = useSaveProgress()
   // The chat screen owns a full-height (viewport, negative-margin) layout, so an
   // in-flow banner above it overflows the viewport. Suppress the banner there; the
   // dialog below is position:fixed and unaffected.
@@ -67,6 +69,13 @@ export function GuestDemoChrome() {
           </p>
           <button
             type="button"
+            onClick={openSaveProgress}
+            className="shrink-0 rounded-md px-2 py-1.5 font-medium text-accent-text hover:bg-raised hover:text-accent-text-hover transition-colors"
+          >
+            Save progress
+          </button>
+          <button
+            type="button"
             onClick={dismissBanner}
             aria-label="Dismiss guest demo notice"
             className="p-2 rounded-md text-fg-3 hover:text-fg hover:bg-raised transition-colors"
@@ -83,39 +92,9 @@ export function GuestDemoChrome() {
 
 function WelcomeDialog({ onClose }: { onClose: () => void }) {
   const titleId = useId()
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  // Latest onClose without re-running the mount effect on every parent render.
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
-
-  // showModal() gives a focus trap, an inert page behind and Escape handling.
-  // Focus returns to whatever had it before once the dialog goes away.
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    const previouslyFocused = document.activeElement as HTMLElement | null
-    dialog.showModal()
-    return () => {
-      if (dialog.open) dialog.close()
-      previouslyFocused?.focus?.()
-    }
-  }, [])
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onCancel={(e) => {
-        // Escape: close through React state rather than the browser alone
-        e.preventDefault()
-        onCloseRef.current()
-      }}
-      onClick={(e) => {
-        // A click on the dialog element itself is a click on the backdrop
-        if (e.target === e.currentTarget) onCloseRef.current()
-      }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/60"
-    >
+    <ModalDialog labelledBy={titleId} onClose={onClose}>
       <div className="p-6">
         <h2 id={titleId} className="text-xl font-medium text-fg">
           Welcome to the demo
@@ -144,12 +123,12 @@ function WelcomeDialog({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           autoFocus
-          onClick={() => onCloseRef.current()}
+          onClick={onClose}
           className="mt-6 h-11 w-full rounded-lg bg-accent font-medium text-white transition-colors hover:bg-accent-hover"
         >
           Start exploring
         </button>
       </div>
-    </dialog>
+    </ModalDialog>
   )
 }
