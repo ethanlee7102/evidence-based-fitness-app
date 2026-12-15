@@ -8,14 +8,26 @@ interface ChatMessageListProps {
   messages: ChatMessageData[]
   streamingMessage: StreamingMessage | null
   isSending: boolean
+  /** An interrupted answer is still being written on the server. */
+  awaitingAnswer?: boolean
+  /** The wait for an interrupted answer ran out: offer to ask again (null: no). */
+  onAskAgain?: (() => void) | null
   onSelectQuestion: (question: string) => void
+  /** Passed to the empty state's guest hint (null: no hint). */
+  onOpenExample?: (() => void) | null
+  /** The suggested questions can't be asked right now. */
+  questionsDisabled?: boolean
 }
 
 export function ChatMessageList({
   messages,
   streamingMessage,
   isSending,
+  awaitingAnswer = false,
+  onAskAgain = null,
   onSelectQuestion,
+  onOpenExample,
+  questionsDisabled = false,
 }: ChatMessageListProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -61,7 +73,11 @@ export function ChatMessageList({
   return (
     <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto">
       {isEmpty ? (
-        <SuggestedQuestions onSelect={onSelectQuestion} />
+        <SuggestedQuestions
+          onSelect={onSelectQuestion}
+          onOpenExample={onOpenExample}
+          disabled={questionsDisabled}
+        />
       ) : (
         <div className="max-w-3xl mx-auto py-4">
           {/* One keyed list: the streaming answer keeps its key when it becomes a saved
@@ -98,7 +114,22 @@ export function ChatMessageList({
                     />
                   ) : null,
                 ]
-              : []),
+              : awaitingAnswer
+                ? [<TypingIndicator key="awaiting-answer" stage="writing" />]
+                : onAskAgain
+                  ? [
+                      <div key="answer-missing" className="flex items-center gap-3 px-4 py-2 text-sm text-fg-2">
+                        <p>The answer to this question didn't arrive.</p>
+                        <button
+                          type="button"
+                          onClick={onAskAgain}
+                          className="font-medium text-accent-text hover:text-accent-text-hover transition-colors"
+                        >
+                          Ask again
+                        </button>
+                      </div>,
+                    ]
+                  : []),
           ]}
 
           <div ref={bottomRef} />

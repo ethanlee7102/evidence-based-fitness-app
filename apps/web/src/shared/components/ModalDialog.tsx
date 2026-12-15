@@ -7,8 +7,16 @@ interface ModalDialogProps {
   onClose: () => void
   /** False while something is pending that the visitor shouldn't walk away from. */
   dismissible?: boolean
+  /** center: a card in the middle of the screen. sheet: full height, from the left edge. */
+  variant?: 'center' | 'sheet'
   children: React.ReactNode
 }
+
+const VARIANT_CLASSES = {
+  center: 'm-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line',
+  // The UA styles cap a dialog's size and centre it: undo both.
+  sheet: 'm-0 mr-auto h-dvh max-h-none w-72 max-w-[85vw] border-r border-line',
+} as const
 
 /**
  * A native <dialog> opened with showModal(): focus trap, an inert page behind and
@@ -16,7 +24,13 @@ interface ModalDialogProps {
  * the dialog unmounts. Render it to open it; unmount it to close it. Put data-autofocus
  * on the element that should get focus when it opens.
  */
-export function ModalDialog({ labelledBy, onClose, dismissible = true, children }: ModalDialogProps) {
+export function ModalDialog({
+  labelledBy,
+  onClose,
+  dismissible = true,
+  variant = 'center',
+  children,
+}: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   // Latest values without re-running the mount effect on every parent render.
   const onCloseRef = useRef(onClose)
@@ -86,7 +100,7 @@ export function ModalDialog({ labelledBy, onClose, dismissible = true, children 
         if (e.target === e.currentTarget && pressedOnBackdrop.current) requestClose()
         pressedOnBackdrop.current = false
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/60"
+      className={`${VARIANT_CLASSES[variant]} bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/60`}
     >
       {children}
     </dialog>

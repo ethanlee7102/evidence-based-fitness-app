@@ -70,7 +70,8 @@ export interface SendMessageRequest {
 /** A failed chat request, in the API's error shape (apps/api/src/api/errors.py).
  * `detail` is visitor-facing text; `retryable` says whether Retry can help. Codes:
  * user_limit, global_limit, ip_limit, budget_exhausted (not retryable); unavailable,
- * internal, interrupted, network (retryable); invalid_request, history. */
+ * internal, interrupted, network, answer_in_progress (retryable); invalid_request, history;
+ * connection_lost (client-side: the stream dropped after the server took the question). */
 export interface ChatError {
   code: string
   detail: string
@@ -86,6 +87,8 @@ export interface ChatUsage {
 }
 
 export interface SSECallbacks {
+  /** The server accepted the request (and saved the question) and is streaming the answer. */
+  onAccepted?: () => void
   onSession: (data: { session_id: string; title: string | null }) => void
   onStatus: (data: StreamStatus) => void
   onCitations: (data: { chunks: Citation[]; grounded: boolean }) => void

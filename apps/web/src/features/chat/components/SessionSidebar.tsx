@@ -1,101 +1,132 @@
-import { useEffect } from 'react'
-import { ChevronLeft, Plus, Trash2 } from 'lucide-react'
+import { useId } from 'react'
+import { Link } from 'react-router-dom'
+import { ChevronLeft, Plus, Trash2, X } from 'lucide-react'
+import { ModalDialog } from '../../../shared/components'
+import { chatPath } from '../hooks/useChat'
 import type { ChatSession } from '../types'
 
-interface SessionSidebarProps {
+interface SessionListProps {
   sessions: ChatSession[]
+  /** Still loading: show nothing rather than "No conversations yet". */
+  loading?: boolean
   activeSessionId: string | null
-  isOpen: boolean
-  onToggle: () => void
   onNewChat: () => void
   onSelectSession: (id: string) => void
   onDeleteSession: (id: string) => void
+  /** Collapse the inline panel, or close the drawer. */
+  onClose: () => void
 }
 
-/**
- * Conversation list. From lg up it sits inline beside the chat; below lg it is
- * a slide-over drawer with a backdrop, so it never squeezes the chat column.
- */
-export function SessionSidebar({
+/** Conversation list beside the chat, from lg up. */
+export function SessionSidebar(props: SessionListProps) {
+  return (
+    <aside
+      aria-label="Conversations"
+      className="w-72 flex-shrink-0 bg-sunken border-r border-line flex flex-col h-full"
+    >
+      <SessionList {...props} variant="inline" />
+    </aside>
+  )
+}
+
+/** The same list below lg: a modal sheet from the left (focus trap, Escape, backdrop). */
+export function SessionDrawer(props: SessionListProps) {
+  const titleId = useId()
+  return (
+    <ModalDialog labelledBy={titleId} onClose={props.onClose} variant="sheet">
+      <div className="flex flex-col h-full bg-sunken">
+        <h2 id={titleId} className="sr-only">
+          Conversations
+        </h2>
+        <SessionList {...props} variant="drawer" />
+      </div>
+    </ModalDialog>
+  )
+}
+
+function SessionList({
   sessions,
+  loading = false,
   activeSessionId,
-  isOpen,
-  onToggle,
   onNewChat,
   onSelectSession,
   onDeleteSession,
-}: SessionSidebarProps) {
-  // Escape closes the drawer (narrow screens only; inline it stays put).
-  useEffect(() => {
-    if (!isOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !window.matchMedia('(min-width: 1024px)').matches) onToggle()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [isOpen, onToggle])
-
-  if (!isOpen) return null
-
+  onClose,
+  variant,
+}: SessionListProps & { variant: 'inline' | 'drawer' }) {
+  const CloseIcon = variant === 'drawer' ? X : ChevronLeft
   return (
     <>
-      <div className="lg:hidden fixed inset-0 z-50 bg-black/60" onClick={onToggle} aria-hidden="true" />
-      <div className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:static lg:z-auto lg:max-w-none flex-shrink-0 bg-sunken border-r border-line flex flex-col h-full">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-line">
-          <button
-            onClick={onNewChat}
-            className="flex items-center gap-2 py-2 text-sm text-fg-2 hover:text-fg transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            New Chat
-          </button>
-          <button
-            onClick={onToggle}
-            className="p-2 -mr-2 text-fg-2 hover:text-fg transition-colors"
-            title="Collapse sidebar"
-            aria-label="Collapse sidebar"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-        </div>
+      <div className="flex items-center justify-between px-4 py-2 border-b border-line">
+        <button
+          type="button"
+          onClick={onNewChat}
+          className="flex items-center gap-2 py-2 text-sm text-fg-2 hover:text-fg transition-colors"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          New Chat
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-2 -mr-2 text-fg-2 hover:text-fg transition-colors"
+          aria-label={variant === 'drawer' ? 'Close conversations' : 'Hide conversations'}
+        >
+          <CloseIcon className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </div>
 
-        {/* Session list */}
-        <div className="flex-1 overflow-y-auto py-2">
-          {sessions.length === 0 ? (
-            <p className="text-fg-3 text-sm text-center py-4">No conversations yet</p>
-          ) : (
-            sessions.map((session) => {
+      <div className="flex-1 overflow-y-auto py-2">
+        {loading ? null : sessions.length === 0 ? (
+          <p className="text-fg-3 text-sm text-center py-4">No conversations yet</p>
+        ) : (
+          <ul>
+            {sessions.map((session) => {
               const isActive = session.id === activeSessionId
               return (
-                <div
+                <li
                   key={session.id}
-                  className={`group flex items-center gap-2 pl-3 pr-1 py-1 mx-2 rounded-lg cursor-pointer transition-colors ${
+                  className={`group flex items-center gap-1 mx-2 rounded-lg transition-colors ${
                     isActive
                       ? 'bg-accent/20 text-accent-text'
                       : 'text-fg-2 hover:bg-raised/60 hover:text-fg'
                   }`}
-                  onClick={() => onSelectSession(session.id)}
                 >
-                  <span className="flex-1 py-1.5 text-sm truncate">
-                    {session.title || 'New Chat'}
-                  </span>
+                  {/* A real link (open in a new tab works); a plain click goes through
+                      onSelectSession, which also refreshes the conversation. */}
+                  <Link
+                    to={chatPath(session.id)}
+                    onClick={(e) => {
+                      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                      e.preventDefault()
+                      onSelectSession(session.id)
+                    }}
+                    aria-current={isActive ? 'page' : undefined}
+                    // The open chat in the drawer gets first focus; otherwise New Chat does.
+                    data-autofocus={variant === 'drawer' && isActive ? true : undefined}
+                    className="flex-1 min-w-0 flex items-center gap-2 pl-3 py-2.5 text-left text-sm"
+                  >
+                    <span className="truncate">{session.title || 'New Chat'}</span>
+                    {session.is_example && (
+                      <span className="flex-shrink-0 rounded-md bg-raised px-1.5 py-0.5 text-xs text-fg-2">
+                        Example
+                      </span>
+                    )}
+                  </Link>
                   {/* Hover-to-reveal only where hover exists; always visible on touch. */}
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onDeleteSession(session.id)
-                    }}
-                    aria-label="Delete conversation"
-                    className="p-2 text-fg-3 hover:text-negative transition-[color,opacity] flex-shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
+                    type="button"
+                    onClick={() => onDeleteSession(session.id)}
+                    aria-label={`Delete "${session.title || 'New Chat'}"`}
+                    className="p-2 mr-1 text-fg-3 hover:text-negative transition-[color,opacity] flex-shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
-                </div>
+                </li>
               )
-            })
-          )}
-        </div>
+            })}
+          </ul>
+        )}
       </div>
     </>
   )

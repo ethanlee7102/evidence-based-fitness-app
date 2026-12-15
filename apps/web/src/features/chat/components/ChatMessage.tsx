@@ -1,4 +1,4 @@
-import { useRef, useMemo, useCallback, useId, useState } from 'react'
+import { useRef, useMemo, useCallback, useEffect, useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -60,14 +60,28 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
   const citationsRef = useRef<HTMLDivElement>(null)
   const [showDetails, setShowDetails] = useState(false)
   const detailsId = useId()
+  const [showSources, setShowSources] = useState(false)
+  const sourcesId = useId()
+  // The card an inline citation asked for. An object, so clicking the same citation
+  // twice scrolls again.
+  const [citeTarget, setCiteTarget] = useState<{ key: string } | null>(null)
 
+  // Opening the folded sources list first, then scrolling once it has rendered.
   const handleCiteClick = useCallback((key: string) => {
-    const card = citationsRef.current?.querySelector(`[data-cite-key="${key}"]`)
+    setShowSources(true)
+    setCiteTarget({ key })
+  }, [])
+
+  useEffect(() => {
+    if (!citeTarget) return
+    const card = citationsRef.current?.querySelector(`[data-cite-key="${citeTarget.key}"]`)
     if (card) {
       card.scrollIntoView({ behavior: 'smooth', block: 'center' })
       highlightCard(card)
     }
-  }, [])
+  }, [citeTarget])
+
+  const groupedCitations = useMemo(() => (citations ? groupCitations(citations) : []), [citations])
 
   const markdownComponents = useMemo<Components>(
     () => ({
@@ -201,13 +215,28 @@ export function ChatMessage({ role, bottomLine, content, citations, grounded, is
           )}
         </div>
 
-        {citations && citations.length > 0 && (
-          <div ref={citationsRef} className="mt-2 border-t border-line pt-2">
-            <p className="text-xs text-fg-3 mb-1.5">Sources</p>
-            <div className="flex flex-wrap gap-2">
-              {groupCitations(citations).map((g) => (
-                <CitationCard key={`${g.title}::${g.year}`} citation={g} />
-              ))}
+        {groupedCitations.length > 0 && (
+          <div className="mt-2 px-1">
+            <button
+              type="button"
+              onClick={() => setShowSources((v) => !v)}
+              aria-expanded={showSources}
+              aria-controls={sourcesId}
+              className="flex items-center gap-1 py-1 text-xs font-medium text-fg-2 hover:text-fg transition-colors"
+            >
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${showSources ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+              Sources ({groupedCitations.length})
+            </button>
+            {/* `hidden` on a wrapper: a display utility on the same element would override it */}
+            <div id={sourcesId} ref={citationsRef} hidden={!showSources}>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {groupedCitations.map((g) => (
+                  <CitationCard key={`${g.title}::${g.year}`} citation={g} />
+                ))}
+              </div>
             </div>
           </div>
         )}
