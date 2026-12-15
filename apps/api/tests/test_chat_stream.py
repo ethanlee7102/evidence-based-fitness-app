@@ -3,6 +3,7 @@ sources, then text) and a retrieval failure surfacing as an `error` event, not a
 No network: the session store, RAG pipeline, trace logger and rate limits are stubbed.
 """
 
+import asyncio
 import json
 
 import pytest
@@ -418,3 +419,122 @@ def test_limit_429_has_the_error_shape(client, monkeypatch):
     body = client.post("/chat/message", json={"message": "q"}).json()
     assert (body["code"], body["retryable"]) == ("user_limit", False)
     assert "10 demo questions" in body["detail"]
+
+
+def test_answer_finishes_after_the_client_disconnects():
+    """A visitor who opens another chat mid-answer disconnects; the answer must still be
+    written to the end (and so saved): the question was already saved and charged."""
+
+    async def scenario():
+        finished = asyncio.Event()
+        release = asyncio.Event()
+
+        async def events():
+            yield "first"
+            await release.wait()
+            yield "second"
+            finished.set()  # stands in for saving the answer, after the last event
+
+        relay = chat_api._detached(events(), "test")
+        received = []
+
+        async def client():
+            async for event in relay:
+                received.append(event)
+
+        listener = asyncio.create_task(client())
+
+        async def first_event():
+            while not received:
+                await asyncio.sleep(0)
+
+        await asyncio.wait_for(first_event(), timeout=1)
+        listener.cancel()  # how Starlette ends a response whose client went away
+        await asyncio.gather(listener, return_exceptions=True)
+
+        release.set()
+        await asyncio.wait_for(finished.wait(), timeout=1)
+        assert received == ["first"]
+
+    asyncio.run(scenario())
+
+
+def test_detached_stream_relays_every_event_in_order():
+    async def scenario():
+        async def events():
+            for e in ("a", "b", "c"):
+                yield e
+
+        return [e async for e in chat_api._detached(events(), "test")]
+
+    assert asyncio.run(scenario()) == ["a", "b", "c"]
+
+
+def test_a_crash_outside_the_stream_handling_ends_with_an_error_event():
+    """Not a bare close: the app would read that as a dropped connection and wait for an
+    answer that isn't coming."""
+
+    async def scenario():
+        async def events():
+            yield "first"
+            raise RuntimeError("bug")
+
+        relay = chat_api._detached(events(), "test")
+        return await asyncio.wait_for(_collect(relay), timeout=1)
+
+    got = asyncio.run(scenario())
+    assert got[0] == "first"
+    assert got[1].startswith("event: error") and '"internal"' in got[1]
+    assert len(got) == 2
+
+
+async def _collect(relay):
+    return [e async for e in relay]
+
+
+def test_cancelled_answer_is_refunded_and_releases_the_session():
+    """A server shutdown cancels the answer itself: nothing was saved, so the unit is
+    given back, and the session isn't left marked as being answered."""
+
+    async def scenario():
+        calls = []
+        started = asyncio.Event()
+
+        async def events():
+            started.set()
+            await asyncio.Event().wait()  # never finishes on its own
+            yield "never"
+
+        chat_api._detached(
+            events(), "test",
+            on_cancel=lambda: calls.append("refund"),
+            on_finish=lambda: calls.append("finish"),
+        )
+        await asyncio.wait_for(started.wait(), timeout=1)
+        tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        return calls
+
+    assert asyncio.run(scenario()) == ["refund", "finish"]
+
+
+def test_second_question_while_an_answer_is_being_written_is_a_409(client, monkeypatch):
+    monkeypatch.setattr(chat_api, "_answering", {"S9"})
+    resp = client.post("/chat/message", json={"message": "next?", "session_id": "S9"})
+    assert resp.status_code == 409
+    assert resp.json()["code"] == "answer_in_progress"
+    assert _FakeChatService.saved == []
+
+
+def test_session_is_released_once_its_answer_is_done(client, monkeypatch):
+    async def fake_rag(**kw):
+        return _rag_result([_chunk(1)])
+
+    monkeypatch.setattr(chat_api, "rag_query_stream", fake_rag)
+    answering: set[str] = set()
+    monkeypatch.setattr(chat_api, "_answering", answering)
+    resp = client.post("/chat/message", json={"message": "sets?", "session_id": "S2"})
+    assert [e for e, _ in _events(resp)][-1] == "done"
+    assert answering == set()

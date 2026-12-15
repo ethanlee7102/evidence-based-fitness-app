@@ -9,7 +9,7 @@ import json
 import logging
 import re
 import time
-from typing import Optional
+from typing import AsyncIterator, Callable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -31,6 +31,7 @@ from src.service.chat_usage import ChatUsage, charge_chat, get_chat_usage, refun
 from src.utils.auth import get_current_token, get_current_user
 from src.utils.config import config
 from src.utils.ratelimit import chat_rate_ok, record_chat
+from src.utils.tasks import keep_task
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,56 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 # --- SSE helpers ---
+
+# Sessions with an answer being written on this instance. A second question in one of
+# them is refused (409) until that answer is saved: saved in between, it would sit
+# before the first answer and the conversation would read out of order for good.
+# Per instance only; enough for one API instance, and for one visitor's tabs on it.
+_answering: set[str] = set()
+
+
+def _detached(
+    events: AsyncIterator[str],
+    label: str,
+    *,
+    on_cancel: Optional[Callable[[], None]] = None,
+    on_finish: Optional[Callable[[], None]] = None,
+) -> AsyncIterator[str]:
+    """Run `events` to the end in its own task and relay them while the client listens.
+
+    A client that disconnects (the visitor opened another chat or left) cancels only the
+    relay: the answer is still written, saved and traced, as the question was saved and
+    charged before streaming began. The app shows it when the visitor comes back.
+    `on_cancel` runs if the work itself is cancelled (server shutdown) before it ends;
+    `on_finish` runs once it has ended, however it ended.
+    """
+    queue: asyncio.Queue[Optional[str]] = asyncio.Queue()
+
+    async def produce() -> None:
+        try:
+            async for event in events:
+                queue.put_nowait(event)
+        except asyncio.CancelledError:
+            if on_cancel:
+                on_cancel()
+            raise
+        except Exception:  # noqa: BLE001 - the generator handles its own errors; this is a last resort
+            logger.exception(f"Chat stream failed outside its error handling ({label})")
+            # End with an error the client understands, not a bare close (which it would
+            # read as a dropped connection and wait for an answer that isn't coming).
+            queue.put_nowait(_sse_event("error", error_body("internal")))
+        finally:
+            queue.put_nowait(None)
+            if on_finish:
+                on_finish()
+
+    keep_task(produce())
+
+    async def relay() -> AsyncIterator[str]:
+        while (event := await queue.get()) is not None:
+            yield event
+
+    return relay()
 
 
 def _sse_event(event: str, data: dict) -> str:
@@ -150,6 +201,8 @@ async def send_message(
         session = chat.get_session(session_id, user_id)
         if not session:
             raise HTTPException(status_code=404, detail="Session not found")
+        if session_id in _answering:
+            return JSONResponse(status_code=409, content=error_body("answer_in_progress"))
 
     # 2. Abuse controls, before any paid call and before a new session is created (a
     # refused first message mustn't leave an empty chat behind). Every message counts,
@@ -345,12 +398,20 @@ async def send_message(
         # Fire-and-forget: title the session from its first research Q&A (not from small
         # talk: a chat that opens with "hi" is named after the first real question).
         if needs_title and rag_result.route == "research" and full_answer:
-            asyncio.create_task(
-                _generate_title(body.message, full_answer, session_id, chat)
-            )
+            keep_task(_generate_title(body.message, full_answer, session_id, chat))
 
+    # Marked here, with no await since the check at the top: no other request on this
+    # instance can run in between.
+    _answering.add(session_id)
     return StreamingResponse(
-        event_stream(),
+        _detached(
+            event_stream(),
+            f"session {session_id}",
+            # Cancelled before the answer was saved (only a cancellation can stop it now,
+            # i.e. a server shutdown): nothing was answered, so give the unit back.
+            on_cancel=(lambda: refund_chat(user_id)) if usage is not None else None,
+            on_finish=lambda: _answering.discard(session_id),
+        ),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

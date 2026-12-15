@@ -30,10 +30,12 @@ export async function getUsage(token: string): Promise<ChatUsage> {
   return apiRequest<ChatUsage>('/chat/usage', { token })
 }
 
-const INTERRUPTED: ChatError = {
-  code: 'interrupted',
-  detail: 'The answer was cut off because the connection dropped. Please try again.',
-  retryable: true,
+/** The stream ended without `done` or `error`: the connection dropped. The server keeps
+ * going (and saves the answer), so useChat waits for it rather than offering Retry. */
+const CONNECTION_LOST: ChatError = {
+  code: 'connection_lost',
+  detail: 'The connection dropped while the answer was being written.',
+  retryable: false,
 }
 
 /** The API's error body as a ChatError, with fallbacks for a body that isn't one
@@ -78,9 +80,11 @@ export async function sendMessageSSE(
     return
   }
 
+  callbacks.onAccepted?.()
+
   const reader = response.body?.getReader()
   if (!reader) {
-    callbacks.onError(INTERRUPTED)
+    callbacks.onError(CONNECTION_LOST)
     return
   }
 
@@ -100,7 +104,7 @@ export async function sendMessageSSE(
         chunk = await reader.read()
       } catch (e) {
         if (signal?.aborted) throw e
-        break // dropped connection: reported as INTERRUPTED below
+        break // dropped connection: reported as CONNECTION_LOST below
       }
       const { done, value } = chunk
       if (done) break
@@ -166,5 +170,5 @@ export async function sendMessageSSE(
     if (finished) reader.cancel().catch(() => {})
     reader.releaseLock()
   }
-  if (!finished && !signal?.aborted) callbacks.onError(INTERRUPTED)
+  if (!finished && !signal?.aborted) callbacks.onError(CONNECTION_LOST)
 }

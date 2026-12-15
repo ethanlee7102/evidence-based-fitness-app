@@ -60,7 +60,9 @@ export function AppRouter() {
         <Route path="workouts/exercises" element={<ExerciseLibraryScreen />} />
         <Route path="workouts/routines" element={<RoutinesScreen />} />
         <Route path="analysis" element={<AnalysisScreen />} />
-        <Route path="chat" element={<ChatScreen />} />
+        {/* One route with an optional id: a new chat moving to its own URL mid-answer
+            must not remount the screen. */}
+        <Route path="chat/:sessionId?" element={<ChatScreen />} />
         <Route path="profile" element={<ProfileScreen />} />
       </Route>
     </Routes>

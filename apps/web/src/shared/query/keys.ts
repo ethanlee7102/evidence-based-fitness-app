@@ -41,6 +41,12 @@ export const qk = {
     detail: (uid: Uid, id: string) => [...user(uid), 'exercises', 'detail', id] as const,
     stats: (uid: Uid, id: string) => [...user(uid), 'exercises', 'stats', id] as const,
   },
+  chat: {
+    all: (uid: Uid) => [...user(uid), 'chat'] as const,
+    sessions: (uid: Uid) => [...user(uid), 'chat', 'sessions'] as const,
+    messages: (uid: Uid, sessionId: string) => [...user(uid), 'chat', 'messages', sessionId] as const,
+    usage: (uid: Uid) => [...user(uid), 'chat', 'usage'] as const,
+  },
   /** Global reference data, the same for everyone */
   muscleGroups: () => ['muscle-groups'] as const,
   profile: (uid: Uid) => [...user(uid), 'profile'] as const,

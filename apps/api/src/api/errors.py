@@ -52,6 +52,9 @@ CHAT_ERRORS: dict[str, tuple[str, bool]] = {
     "budget_exhausted": (
         "The research assistant is paused: this demo runs on a small budget, and it's "
         "used up for now. Your workouts and history still work.", False),
+    "answer_in_progress": (
+        "Your previous question in this chat is still being answered. Ask this one "
+        "once that answer has arrived.", True),
     "unavailable": (
         "The research assistant can't reach its AI service right now. This is usually "
         "brief, so please try again in a few minutes.", True),

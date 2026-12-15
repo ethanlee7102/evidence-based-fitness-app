@@ -1,5 +1,17 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
+/** A failed API request: the server's `detail` as the message, plus the HTTP status
+ * (e.g. to tell a missing record, 404, from a failure worth retrying). */
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit & { token?: string } = {}
@@ -22,7 +34,7 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(error.detail || 'Request failed')
+    throw new ApiError(error.detail || 'Request failed', response.status)
   }
 
   return response.json()

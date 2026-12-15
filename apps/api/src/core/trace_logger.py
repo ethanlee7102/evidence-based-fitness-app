@@ -4,12 +4,12 @@ Logs each RAG query to the rag_traces table for observability and debugging.
 Never blocks the response — errors are caught and logged internally.
 """
 
-import asyncio
 import logging
 from typing import Optional
 
 from src.db import get_admin_supabase
 from src.schema.rag import ChunkResponse
+from src.utils.tasks import keep_task
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +123,7 @@ def log_trace(
 
     Never blocks. Never raises. Errors are logged internally.
     """
-    asyncio.create_task(
+    keep_task(
         _insert_trace(
             user_id=user_id,
             session_id=session_id,
