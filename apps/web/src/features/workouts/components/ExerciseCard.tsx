@@ -1,8 +1,10 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useId, useRef } from 'react'
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Timer, Trash2 } from 'lucide-react'
 import type { PreviousSetData, WorkoutExercise, WorkoutSet } from '../types'
-import { SetRow } from './SetRow'
+import { SetRow, SET_ROW_COLUMNS } from './SetRow'
 import { weightUnit } from '../utils/unitConversion'
 import { useProfile } from '../../onboarding/hooks/useProfile'
+import { Menu, useConfirm, type MenuItem } from '../../../shared/components'
 
 const REST_PRESETS: { label: string; value: number | null }[] = [
   { label: '30s', value: 30 },
@@ -16,7 +18,7 @@ const REST_PRESETS: { label: string; value: number | null }[] = [
 function formatRestTime(seconds: number): string {
   const m = Math.floor(seconds / 60)
   const s = seconds % 60
-  if (m > 0) return s > 0 ? `${m}:${String(s).padStart(2, '0')}` : `${m}:00`
+  if (m > 0) return `${m}:${String(s).padStart(2, '0')}`
   return `${s}s`
 }
 
@@ -48,26 +50,23 @@ export function ExerciseCard({
   const { profile } = useProfile()
   const units = profile?.unitsPreference ?? 'metric'
   const [collapsed, setCollapsed] = useState(false)
-  const [showMenu, setShowMenu] = useState(false)
-  const [showRestMenu, setShowRestMenu] = useState(false)
+  const { confirm, dialog: confirmDialog } = useConfirm()
+  const setsId = useId()
+  const addSetRef = useRef<HTMLButtonElement>(null)
 
   const exercise = workoutExercise.exercise
   const sets = workoutExercise.sets
   const restTimerSeconds = workoutExercise.rest_timer_seconds
+  const isBarbell = exercise.equipment === 'barbell'
+  const done = sets.filter((s) => s.completed).length
 
   const handleDelete = useCallback(
     (setId: string) => {
       onDeleteSet(workoutExercise.id, setId)
+      // The deleted row took the focused menu button with it
+      requestAnimationFrame(() => addSetRef.current?.focus())
     },
     [workoutExercise.id, onDeleteSet],
-  )
-
-  const handleRestSelect = useCallback(
-    (value: number | null) => {
-      onUpdateExercise?.(workoutExercise.id, { rest_timer_seconds: value })
-      setShowRestMenu(false)
-    },
-    [workoutExercise.id, onUpdateExercise],
   )
 
   const muscles = exercise.muscles
@@ -75,183 +74,110 @@ export function ExerciseCard({
     .map((m) => m.muscle_group_name)
     .slice(0, 3)
 
+  const restItems: MenuItem[] = REST_PRESETS.map((preset) => ({
+    label: preset.label,
+    checked: restTimerSeconds === preset.value,
+    onSelect: () => onUpdateExercise?.(workoutExercise.id, { rest_timer_seconds: preset.value }),
+  }))
+
+  const optionItems: MenuItem[] = [
+    ...(!isFirst
+      ? [{ label: 'Move up', icon: ArrowUp, onSelect: () => onReorder(workoutExercise.id, 'up') }]
+      : []),
+    ...(!isLast
+      ? [{ label: 'Move down', icon: ArrowDown, onSelect: () => onReorder(workoutExercise.id, 'down') }]
+      : []),
+    {
+      label: 'Remove exercise',
+      icon: Trash2,
+      destructive: true,
+      onSelect: async () => {
+        const ok = await confirm({
+          title: `Remove ${exercise.name}?`,
+          body: sets.length > 0 ? 'Its sets in this workout go with it.' : undefined,
+          confirmLabel: 'Remove',
+          destructive: true,
+        })
+        if (ok) onRemoveExercise(workoutExercise.id)
+      },
+    },
+  ]
+
   return (
-    <div className="bg-surface border border-line rounded-xl overflow-hidden">
+    <section className="rounded-xl border border-line bg-surface">
       {/* Header */}
-      <div
-        className="flex items-center justify-between p-3 cursor-pointer"
-        onClick={() => setCollapsed(!collapsed)}
-      >
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-sm truncate">{exercise.name}</h3>
-          {muscles && muscles.length > 0 && (
-            <p className="text-xs text-fg-3 truncate">{muscles.join(', ')}</p>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1 flex-shrink-0">
-          {/* Rest time display */}
-          {restTimerSeconds != null && (
-            <span className="text-xs text-accent-text mr-1">
-              {formatRestTime(restTimerSeconds)}
-            </span>
-          )}
-
-          <span className="text-xs text-fg-3 mr-1">
-            {sets.filter((s) => s.completed).length}/{sets.length} sets
-          </span>
-
-          {/* Clock icon for rest timer config */}
-          {onUpdateExercise && (
-            <div className="relative">
-              <button
-                type="button"
-                aria-label="Rest timer"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setShowRestMenu(!showRestMenu)
-                }}
-                className={`p-2 ${restTimerSeconds != null ? 'text-accent-text' : 'text-fg-3'} hover:text-fg`}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                </svg>
-              </button>
-              {showRestMenu && (
-                <>
-                  <div className="fixed inset-0 z-10" onClick={(e) => { e.stopPropagation(); setShowRestMenu(false) }} />
-                  <div className="absolute right-0 top-8 z-20 bg-raised border border-line-strong rounded-lg shadow-overlay py-1 min-w-[100px]">
-                    {REST_PRESETS.map((preset) => (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        className={`w-full text-left px-3 py-1.5 text-sm hover:bg-raised-2 ${
-                          restTimerSeconds === preset.value ? 'text-accent-text' : 'text-fg-2'
-                        }`}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleRestSelect(preset.value)
-                        }}
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Three-dot menu */}
-          <div className="relative">
-            <button
-              type="button"
-              aria-label="Exercise options"
-              onClick={(e) => {
-                e.stopPropagation()
-                setShowMenu(!showMenu)
-              }}
-              className="p-2 text-fg-3 hover:text-fg"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-              </svg>
-            </button>
-            {showMenu && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setShowMenu(false)} />
-                <div className="absolute right-0 top-8 z-20 bg-raised border border-line-strong rounded-lg shadow-overlay py-1 min-w-[140px]">
-                  {!isFirst && (
-                    <button
-                      type="button"
-                      className="w-full text-left px-3 py-1.5 text-sm text-fg-2 hover:bg-raised-2"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onReorder(workoutExercise.id, 'up')
-                        setShowMenu(false)
-                      }}
-                    >
-                      Move Up
-                    </button>
-                  )}
-                  {!isLast && (
-                    <button
-                      type="button"
-                      className="w-full text-left px-3 py-1.5 text-sm text-fg-2 hover:bg-raised-2"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onReorder(workoutExercise.id, 'down')
-                        setShowMenu(false)
-                      }}
-                    >
-                      Move Down
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="w-full text-left px-3 py-1.5 text-sm text-negative hover:bg-raised-2"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      if (window.confirm(`Remove ${exercise.name}?`)) {
-                        onRemoveExercise(workoutExercise.id)
-                      }
-                      setShowMenu(false)
-                    }}
-                  >
-                    Remove Exercise
-                  </button>
-                </div>
-              </>
+      <div className="flex items-center gap-1 p-3 pb-2">
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-expanded={!collapsed}
+          aria-controls={setsId}
+          className="-m-1 flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 text-left"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{exercise.name}</span>
+            {muscles && muscles.length > 0 && (
+              <span className="block truncate text-xs text-fg-3">{muscles.join(', ')}</span>
             )}
-          </div>
+          </span>
+          <span className="shrink-0 font-mono text-xs tabular-nums text-fg-3" aria-label={`${done} of ${sets.length} sets done`}>
+            {done}/{sets.length}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-fg-3 transition-transform ${collapsed ? '-rotate-90' : ''}`}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        </button>
 
-          {/* Collapse arrow */}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className={`h-5 w-5 text-fg-3 transition-transform ${collapsed ? '' : 'rotate-180'}`}
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-          </svg>
-        </div>
+        {onUpdateExercise && (
+          <Menu
+            label={`Rest timer for ${exercise.name}: ${restTimerSeconds != null ? formatRestTime(restTimerSeconds) : 'off'}`}
+            icon={Timer}
+            items={restItems}
+            triggerText={restTimerSeconds != null ? formatRestTime(restTimerSeconds) : undefined}
+            triggerClassName={`p-2 hover:text-fg ${restTimerSeconds != null ? 'text-accent-text' : 'text-fg-3'}`}
+          />
+        )}
+        <Menu label={`Options for ${exercise.name}`} items={optionItems} />
       </div>
 
-      {/* Sets table */}
+      {/* Sets */}
       {!collapsed && (
-        <div className="px-3 pb-3">
-          {/* Header row */}
-          <div className="flex items-center gap-1.5 sm:gap-2 py-1 px-1 sm:px-2 text-xs text-fg-3 font-medium">
-            <div className="w-6 sm:w-8 flex-shrink-0 text-center">SET</div>
-            <div className="hidden min-[360px]:block w-14 sm:w-24 flex-shrink-0 text-center">PREV</div>
-            <div className="flex-1 min-w-0 text-center">{weightUnit(units).toUpperCase()}</div>
-            <div className="flex-1 min-w-0 text-center">REPS</div>
-            <div className="w-12 sm:w-14 flex-shrink-0 text-center">RPE</div>
-            <div className="w-8 flex-shrink-0" /> {/* checkmark space */}
-            <div className="w-5 flex-shrink-0" /> {/* menu space */}
+        <div id={setsId} className="px-2 pb-3 sm:px-3">
+          <div className={`${SET_ROW_COLUMNS} py-1 text-xs text-fg-3`} aria-hidden="true">
+            <div className="text-center">Set</div>
+            <div className="hidden text-center min-[360px]:block">Previous</div>
+            <div className="text-center">{weightUnit(units)}</div>
+            <div className="text-center">Reps</div>
+            <div className="text-center">RPE</div>
+            <div />
+            <div />
           </div>
 
-          {/* Set rows */}
           {sets.map((set) => (
             <SetRow
               key={set.id}
               set={set}
               previous={previousSets.find((p) => p.set_number === set.set_number)}
+              showPlates={isBarbell}
               onUpdate={onUpdateSet}
               onDelete={handleDelete}
             />
           ))}
 
-          {/* Add set button */}
           <button
+            ref={addSetRef}
             type="button"
             onClick={() => onAddSet(workoutExercise.id)}
-            className="w-full mt-2 py-1.5 text-sm text-fg-2 hover:text-fg hover:bg-raised-2 rounded-lg transition-colors"
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-sm text-fg-2 transition-colors hover:bg-raised-2 hover:text-fg"
           >
-            + Add Set
+            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            Add set
           </button>
         </div>
       )}
-    </div>
+      {confirmDialog}
+    </section>
   )
 }

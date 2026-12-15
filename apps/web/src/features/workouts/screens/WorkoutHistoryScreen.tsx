@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { useWorkoutHistory } from '../hooks/useWorkoutHistory'
@@ -6,6 +6,7 @@ import { WorkoutHistoryList } from '../components/WorkoutHistoryList'
 import { WorkoutFilterBar } from '../components/WorkoutFilterBar'
 import { WorkoutDetailModal } from '../components/WorkoutDetailModal'
 import { ActiveWorkoutModal } from '../components/ActiveWorkoutModal'
+import { Loading, useConfirm } from '../../../shared/components'
 
 export function WorkoutHistoryScreen() {
   const {
@@ -35,13 +36,22 @@ export function WorkoutHistoryScreen() {
     setShowActiveWorkout(true)
   }, [])
 
+  const { confirm, dialog: confirmDialog } = useConfirm()
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const handleDeleteWorkout = useCallback(
-    (workoutId: string) => {
-      if (window.confirm('Delete this workout? This cannot be undone.')) {
-        deleteWorkout(workoutId)
-      }
+    async (workoutId: string) => {
+      const ok = await confirm({
+        title: 'Delete this workout?',
+        body: 'Its sets leave your history and stats. This cannot be undone.',
+        confirmLabel: 'Delete workout',
+        destructive: true,
+      })
+      if (!ok) return
+      deleteWorkout(workoutId)
+      // The deleted card took the focused button with it: land on the page heading
+      requestAnimationFrame(() => headingRef.current?.focus())
     },
-    [deleteWorkout],
+    [confirm, deleteWorkout],
   )
 
   // The active workout refreshes history, stats and routines itself when it closes
@@ -57,10 +67,10 @@ export function WorkoutHistoryScreen() {
         className="inline-flex items-center text-sm text-fg-2 hover:text-fg mb-4"
       >
         <ChevronLeft className="w-4 h-4 mr-1" />
-        Back to Workouts
+        Back to workouts
       </Link>
 
-      <h1 className="text-3xl font-medium mb-6">Workout History</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-medium mb-6 focus:outline-none">Workout history</h1>
 
       <WorkoutFilterBar
         filters={filters}
@@ -75,9 +85,7 @@ export function WorkoutHistoryScreen() {
       )}
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
-        </div>
+        <Loading className="py-12" />
       ) : workouts.length === 0 ? (
         <p className="text-fg-2">
           {activeFilterCount > 0
@@ -112,6 +120,8 @@ export function WorkoutHistoryScreen() {
           onClose={handleCloseWorkout}
         />
       )}
+
+      {confirmDialog}
     </div>
   )
 }

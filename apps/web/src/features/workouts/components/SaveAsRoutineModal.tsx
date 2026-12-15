@@ -1,8 +1,9 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useId } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { qk, useQueryScope } from '../../../shared/query'
 import { saveWorkoutAsRoutine } from '../services/workoutService'
+import { Button, ModalDialog } from '../../../shared/components'
 
 interface SaveAsRoutineModalProps {
   workoutId: string
@@ -40,50 +41,50 @@ export function SaveAsRoutineModal({ workoutId, onSaved, onClose }: SaveAsRoutin
     }
   }, [token, workoutId, name, onSaved, client, uid])
 
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
+  const titleId = useId()
 
-      <div className="relative z-10 bg-surface border border-line rounded-2xl w-full max-w-sm mx-4 p-6">
-        <h2 className="text-lg font-semibold mb-4">Save as Routine</h2>
+  return (
+    <ModalDialog labelledBy={titleId} onClose={onClose} dismissible={!isSaving}>
+      <form
+        className="p-6"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void handleSave()
+        }}
+      >
+        <h2 id={titleId} className="mb-4 text-lg font-medium">
+          Save as routine
+        </h2>
 
         {error && (
-          <div className="bg-negative/10 border border-negative/40 rounded-lg p-2 mb-3 text-xs text-negative">
+          <p role="alert" className="mb-3 rounded-lg border border-negative/40 bg-negative/10 p-2 text-sm text-negative">
             {error}
-          </div>
+          </p>
         )}
 
+        <label htmlFor={`${titleId}-name`} className="mb-1 block text-sm text-fg-2">
+          Routine name
+        </label>
         <input
+          id={`${titleId}-name`}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Routine name (e.g. Push Day)"
+          placeholder="e.g. Push day"
           maxLength={100}
-          autoFocus
-          className="w-full bg-raised border border-line rounded-lg px-4 py-2.5 text-sm placeholder-fg-3 focus:outline-none focus:border-accent mb-4"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') handleSave()
-          }}
+          data-autofocus
+          className="mb-6 w-full rounded-lg border border-line bg-raised px-4 py-2.5 text-base placeholder-fg-3 focus:border-accent focus:outline-none sm:text-sm"
         />
 
         <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 py-2 text-sm text-fg-2 hover:text-fg border border-line rounded-lg transition-colors"
-          >
+          <Button type="button" variant="secondary" className="flex-1" onClick={onClose} disabled={isSaving}>
             Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving || !name.trim()}
-            className="flex-1 py-2 text-sm font-medium bg-accent hover:bg-accent-hover text-white rounded-lg transition-colors disabled:opacity-50"
-          >
-            {isSaving ? 'Saving...' : 'Save'}
-          </button>
+          </Button>
+          <Button type="submit" className="flex-1" disabled={isSaving || !name.trim()}>
+            {isSaving ? 'Saving…' : 'Save'}
+          </Button>
         </div>
-      </div>
-    </div>
+      </form>
+    </ModalDialog>
   )
 }

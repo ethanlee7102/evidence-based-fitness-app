@@ -10,11 +10,16 @@ interface WorkoutFilterBarProps {
 }
 
 const DATE_PRESETS: { value: DatePreset | 'custom'; label: string }[] = [
-  { value: 'week', label: 'This Week' },
-  { value: 'month', label: 'This Month' },
-  { value: '3months', label: 'Last 3 Mo' },
-  { value: 'all', label: 'All Time' },
+  { value: 'week', label: 'This week' },
+  { value: 'month', label: 'This month' },
+  { value: '3months', label: 'Last 3 months' },
+  { value: 'all', label: 'All time' },
 ]
+
+const chip = (on: boolean) =>
+  `rounded-lg border px-3 py-1.5 text-xs transition-colors ${
+    on ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line-strong bg-raised text-fg-2 hover:border-fg-3'
+  }`
 
 export function WorkoutFilterBar({
   filters,
@@ -96,23 +101,24 @@ export function WorkoutFilterBar({
       {/* Toggle row */}
       <div className="flex items-center justify-between">
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg transition-colors"
+          aria-expanded={isOpen}
+          className="inline-flex items-center gap-2 rounded-md py-1 text-sm text-fg-2 transition-colors hover:text-fg"
         >
-          <SlidersHorizontal className="w-4 h-4" />
+          <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="bg-accent text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
-              {activeFilterCount}
-            </span>
+            <span className="font-mono text-xs tabular-nums text-fg-3">· {activeFilterCount} on</span>
           )}
         </button>
         {activeFilterCount > 0 && (
           <button
+            type="button"
             onClick={handleClearAll}
-            className="text-xs text-fg-3 hover:text-fg transition-colors"
+            className="rounded-md py-1 text-xs text-fg-3 transition-colors hover:text-fg"
           >
-            Clear All
+            Clear all
           </button>
         )}
       </div>
@@ -122,30 +128,24 @@ export function WorkoutFilterBar({
         <div className="mt-3 space-y-4 bg-surface border border-line rounded-lg p-4">
           {/* Date range */}
           <div>
-            <label className="text-xs font-medium text-fg-2 mb-2 block">
-              Date range
-            </label>
+            <p className="text-xs text-fg-2 mb-2">Date range</p>
             <div className="flex flex-wrap gap-2">
               {DATE_PRESETS.map(({ value, label }) => (
                 <button
                   key={value}
+                  type="button"
                   onClick={() => handlePresetClick(value as DatePreset)}
-                  className={`px-3 py-1.5 text-xs rounded-lg border transition-colors ${
-                    filters.datePreset === value && !showCustomRange
-                      ? 'bg-accent border-accent text-white'
-                      : 'bg-raised border-line-strong text-fg-2 hover:border-fg-3'
-                  }`}
+                  aria-pressed={filters.datePreset === value && !showCustomRange}
+                  className={chip(filters.datePreset === value && !showCustomRange)}
                 >
                   {label}
                 </button>
               ))}
               <button
+                type="button"
                 onClick={handleCustomClick}
-                className={`px-3 py-1.5 text-xs rounded-lg border transition-colors ${
-                  showCustomRange
-                    ? 'bg-accent border-accent text-white'
-                    : 'bg-raised border-line-strong text-fg-2 hover:border-fg-3'
-                }`}
+                aria-pressed={showCustomRange}
+                className={chip(showCustomRange)}
               >
                 Custom
               </button>
@@ -154,6 +154,7 @@ export function WorkoutFilterBar({
               <div className="flex items-center gap-2 mt-2">
                 <input
                   type="date"
+                  aria-label="From"
                   value={filters.dateFrom || ''}
                   onChange={(e) => handleCustomDate('dateFrom', e.target.value)}
                   className="bg-raised border border-line-strong rounded-lg px-3 py-1.5 text-xs text-fg focus:border-accent focus:outline-none"
@@ -161,6 +162,7 @@ export function WorkoutFilterBar({
                 <span className="text-xs text-fg-3">to</span>
                 <input
                   type="date"
+                  aria-label="To"
                   value={filters.dateTo || ''}
                   onChange={(e) => handleCustomDate('dateTo', e.target.value)}
                   className="bg-raised border border-line-strong rounded-lg px-3 py-1.5 text-xs text-fg focus:border-accent focus:outline-none"
@@ -171,20 +173,23 @@ export function WorkoutFilterBar({
 
           {/* Star rating */}
           <div>
-            <label className="text-xs font-medium text-fg-2 mb-2 block">
-              Min rating
-            </label>
+            <p className="text-xs text-fg-2 mb-2">Minimum rating</p>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
+                  type="button"
                   onClick={() => handleStarClick(star)}
-                  className="p-0.5 transition-colors"
+                  aria-label={`${star} star${star > 1 ? 's' : ''} or more`}
+                  aria-pressed={filters.minRating === star}
+                  className="rounded-md p-1 transition-colors"
                 >
                   <Star
-                    className={`w-5 h-5 ${
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                    className={`h-5 w-5 ${
                       filters.minRating && star <= filters.minRating
-                        ? 'fill-warning text-warning'
+                        ? 'fill-current text-fg'
                         : 'text-fg-3 hover:text-fg'
                     }`}
                   />
@@ -200,25 +205,26 @@ export function WorkoutFilterBar({
 
           {/* Exercise filter */}
           <div>
-            <label className="text-xs font-medium text-fg-2 mb-2 block">
-              Exercise
-            </label>
+            <p className="text-xs text-fg-2 mb-2">Exercise</p>
             {filters.exerciseName ? (
               <div className="inline-flex items-center gap-2 bg-raised border border-line-strong rounded-lg px-3 py-1.5">
                 <span className="text-sm text-fg">{filters.exerciseName}</span>
                 <button
+                  type="button"
                   onClick={handleClearExercise}
-                  className="text-fg-3 hover:text-fg transition-colors"
+                  aria-label={`Clear ${filters.exerciseName}`}
+                  className="rounded-md text-fg-3 transition-colors hover:text-fg"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => setShowExerciseSearch(true)}
                 className="text-sm text-fg-2 hover:text-fg bg-raised border border-line-strong rounded-lg px-3 py-1.5 transition-colors"
               >
-                Any Exercise
+                Any exercise
               </button>
             )}
           </div>
@@ -230,7 +236,8 @@ export function WorkoutFilterBar({
         <ExerciseSearchModal
           onSelect={handleExerciseSelect}
           onClose={() => setShowExerciseSearch(false)}
-          onCreateCustom={() => {}}
+          title="Filter by exercise"
+          actionLabel="Show workouts with"
         />
       )}
     </div>

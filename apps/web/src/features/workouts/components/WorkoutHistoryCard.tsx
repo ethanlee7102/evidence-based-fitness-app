@@ -1,3 +1,4 @@
+import { Star, Trash2 } from 'lucide-react'
 import type { WorkoutSummary } from '../types'
 import { formatDuration, formatVolume } from '../utils/unitConversion'
 import { useProfile } from '../../onboarding/hooks/useProfile'
@@ -20,110 +21,73 @@ export function WorkoutHistoryCard({ workout, onView, onResume, onDelete }: Work
   const canDelete = !isGuest || workout.user_id === user?.id
 
   const date = new Date(workout.started_at)
-  const dateStr = date.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  })
-  const timeStr = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
+  const dateStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 
   const isComplete = workout.completed_at !== null
+  const open = () => (isComplete ? onView(workout.id) : onResume(workout.id))
+
+  const figures = [
+    `${workout.exercise_count} exercise${workout.exercise_count === 1 ? '' : 's'}`,
+    `${workout.set_count} set${workout.set_count === 1 ? '' : 's'}`,
+    workout.duration_seconds ? formatDuration(workout.duration_seconds) : null,
+    workout.total_volume_kg > 0 ? formatVolume(workout.total_volume_kg, units) : null,
+  ].filter(Boolean)
 
   return (
-    <div
-      className="bg-surface border border-line rounded-xl p-4 hover:border-line-strong transition-colors cursor-pointer"
-      onClick={() => (isComplete ? onView(workout.id) : onResume(workout.id))}
-    >
-      <div className="flex items-start justify-between mb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">{dateStr}</span>
-            <span
-              className={`text-xs px-2 py-0.5 rounded-full ${
-                isComplete
-                  ? 'bg-positive/15 text-positive'
-                  : 'bg-warning/15 text-warning'
-              }`}
-            >
-              {isComplete ? 'Completed' : 'In Progress'}
-            </span>
-          </div>
-          <p className="text-sm text-fg-2">{timeStr}</p>
+    <div className="group relative rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          {/* The whole card opens the workout: the button's ::after covers it */}
+          <button
+            type="button"
+            onClick={open}
+            className="text-left font-medium after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent"
+          >
+            {dateStr}
+            <span className="font-normal text-fg-3">{` · ${timeStr}`}</span>
+            <span className="sr-only">{isComplete ? ', view workout' : ', resume workout'}</span>
+          </button>
+          <p className="mt-1 font-mono text-sm tabular-nums text-fg-2">{figures.join(' · ')}</p>
         </div>
 
-        <div className="flex items-center gap-1">
-          {!isComplete && (
-            <button
-              type="button"
-              className="text-sm font-medium text-accent-text hover:text-accent-text-hover px-3 py-1 rounded-lg hover:bg-accent/10 transition-colors"
-              onClick={(e) => {
-                e.stopPropagation()
-                onResume(workout.id)
-              }}
+        {/* relative: above the card-wide button */}
+        <div className="relative flex shrink-0 items-center gap-1">
+          {workout.rating != null && (
+            <span
+              className="mr-1 flex items-center gap-0.5 text-fg-2"
+              role="img"
+              aria-label={`Rated ${workout.rating} of 5`}
             >
-              Resume
-            </button>
+              {Array.from({ length: workout.rating }, (_, i) => (
+                <Star key={i} className="h-3 w-3 fill-current" strokeWidth={1.5} aria-hidden="true" />
+              ))}
+            </span>
+          )}
+          {!isComplete && (
+            <>
+              <span className="text-xs text-warning">In progress</span>
+              <button
+                type="button"
+                onClick={() => onResume(workout.id)}
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-accent-text transition-colors hover:bg-accent/10 hover:text-accent-text-hover"
+              >
+                Resume
+              </button>
+            </>
           )}
           {canDelete && (
             <button
               type="button"
-              className="text-fg-3 hover:text-negative transition-colors p-2 -m-1"
-              aria-label="Delete workout"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete(workout.id)
-              }}
+              aria-label={`Delete workout from ${dateStr}`}
+              onClick={() => onDelete(workout.id)}
+              // Pointer devices show it on hover; touch screens always show it
+              className="rounded-md p-2 text-fg-3 transition-[color,opacity] hover:text-negative focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fillRule="evenodd"
-                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                  clipRule="evenodd"
-                />
-              </svg>
+              <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
           )}
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-fg-2">
-        <div className="flex items-center gap-1">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-          </svg>
-          <span>{workout.exercise_count} exercises</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-          </svg>
-          <span>
-            {workout.duration_seconds
-              ? formatDuration(workout.duration_seconds)
-              : '--:--'}
-          </span>
-        </div>
-        <div className="flex items-center gap-1">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" clipRule="evenodd" />
-          </svg>
-          <span>{formatVolume(workout.total_volume_kg, units)}</span>
-        </div>
-        {workout.set_count > 0 && (
-          <span>{workout.set_count} sets</span>
-        )}
-        {workout.rating && (
-          <div className="flex items-center gap-0.5">
-            {Array.from({ length: workout.rating }, (_, i) => (
-              <svg key={i} xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-warning" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   )

@@ -25,6 +25,7 @@
 
   --positive: 76 195 138; /* #4cc38a */
   --negative: 236 93 98; /* #ec5d62  5.8:1 */
+  --negative-strong: 194 58 64; /* #c23a40  white 5.3:1, for filled destructive buttons */
   --warning: 224 164 74; /* #e0a44a */
 
   /* Competition plates (IWF colours), for charts and categories */

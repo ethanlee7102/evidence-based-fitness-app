@@ -1,7 +1,7 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, ClipboardList } from 'lucide-react'
-import { Button } from '../../../shared/components/Button'
+import { BookOpen, ChevronRight, ClipboardList } from 'lucide-react'
+import { Button, Loading, useConfirm } from '../../../shared/components'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { useWorkoutHistory } from '../hooks/useWorkoutHistory'
 import { WorkoutHistoryList } from '../components/WorkoutHistoryList'
@@ -83,23 +83,30 @@ export function WorkoutsScreen() {
     setViewWorkoutId(workoutId)
   }, [])
 
+  const { confirm, dialog: confirmDialog } = useConfirm()
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const handleDeleteWorkout = useCallback(
-    (workoutId: string) => {
-      if (window.confirm('Delete this workout? This cannot be undone.')) {
-        deleteWorkout(workoutId)
-      }
+    async (workoutId: string) => {
+      const ok = await confirm({
+        title: 'Delete this workout?',
+        body: 'Its sets leave your history and stats. This cannot be undone.',
+        confirmLabel: 'Delete workout',
+        destructive: true,
+      })
+      if (!ok) return
+      deleteWorkout(workoutId)
+      // The deleted card took the focused button with it: land on the page heading
+      requestAnimationFrame(() => headingRef.current?.focus())
     },
-    [deleteWorkout],
+    [confirm, deleteWorkout],
   )
 
   if (isLoading) {
     return (
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-medium mb-2">Workouts</h1>
-        <p className="text-fg-2 mb-8">Log and view your workout history.</p>
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
-        </div>
+        <h1 className="text-3xl font-medium mb-1">Workouts</h1>
+        <p className="text-fg-2 mb-6">Log and view your workout history</p>
+        <Loading className="py-12" />
       </div>
     )
   }
@@ -108,11 +115,11 @@ export function WorkoutsScreen() {
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between gap-4 mb-6">
         <div className="min-w-0">
-          <h1 className="text-3xl font-medium mb-1">Workouts</h1>
-          <p className="text-fg-2">Log and view your workout history.</p>
+          <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-medium mb-1 focus:outline-none">Workouts</h1>
+          <p className="text-fg-2">Log and view your workout history</p>
         </div>
         <Button size="lg" onClick={handleStartWorkout} className="flex-shrink-0 whitespace-nowrap">
-          Start Workout
+          Start workout
         </Button>
       </div>
 
@@ -125,13 +132,12 @@ export function WorkoutsScreen() {
       {/* Empty state */}
       {workouts.length === 0 && (
         <div className="bg-surface border border-line rounded-xl p-8 text-center">
-          <div className="text-5xl mb-4">&#127947;&#65039;</div>
-          <h2 className="text-xl font-semibold mb-2">No Workouts Yet</h2>
+          <h2 className="text-xl font-medium mb-2">No workouts yet</h2>
           <p className="text-fg-2 mb-6">
-            Start logging your workouts to track your progress.
+            Log a session and your sets, volume and top lifts show up here.
           </p>
           <Button size="lg" onClick={handleStartWorkout}>
-            Log Your First Workout
+            Log your first workout
           </Button>
         </div>
       )}
@@ -139,6 +145,7 @@ export function WorkoutsScreen() {
       {/* Recent workouts (top 3) */}
       <WorkoutHistoryList
         workouts={workouts.slice(0, RECENT_LIMIT)}
+        title="Recent workouts"
         isLoadingMore={false}
         hasMore={false}
         onLoadMore={() => {}}
@@ -153,31 +160,26 @@ export function WorkoutsScreen() {
             to="/dashboard/workouts/history"
             className="text-sm text-accent-text hover:text-accent-text-hover font-medium"
           >
-            See All History
+            See all history
           </Link>
         </div>
       )}
 
-      {/* Quick access tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
-        <Link
+      {/* Library and routines */}
+      <nav aria-label="Workout tools" className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <QuickLink
           to="/dashboard/workouts/exercises"
-          className="bg-surface border border-line rounded-xl p-6 hover:bg-raised hover:border-line-strong transition-colors group sm:aspect-[2/1] flex flex-col items-center justify-center text-center"
-        >
-          <BookOpen className="w-10 h-10 text-accent-text mb-3 group-hover:text-accent-text-hover transition-colors" />
-          <h3 className="font-semibold text-lg mb-1">Exercise Library</h3>
-          <p className="text-sm text-fg-3">Browse all exercises</p>
-        </Link>
-
-        <Link
+          icon={BookOpen}
+          title="Exercise library"
+          note="Browse exercises and your stats for each"
+        />
+        <QuickLink
           to="/dashboard/workouts/routines"
-          className="bg-surface border border-line rounded-xl p-6 hover:bg-raised hover:border-line-strong transition-colors group sm:aspect-[2/1] flex flex-col items-center justify-center text-center"
-        >
-          <ClipboardList className="w-10 h-10 text-accent-text mb-3 group-hover:text-accent-text-hover transition-colors" />
-          <h3 className="font-semibold text-lg mb-1">Routines</h3>
-          <p className="text-sm text-fg-3">Manage workout templates</p>
-        </Link>
-      </div>
+          icon={ClipboardList}
+          title="Routines"
+          note="Workout templates you can start from"
+        />
+      </nav>
 
       {/* Start workout choice modal */}
       {showStartChoice && (
@@ -206,6 +208,31 @@ export function WorkoutsScreen() {
           onClose={() => setViewWorkoutId(null)}
         />
       )}
+
+      {confirmDialog}
     </div>
+  )
+}
+
+interface QuickLinkProps {
+  to: string
+  icon: typeof BookOpen
+  title: string
+  note: string
+}
+
+function QuickLink({ to, icon: Icon, title, note }: QuickLinkProps) {
+  return (
+    <Link
+      to={to}
+      className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:bg-raised"
+    >
+      <Icon className="h-[18px] w-[18px] shrink-0 text-fg-2" strokeWidth={1.5} aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium">{title}</span>
+        <span className="block truncate text-sm text-fg-3">{note}</span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-fg-3 transition-colors group-hover:text-fg-2" strokeWidth={1.5} aria-hidden="true" />
+    </Link>
   )
 }

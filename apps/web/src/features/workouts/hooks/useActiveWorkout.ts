@@ -493,15 +493,20 @@ export function useActiveWorkout(resumeWorkoutId: string | null) {
           clearTimeout(existing)
           debounceTimers.current.delete(setId)
         }
+        // Send any edit still waiting along with it, rather than dropping it
+        const waiting = pendingUpdates.current.get(setId)
         pendingUpdates.current.delete(setId)
-        runSync(setId, updates)
+        runSync(setId, { ...waiting, ...updates })
       } else {
-        pendingUpdates.current.set(setId, updates)
+        // Merge with what is still waiting: a weight edit then a reps edit inside the
+        // debounce window must send both, not just the last
+        const merged = { ...pendingUpdates.current.get(setId), ...updates }
+        pendingUpdates.current.set(setId, merged)
         const existing = debounceTimers.current.get(setId)
         if (existing) clearTimeout(existing)
 
         const timer = setTimeout(() => {
-          runSync(setId, updates)
+          runSync(setId, merged)
           debounceTimers.current.delete(setId)
           pendingUpdates.current.delete(setId)
         }, 500)

@@ -1,15 +1,33 @@
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useId, useRef } from 'react'
+import { Plus, X } from 'lucide-react'
 import { useActiveWorkout } from '../hooks/useActiveWorkout'
 import { WorkoutTimer } from './WorkoutTimer'
 import { ExerciseCard } from './ExerciseCard'
+import { SET_ROW_COLUMNS } from './SetRow'
 import { ExerciseSearchModal } from './ExerciseSearchModal'
 import { WorkoutSummaryModal } from './WorkoutSummaryModal'
 import { CreateExerciseForm } from './CreateExerciseForm'
 import { RestTimerBar } from './RestTimerBar'
-import { Button } from '../../../shared/components/Button'
+import { Button, Loading, ModalDialog } from '../../../shared/components'
 import type { WorkoutSet } from '../types'
 
-const ELAPSED_KEY_PREFIX = 'flame_workout_elapsed_'
+/** Seconds already logged on a paused workout, so its timer carries on where it stopped */
+const ELAPSED_KEY_PREFIX = 'lt_workout_elapsed_'
+/** The key before the rebrand: still read, so workouts paused then keep their time */
+const OLD_ELAPSED_KEY_PREFIX = 'flame_workout_elapsed_'
+
+function readElapsed(workoutId: string): number {
+  const saved =
+    localStorage.getItem(`${ELAPSED_KEY_PREFIX}${workoutId}`) ??
+    localStorage.getItem(`${OLD_ELAPSED_KEY_PREFIX}${workoutId}`)
+  const n = saved ? parseInt(saved, 10) : 0
+  return Number.isFinite(n) && n > 0 ? n : 0
+}
+
+function clearElapsed(workoutId: string) {
+  localStorage.removeItem(`${ELAPSED_KEY_PREFIX}${workoutId}`)
+  localStorage.removeItem(`${OLD_ELAPSED_KEY_PREFIX}${workoutId}`)
+}
 
 interface ActiveWorkoutModalProps {
   resumeWorkoutId: string | null
@@ -40,46 +58,61 @@ export function ActiveWorkoutModal({
   } = useActiveWorkout(resumeWorkoutId)
 
   // Restore saved elapsed time for resumed workouts (pauses timer across close/resume)
-  const [initialElapsed] = useState(() => {
-    if (!resumeWorkoutId) return 0
-    const saved = localStorage.getItem(`${ELAPSED_KEY_PREFIX}${resumeWorkoutId}`)
-    return saved ? parseInt(saved, 10) : 0
-  })
+  const [initialElapsed] = useState(() => (resumeWorkoutId ? readElapsed(resumeWorkoutId) : 0))
+  const titleId = useId()
   const elapsedRef = useRef(initialElapsed)
 
   const [showExerciseSearch, setShowExerciseSearch] = useState(false)
   const [showSummary, setShowSummary] = useState(false)
   const [showCreateExercise, setShowCreateExercise] = useState(false)
-  const [restTimer, setRestTimer] = useState<{ exerciseName: string; durationSeconds: number } | null>(null)
+  // `id` changes with every completed set, so two sets of one exercise in a row restart the timer
+  const [restTimer, setRestTimer] = useState<{ id: number; exerciseName: string; durationSeconds: number } | null>(null)
+  const addExerciseRef = useRef<HTMLButtonElement>(null)
+
+  // The removed card took the focused menu button with it: keep keyboard users in place
+  const handleRemoveExercise = useCallback(
+    (workoutExerciseId: string) => {
+      removeExercise(workoutExerciseId)
+      requestAnimationFrame(() => addExerciseRef.current?.focus())
+    },
+    [removeExercise],
+  )
+
+  // Only a failed finish shows on the finish screen; other errors stay in the workout's banner
+  const [finishError, setFinishError] = useState<string | null>(null)
 
   const handleFinish = useCallback(async () => {
+    setFinishError(null)
     setShowSummary(true)
   }, [])
 
   const handleConfirmFinish = useCallback(
     async (data: Parameters<typeof finishWorkout>[0]) => {
+      setFinishError(null)
       const result = await finishWorkout({
         ...data,
         duration_seconds: elapsedRef.current,
       })
       if (result) {
-        localStorage.removeItem(`${ELAPSED_KEY_PREFIX}${result.id}`)
+        clearElapsed(result.id)
         onComplete()
+      } else {
+        setFinishError("Couldn't finish the workout. Check your connection and try again.")
       }
     },
     [finishWorkout, onComplete],
   )
 
-  const handleDiscard = useCallback(() => {
-    if (window.confirm('Close workout? You can resume it later.')) {
-      if (workout) {
-        localStorage.setItem(
-          `${ELAPSED_KEY_PREFIX}${workout.id}`,
-          String(elapsedRef.current),
-        )
-      }
-      onClose()
+  // No confirm: closing loses nothing. The workout stays in progress, resumable from
+  // the history list, and its timer picks up from here.
+  const handleClose = useCallback(() => {
+    // A weight or reps typed but not yet saved saves on blur: blur first, or Escape drops it
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    if (workout) {
+      localStorage.setItem(`${ELAPSED_KEY_PREFIX}${workout.id}`, String(elapsedRef.current))
+      localStorage.removeItem(`${OLD_ELAPSED_KEY_PREFIX}${workout.id}`)
     }
+    onClose()
   }, [onClose, workout])
 
   // Wrapper that auto-starts rest timer on set completion
@@ -91,6 +124,7 @@ export function ActiveWorkoutModal({
         for (const we of workout.exercises) {
           if (we.sets.some((s) => s.id === setId) && we.rest_timer_seconds) {
             setRestTimer({
+              id: Date.now(),
               exerciseName: we.exercise.name,
               durationSeconds: we.rest_timer_seconds,
             })
@@ -102,151 +136,137 @@ export function ActiveWorkoutModal({
     [updateSetLocal, workout],
   )
 
-  if (isLoading) {
-    return (
-      <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
-      </div>
-    )
-  }
-
-  if (!workout) {
-    return (
-      <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-negative mb-4">Failed to start workout</p>
-          <Button onClick={onClose}>Go Back</Button>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <>
-      <div className="fixed inset-0 z-50 bg-canvas flex flex-col">
-        {/* Top bar */}
-        <div className="flex items-center justify-between p-4 border-b border-line">
-          <button
-            type="button"
-            onClick={handleDiscard}
-            className="text-fg-2 hover:text-fg text-sm"
-          >
-            Close
-          </button>
-
-          <WorkoutTimer
-            startedAt={workout.started_at}
-            initialElapsed={initialElapsed}
-            elapsedRef={elapsedRef}
-          />
-
-          <Button size="sm" onClick={handleFinish}>
-            Finish
-          </Button>
+    // One dialog through loading, error and logging. Escape closes it (nothing is lost);
+    // the pop-ups below are dialogs of their own and stack on top of it.
+    // Not while a new workout is being created: closing then would leave an empty
+    // "in progress" workout behind that the lifter never saw. Resuming creates nothing.
+    <ModalDialog
+      labelledBy={titleId}
+      onClose={handleClose}
+      variant="fullscreen"
+      dismissible={!(isLoading && !resumeWorkoutId)}
+    >
+      <h2 id={titleId} className="sr-only">
+        Workout in progress
+      </h2>
+      {isLoading ? (
+        <Loading className="h-full" />
+      ) : !workout ? (
+        <div className="flex h-full flex-col items-center justify-center gap-4 p-4 text-center">
+          <p role="alert" className="text-negative">
+            {error || 'Failed to start workout'}
+          </p>
+          <Button onClick={onClose}>Go back</Button>
         </div>
+      ) : (
+        <div className="flex h-full flex-col">
+          {/* Top bar */}
+          <div className="border-b border-line">
+            <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 py-3">
+              <Button variant="ghost" size="sm" onClick={handleClose} className="-ml-3 h-9">
+                Close
+              </Button>
 
-        {/* Error banner */}
-        {error && (
-          <div className="mx-4 mt-2 bg-negative/10 border border-negative/40 rounded-lg p-2 text-sm text-negative flex items-center justify-between">
-            <span>{error}</span>
-            <button
-              type="button"
-              onClick={clearError}
-              className="text-negative hover:text-fg ml-2"
-            >
-              &times;
-            </button>
-          </div>
-        )}
+              <WorkoutTimer
+                startedAt={workout.started_at}
+                initialElapsed={initialElapsed}
+                elapsedRef={elapsedRef}
+              />
 
-        {/* Exercise list */}
-        <div className={`flex-1 overflow-y-auto p-4 space-y-3 max-w-2xl mx-auto w-full ${restTimer ? 'pb-24' : ''}`}>
-          {workout.exercises.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-fg-3 mb-4">
-                No exercises yet. Add one to get started.
-              </p>
+              <Button size="sm" onClick={handleFinish} className="h-9">
+                Finish
+              </Button>
             </div>
-          ) : (
-            workout.exercises.map((we, idx) =>
-              we.id.startsWith('pending-') ? (
-                // Skeleton card while exercise is being added — matches ExerciseCard layout
-                <div
-                  key={we.id}
-                  className="bg-surface border border-line rounded-xl overflow-hidden animate-pulse"
-                >
-                  <div className="flex items-center justify-between p-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="h-5 w-36 bg-raised-2 rounded-md" />
-                      <div className="h-4 w-24 bg-raised rounded-md mt-0.5" />
-                    </div>
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                      <div className="h-4 w-14 bg-raised rounded-md" />
-                      <div className="h-6 w-6 bg-raised rounded-md" />
-                      <div className="h-7 w-7 bg-raised rounded-md" />
-                      <div className="h-5 w-5 bg-raised rounded-md" />
-                    </div>
-                  </div>
-                  <div className="px-3 pb-3">
-                    <div className="flex items-center gap-1.5 sm:gap-2 py-1 px-1 sm:px-2">
-                      <div className="w-6 sm:w-8 h-4 bg-raised rounded-md" />
-                      <div className="hidden min-[360px]:block w-14 sm:w-24 h-4 bg-raised rounded-md" />
-                      <div className="flex-1 h-4 bg-raised rounded-md" />
-                      <div className="flex-1 h-4 bg-raised rounded-md" />
-                      <div className="w-12 sm:w-14 h-4 bg-raised rounded-md" />
-                      <div className="w-8 h-4" />
-                      <div className="w-5 h-4" />
-                    </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2 py-1.5 px-1 sm:px-2">
-                      <div className="w-6 sm:w-8 h-7 bg-raised rounded-md" />
-                      <div className="hidden min-[360px]:block w-14 sm:w-24 h-7 bg-raised rounded-md" />
-                      <div className="flex-1 h-7 bg-raised rounded-md" />
-                      <div className="flex-1 h-7 bg-raised rounded-md" />
-                      <div className="w-12 sm:w-14 h-7 bg-raised rounded-md" />
-                      <div className="w-8 h-8 bg-raised rounded-md" />
-                      <div className="w-5 h-4" />
-                    </div>
-                    <div className="h-8 mt-2 bg-raised rounded-lg" />
-                  </div>
-                </div>
-              ) : (
-                <ExerciseCard
-                  key={we.id}
-                  workoutExercise={we}
-                  previousSets={previousSets[we.exercise_id] || []}
-                  onAddSet={addSetToExercise}
-                  onUpdateSet={handleUpdateSet}
-                  onDeleteSet={deleteSet}
-                  onRemoveExercise={removeExercise}
-                  onReorder={reorderExercises}
-                  onUpdateExercise={updateExercise}
-                  isFirst={idx === 0}
-                  isLast={idx === workout.exercises.length - 1}
-                />
-              ),
-            )
+          </div>
+
+          {/* Error banner */}
+          {error && (
+            <div
+              role="alert"
+              className="mx-4 mt-2 flex items-center justify-between gap-2 rounded-lg border border-negative/40 bg-negative/10 p-2 text-sm text-negative"
+            >
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={clearError}
+                aria-label="Dismiss error"
+                className="rounded-md p-1 text-negative transition-colors hover:text-fg"
+              >
+                <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
           )}
 
-          {/* Add exercise button */}
-          <button
-            type="button"
-            onClick={() => setShowExerciseSearch(true)}
-            className="w-full py-3 border-2 border-dashed border-line rounded-xl text-fg-2
-              hover:border-accent hover:text-accent-text-hover transition-colors text-sm font-medium"
-          >
-            + Add Exercise
-          </button>
-        </div>
-      </div>
+          {/* Exercise list */}
+          <div className="flex-1 overflow-y-auto">
+            <div className={`mx-auto w-full max-w-2xl space-y-3 p-4 ${restTimer ? 'pb-28' : ''}`}>
+              {workout.exercises.length === 0 ? (
+                <p className="py-12 text-center text-fg-3">No exercises yet. Add one to start logging sets.</p>
+              ) : (
+                workout.exercises.map((we, idx) =>
+                  we.id.startsWith('pending-') ? (
+                    // Placeholder while the exercise is being added: the real card's shape
+                    <div
+                      key={we.id}
+                      aria-hidden="true"
+                      className="animate-pulse rounded-xl border border-line bg-surface p-3"
+                    >
+                      <div className="h-5 w-40 rounded-md bg-raised-2" />
+                      <div className="mt-1 h-4 w-24 rounded-md bg-raised" />
+                      <div className={`${SET_ROW_COLUMNS} mt-4 py-1.5`}>
+                        <div className="h-7 rounded-md bg-raised" />
+                        <div className="hidden h-7 rounded-md bg-raised min-[360px]:block" />
+                        <div className="h-7 rounded-md bg-raised" />
+                        <div className="h-7 rounded-md bg-raised" />
+                        <div className="h-7 rounded-md bg-raised" />
+                        <div className="h-8 rounded-md bg-raised" />
+                        <div />
+                      </div>
+                      <div className="mt-2 h-9 rounded-lg bg-raised" />
+                    </div>
+                  ) : (
+                    <ExerciseCard
+                      key={we.id}
+                      workoutExercise={we}
+                      previousSets={previousSets[we.exercise_id] || []}
+                      onAddSet={addSetToExercise}
+                      onUpdateSet={handleUpdateSet}
+                      onDeleteSet={deleteSet}
+                      onRemoveExercise={handleRemoveExercise}
+                      onReorder={reorderExercises}
+                      onUpdateExercise={updateExercise}
+                      isFirst={idx === 0}
+                      isLast={idx === workout.exercises.length - 1}
+                    />
+                  ),
+                )
+              )}
 
-      {/* Rest timer bar */}
-      {restTimer && (
-        <RestTimerBar
-          exerciseName={restTimer.exerciseName}
-          durationSeconds={restTimer.durationSeconds}
-          onSkip={() => setRestTimer(null)}
-          onComplete={() => setRestTimer(null)}
-        />
+              {/* Add exercise button */}
+              <button
+                type="button"
+                ref={addExerciseRef}
+                onClick={() => setShowExerciseSearch(true)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong py-3 text-sm font-medium text-fg-2 transition-colors hover:border-accent hover:text-accent-text-hover"
+              >
+                <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                Add exercise
+              </button>
+            </div>
+          </div>
+
+          {/* Inside the dialog: anything outside it is inert while it is open */}
+          {restTimer && (
+            <RestTimerBar
+              key={restTimer.id}
+              exerciseName={restTimer.exerciseName}
+              durationSeconds={restTimer.durationSeconds}
+              onSkip={() => setRestTimer(null)}
+              onComplete={() => setRestTimer(null)}
+            />
+          )}
+        </div>
       )}
 
       {/* Exercise search modal */}
@@ -273,15 +293,16 @@ export function ActiveWorkoutModal({
       )}
 
       {/* Summary/finish modal */}
-      {showSummary && (
+      {showSummary && workout && (
         <WorkoutSummaryModal
           workout={workout}
           elapsed={elapsedRef.current}
           onFinish={handleConfirmFinish}
           onCancel={() => setShowSummary(false)}
           isSaving={isSaving}
+          error={finishError}
         />
       )}
-    </>
+    </ModalDialog>
   )
 }

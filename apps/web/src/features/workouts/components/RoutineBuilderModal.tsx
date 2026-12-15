@@ -1,4 +1,4 @@
-import { useState, useReducer, useCallback } from 'react'
+import { useState, useReducer, useCallback, useId } from 'react'
 import { Plus } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/hooks/useAuth'
@@ -7,11 +7,11 @@ import { createRoutine, updateRoutine } from '../services/workoutService'
 import { ExerciseSearchModal } from './ExerciseSearchModal'
 import { CreateExerciseForm } from './CreateExerciseForm'
 import { RoutineExerciseRow } from './RoutineExerciseRow'
+import { Button, ModalDialog, useConfirm } from '../../../shared/components'
 import type { Routine, RoutineExerciseInput, RoutineSetInput, Exercise } from '../types'
 
 interface RoutineBuilderModalProps {
   routine?: Routine | null
-  initialExercises?: RoutineExerciseInput[]
   onSave: () => void
   onClose: () => void
 }
@@ -129,7 +129,7 @@ function builderReducer(state: BuilderState, action: BuilderAction): BuilderStat
   }
 }
 
-function buildInitialState(routine?: Routine | null, initialExercises?: RoutineExerciseInput[]): BuilderState {
+function buildInitialState(routine?: Routine | null): BuilderState {
   if (routine) {
     return {
       name: routine.name,
@@ -150,29 +150,53 @@ function buildInitialState(routine?: Routine | null, initialExercises?: RoutineE
     }
   }
 
-  if (initialExercises) {
-    return {
-      name: '',
-      exercises: initialExercises,
-      isSaving: false,
-      error: null,
-    }
-  }
-
   return { name: '', exercises: [], isSaving: false, error: null }
 }
 
-export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose }: RoutineBuilderModalProps) {
+/** What a save would send: compared to tell real edits from undone ones */
+function snapshot(state: BuilderState): string {
+  return JSON.stringify({
+    name: state.name.trim(),
+    exercises: state.exercises.map(({ exercise_id, rest_timer_seconds, notes, sets }) => ({
+      exercise_id,
+      rest_timer_seconds,
+      notes,
+      sets,
+    })),
+  })
+}
+
+export function RoutineBuilderModal({ routine, onSave, onClose }: RoutineBuilderModalProps) {
   const { session: authSession } = useAuth()
   const token = authSession?.access_token
   const client = useQueryClient()
   const { uid } = useQueryScope()
 
-  const [state, dispatch] = useReducer(builderReducer, buildInitialState(routine, initialExercises))
+  const [state, dispatch] = useReducer(builderReducer, routine, buildInitialState)
   const [showExerciseSearch, setShowExerciseSearch] = useState(false)
   const [showCreateExercise, setShowCreateExercise] = useState(false)
 
   const isEditing = !!routine
+  const titleId = useId()
+  const { confirm, dialog: confirmDialog } = useConfirm()
+  // Compared by content, so adding then removing an exercise is not a change
+  const [initial] = useState(() => snapshot(state))
+  const isDirty = snapshot(state) !== initial
+
+  // Cancel, Escape and the close button all come here: only ask when there is something to lose
+  const handleClose = useCallback(async () => {
+    if (state.isSaving) return
+    if (isDirty) {
+      const ok = await confirm({
+        title: 'Discard changes?',
+        body: isEditing ? 'Your edits to this routine are not saved.' : 'This routine is not saved yet.',
+        confirmLabel: 'Discard',
+        destructive: true,
+      })
+      if (!ok) return
+    }
+    onClose()
+  }, [confirm, isDirty, isEditing, onClose, state.isSaving])
 
   const handleSave = useCallback(async () => {
     if (!token) return
@@ -223,82 +247,78 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 bg-canvas flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-line">
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-fg-2 hover:text-fg text-sm font-medium"
-        >
-          Cancel
-        </button>
-        <h2 className="font-semibold">{isEditing ? 'Edit Routine' : 'New Routine'}</h2>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={state.isSaving}
-          className="text-accent-text hover:text-accent-text-hover text-sm font-medium disabled:opacity-50"
-        >
-          {state.isSaving ? 'Saving...' : 'Save'}
-        </button>
-      </div>
-
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 max-w-2xl mx-auto w-full">
-        {state.error && (
-          <div className="bg-negative/10 border border-negative/40 rounded-lg p-3 mb-4 text-sm text-negative">
-            {state.error}
+    <ModalDialog labelledBy={titleId} onClose={handleClose} variant="fullscreen" dismissible={!state.isSaving}>
+      <div className="flex h-full flex-col">
+        {/* Header */}
+        <div className="border-b border-line">
+          <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 py-3">
+            <Button variant="ghost" onClick={handleClose} disabled={state.isSaving} size="sm" className="-ml-3 h-9">
+              Cancel
+            </Button>
+            <h2 id={titleId} className="font-medium">
+              {isEditing ? 'Edit routine' : 'New routine'}
+            </h2>
+            <Button size="sm" onClick={handleSave} disabled={state.isSaving} className="h-9">
+              {state.isSaving ? 'Saving…' : 'Save'}
+            </Button>
           </div>
-        )}
-
-        {/* Name input */}
-        <input
-          type="text"
-          value={state.name}
-          onChange={(e) => dispatch({ type: 'SET_NAME', name: e.target.value })}
-          placeholder="Routine name (e.g. Push Day)"
-          maxLength={100}
-          className="w-full bg-raised border border-line rounded-lg px-4 py-3 text-lg font-semibold placeholder-fg-3 focus:outline-none focus:border-accent mb-4"
-        />
-
-        {/* Exercise list */}
-        <div className="space-y-3 mb-4">
-          {state.exercises.map((ex, i) => (
-            <RoutineExerciseRow
-              key={`${ex.exercise_id}-${i}`}
-              exercise={ex}
-              index={i}
-              total={state.exercises.length}
-              onRemove={() => dispatch({ type: 'REMOVE_EXERCISE', index: i })}
-              onMoveUp={() => dispatch({ type: 'MOVE_EXERCISE', index: i, direction: 'up' })}
-              onMoveDown={() => dispatch({ type: 'MOVE_EXERCISE', index: i, direction: 'down' })}
-              onUpdateExercise={(updates) =>
-                dispatch({ type: 'UPDATE_EXERCISE', index: i, updates })
-              }
-              onAddSet={() => dispatch({ type: 'ADD_SET', exerciseIndex: i })}
-              onRemoveSet={(setIndex) =>
-                dispatch({ type: 'REMOVE_SET', exerciseIndex: i, setIndex })
-              }
-              onUpdateSet={(setIndex, updates) =>
-                dispatch({ type: 'UPDATE_SET', exerciseIndex: i, setIndex, updates })
-              }
-            />
-          ))}
         </div>
 
-        {/* Add exercise button */}
-        <button
-          type="button"
-          onClick={() => setShowExerciseSearch(true)}
-          className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-line rounded-xl text-fg-2 hover:text-fg hover:border-line-strong transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          Add Exercise
-        </button>
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-2xl p-4">
+            {state.error && (
+              <p role="alert" className="mb-4 rounded-lg border border-negative/40 bg-negative/10 p-3 text-sm text-negative">
+                {state.error}
+              </p>
+            )}
+
+            <label htmlFor={`${titleId}-name`} className="sr-only">
+              Routine name
+            </label>
+            <input
+              id={`${titleId}-name`}
+              type="text"
+              value={state.name}
+              onChange={(e) => dispatch({ type: 'SET_NAME', name: e.target.value })}
+              placeholder="Routine name, e.g. Push day"
+              maxLength={100}
+              data-autofocus={!isEditing || undefined}
+              className="mb-4 w-full rounded-lg border border-line bg-raised px-4 py-3 text-lg font-medium placeholder-fg-3 focus:border-accent focus:outline-none"
+            />
+
+            <div className="mb-4 space-y-3">
+              {state.exercises.map((ex, i) => (
+                <RoutineExerciseRow
+                  key={`${ex.exercise_id}-${i}`}
+                  exercise={ex}
+                  index={i}
+                  total={state.exercises.length}
+                  onRemove={() => dispatch({ type: 'REMOVE_EXERCISE', index: i })}
+                  onMoveUp={() => dispatch({ type: 'MOVE_EXERCISE', index: i, direction: 'up' })}
+                  onMoveDown={() => dispatch({ type: 'MOVE_EXERCISE', index: i, direction: 'down' })}
+                  onUpdateExercise={(updates) => dispatch({ type: 'UPDATE_EXERCISE', index: i, updates })}
+                  onAddSet={() => dispatch({ type: 'ADD_SET', exerciseIndex: i })}
+                  onRemoveSet={(setIndex) => dispatch({ type: 'REMOVE_SET', exerciseIndex: i, setIndex })}
+                  onUpdateSet={(setIndex, updates) =>
+                    dispatch({ type: 'UPDATE_SET', exerciseIndex: i, setIndex, updates })
+                  }
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowExerciseSearch(true)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong py-3 text-sm font-medium text-fg-2 transition-colors hover:border-accent hover:text-accent-text-hover"
+            >
+              <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              Add exercise
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Exercise search modal */}
       {showExerciseSearch && (
         <ExerciseSearchModal
           onSelect={handleAddExercise}
@@ -310,20 +330,17 @@ export function RoutineBuilderModal({ routine, initialExercises, onSave, onClose
         />
       )}
 
-      {/* Create exercise form */}
       {showCreateExercise && (
-        <div className="fixed inset-0 z-[65] bg-canvas/95 flex items-start justify-center pt-12 overflow-y-auto">
-          <div className="w-full max-w-lg p-4">
-            <CreateExerciseForm
-              onCreated={(exercise) => {
-                handleAddExercise(exercise)
-                setShowCreateExercise(false)
-              }}
-              onClose={() => setShowCreateExercise(false)}
-            />
-          </div>
-        </div>
+        <CreateExerciseForm
+          onCreated={(exercise) => {
+            handleAddExercise(exercise)
+            setShowCreateExercise(false)
+          }}
+          onClose={() => setShowCreateExercise(false)}
+        />
       )}
-    </div>
+
+      {confirmDialog}
+    </ModalDialog>
   )
 }

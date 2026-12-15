@@ -1,20 +1,43 @@
 import { useCallback, useState, useEffect } from 'react'
+import { Check, Trash2 } from 'lucide-react'
 import type { PreviousSetData, WorkoutSet } from '../types'
 import { displayWeight, inputToKg, weightUnit } from '../utils/unitConversion'
+import { closestLoadout, plateSystem } from '../utils/plates'
 import { useProfile } from '../../onboarding/hooks/useProfile'
+import { Menu } from '../../../shared/components'
+import { PlateDiagram } from './PlateDiagram'
+
+/**
+ * Columns shared by the sets header and every set row, so they line up:
+ * set, previous (from 360px), weight, reps, RPE, check, options.
+ */
+// On phones every column but weight and reps is as slim as it can be, so the
+// two fields stay wide enough for "142.5" at the 16px that stops iOS zooming in.
+export const SET_ROW_COLUMNS =
+  'grid items-center gap-1 sm:gap-2 sm:px-2 ' +
+  'grid-cols-[1.25rem_1fr_1fr_2.5rem_2rem_1.75rem] ' +
+  'min-[360px]:grid-cols-[1.25rem_3.25rem_1fr_1fr_2.5rem_2rem_1.75rem] ' +
+  'sm:grid-cols-[2rem_6rem_1fr_1fr_3.5rem_2rem_1.75rem]'
+
+const INPUT =
+  'w-full rounded-md border border-line-strong bg-raised px-1 py-1.5 text-center font-mono text-base tabular-nums sm:py-1 sm:text-sm ' +
+  'focus:border-accent focus:outline-none ' +
+  // A done set reads as plain figures, not as greyed-out fields
+  'disabled:cursor-default disabled:border-transparent disabled:bg-transparent disabled:placeholder-transparent ' +
+  '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
 
 interface SetRowProps {
   set: WorkoutSet
   previous: PreviousSetData | undefined
+  /** a barbell lift: draw the plates for the weight under its field */
+  showPlates?: boolean
   onUpdate: (setId: string, updates: Partial<WorkoutSet>) => void
   onDelete: (setId: string) => void
 }
 
-export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
+export function SetRow({ set, previous, showPlates = false, onUpdate, onDelete }: SetRowProps) {
   const { profile } = useProfile()
   const units = profile?.unitsPreference ?? 'metric'
-
-  const [showOptions, setShowOptions] = useState(false)
 
   // Local string state for weight input — avoids kg↔lbs round-trip on every keystroke
   const [localWeight, setLocalWeight] = useState(() =>
@@ -42,19 +65,16 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
     setLocalRpe(set.rpe != null ? String(set.rpe) : '')
   }, [set.rpe])
 
-  const prevDisplay =
-    previous && previous.weight_kg != null && previous.reps != null
-      ? `${displayWeight(previous.weight_kg, units)} x ${previous.reps}`
-      : '-'
-
-  const prevClickable =
-    !!previous &&
-    previous.weight_kg != null &&
-    previous.reps != null &&
-    !set.completed
+  const hasPrevious = !!previous && previous.weight_kg != null && previous.reps != null
+  // No spaces: the column is narrow on phones
+  const prevDisplay = hasPrevious ? `${displayWeight(previous.weight_kg!, units)}×${previous.reps}` : '-'
+  const prevClickable = hasPrevious && !set.completed
 
   // Use local values so checkmark enables immediately after typing (before blur)
   const canComplete = localWeight !== '' && localReps !== ''
+
+  // Plates for the weight as typed, before it is saved
+  const load = showPlates && localWeight !== '' ? closestLoadout(parseFloat(localWeight), plateSystem(units)) : null
 
   const handlePrevTap = useCallback(() => {
     if (!previous || previous.weight_kg == null || previous.reps == null) return
@@ -62,13 +82,6 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
     setLocalReps(String(previous.reps))
     onUpdate(set.id, { weight_kg: previous.weight_kg, reps: previous.reps })
   }, [previous, units, set.id, onUpdate])
-
-  const handleWeightChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setLocalWeight(e.target.value)
-    },
-    [],
-  )
 
   const handleWeightBlur = useCallback(() => {
     if (localWeight === '') {
@@ -81,13 +94,6 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
     }
   }, [localWeight, set.id, onUpdate, units])
 
-  const handleRepsChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setLocalReps(e.target.value)
-    },
-    [],
-  )
-
   const handleRepsBlur = useCallback(() => {
     if (localReps === '') {
       onUpdate(set.id, { reps: null })
@@ -98,13 +104,6 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
       onUpdate(set.id, { reps: num })
     }
   }, [localReps, set.id, onUpdate])
-
-  const handleRpeChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setLocalRpe(e.target.value)
-    },
-    [],
-  )
 
   const handleRpeBlur = useCallback(() => {
     if (localRpe === '') {
@@ -142,141 +141,107 @@ export function SetRow({ set, previous, onUpdate, onDelete }: SetRowProps) {
     onUpdate(set.id, { completed: !set.completed })
   }, [set.id, set.completed, canComplete, localWeight, localReps, localRpe, onUpdate, units])
 
-  const setTypeLabel =
-    set.set_type !== 'normal' ? set.set_type.charAt(0).toUpperCase() : ''
+  const setLabel = set.set_type !== 'normal' ? set.set_type.charAt(0).toUpperCase() : String(set.set_number)
+  const name = `Set ${set.set_number}${set.set_type !== 'normal' ? ` (${set.set_type})` : ''}`
 
   return (
     <div
-      className={`flex items-center gap-1.5 sm:gap-2 py-1.5 px-1 sm:px-2 rounded-lg text-sm ${
+      className={`${SET_ROW_COLUMNS} rounded-lg pt-1.5 text-sm transition-colors ${showPlates ? 'pb-6' : 'pb-1.5'} ${
         set.completed ? 'bg-positive/10' : ''
       }`}
     >
-      {/* Set number */}
-      <div className="w-6 sm:w-8 text-center text-fg-3 font-medium flex-shrink-0">
-        {setTypeLabel || set.set_number}
+      <div className="text-center font-mono tabular-nums text-fg-3" title={name}>
+        {setLabel}
       </div>
 
-      {/* PREV — clickable when previous data exists and set not completed */}
+      {/* Previous: tap to copy it into this set */}
       {prevClickable ? (
         <button
           type="button"
           onClick={handlePrevTap}
-          className="hidden min-[360px]:block w-14 sm:w-24 text-center text-fg-3 text-xs flex-shrink-0 cursor-pointer hover:text-fg hover:bg-raised-2 rounded-md py-0.5 transition-colors"
+          aria-label={`${name}: use last time's ${prevDisplay}`}
+          className="hidden truncate rounded-md py-1 text-center font-mono text-xs tabular-nums text-fg-2 underline decoration-line-strong decoration-dotted underline-offset-4 transition-colors hover:bg-raised-2 hover:text-fg min-[360px]:block"
         >
           {prevDisplay}
         </button>
       ) : (
-        <div className="hidden min-[360px]:block w-14 sm:w-24 text-center text-fg-3 text-xs flex-shrink-0">
+        <div className="hidden truncate text-center font-mono text-xs tabular-nums text-fg-3 min-[360px]:block">
           {prevDisplay}
         </div>
       )}
 
-      {/* Weight input */}
-      <div className="flex-1 min-w-0">
+      <div className="relative min-w-0">
         <input
           type="number"
           inputMode="decimal"
           placeholder={weightUnit(units)}
+          aria-label={`${name} weight (${weightUnit(units)})`}
           value={localWeight}
-          onChange={handleWeightChange}
+          onChange={(e) => setLocalWeight(e.target.value)}
           onBlur={handleWeightBlur}
           disabled={set.completed}
-          className="w-full bg-raised border border-line-strong rounded-md px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
-            focus:outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed
-            [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className={INPUT}
         />
+        {/* The bar's plates, always in view on a barbell lift; the room is kept so rows stay even */}
+        {showPlates && (
+          <div className="absolute inset-x-0 top-full mt-1 flex h-4 justify-center overflow-hidden">
+            <PlateDiagram load={load} size="xs" className={set.completed ? 'opacity-60' : ''} />
+          </div>
+        )}
       </div>
 
-      {/* Reps input */}
-      <div className="flex-1 min-w-0">
+      <div>
         <input
           type="number"
           inputMode="numeric"
           placeholder="Reps"
+          aria-label={`${name} reps`}
           value={localReps}
-          onChange={handleRepsChange}
+          onChange={(e) => setLocalReps(e.target.value)}
           onBlur={handleRepsBlur}
           disabled={set.completed}
-          className="w-full bg-raised border border-line-strong rounded-md px-1 sm:px-2 py-1.5 sm:py-1 text-center text-base sm:text-sm
-            focus:outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed
-            [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className={INPUT}
         />
       </div>
 
-      {/* RPE input */}
-      <div className="w-12 sm:w-14 flex-shrink-0">
+      <div>
         <input
           type="number"
           inputMode="decimal"
           step={0.5}
           placeholder="RPE"
+          aria-label={`${name} RPE`}
           value={localRpe}
-          onChange={handleRpeChange}
+          onChange={(e) => setLocalRpe(e.target.value)}
           onBlur={handleRpeBlur}
           disabled={set.completed}
-          className="w-full bg-raised border border-line-strong rounded-md px-1 py-1.5 sm:py-1 text-center text-base sm:text-sm
-            focus:outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed
-            [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className={INPUT}
         />
       </div>
 
-      {/* Checkmark button */}
       <button
         type="button"
-        aria-label={set.completed ? 'Uncheck set' : 'Complete set'}
+        aria-label={set.completed ? `${name}: mark not done` : `${name}: mark done`}
+        aria-pressed={set.completed}
         onClick={handleToggleComplete}
         disabled={!canComplete && !set.completed}
-        className={`w-8 h-8 flex items-center justify-center rounded-md flex-shrink-0 transition-colors ${
+        className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
           set.completed
             ? 'bg-positive text-canvas'
             : canComplete
-              ? 'bg-raised text-fg-2 hover:bg-raised-2'
-              : 'bg-raised text-fg-3 cursor-not-allowed'
+              ? 'bg-raised-2 text-fg hover:bg-line-strong'
+              : 'cursor-not-allowed bg-raised text-fg-3'
         }`}
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-4 w-4"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-        >
-          <path
-            fillRule="evenodd"
-            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-            clipRule="evenodd"
-          />
-        </svg>
+        <Check className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
       </button>
 
-      {/* Options (delete) */}
-      <div className="relative flex-shrink-0">
-        <button
-          type="button"
-          aria-label="Set options"
-          onClick={() => setShowOptions(!showOptions)}
-          className="text-fg-3 hover:text-fg p-1.5 -m-1"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-          </svg>
-        </button>
-        {showOptions && (
-          <>
-            <div className="fixed inset-0 z-10" onClick={() => setShowOptions(false)} />
-            <div className="absolute right-0 top-6 z-20 bg-raised border border-line-strong rounded-lg shadow-overlay py-1 min-w-[120px]">
-              <button
-                type="button"
-                className="w-full text-left px-3 py-1.5 text-sm text-negative hover:bg-raised-2"
-                onClick={() => {
-                  onDelete(set.id)
-                  setShowOptions(false)
-                }}
-              >
-                Delete Set
-              </button>
-            </div>
-          </>
-        )}
+      <div>
+        <Menu
+          label={`Options for ${name.toLowerCase()}`}
+          items={[{ label: 'Delete set', icon: Trash2, destructive: true, onSelect: () => onDelete(set.id) }]}
+          triggerClassName="p-1.5 text-fg-3 hover:text-fg"
+        />
       </div>
     </div>
   )

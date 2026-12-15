@@ -35,7 +35,10 @@ export default {
         },
         // Meaning only
         positive: rgb('positive'),
-        negative: rgb('negative'),
+        negative: {
+          DEFAULT: rgb('negative'),
+          strong: rgb('negative-strong'),
+        },
         warning: rgb('warning'),
         // Competition-plate colours, for charts and categories only (not chrome)
         plate: {
