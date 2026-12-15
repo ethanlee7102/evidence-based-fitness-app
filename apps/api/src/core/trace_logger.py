@@ -4,7 +4,6 @@ Logs each RAG query to the rag_traces table for observability and debugging.
 Never blocks the response — errors are caught and logged internally.
 """
 
-import asyncio
 import logging
 from typing import Optional
 

@@ -30,8 +30,8 @@ from src.service.chat_service import ChatService
 from src.service.chat_usage import ChatUsage, charge_chat, get_chat_usage, refund_chat
 from src.utils.auth import get_current_token, get_current_user
 from src.utils.config import config
-from src.utils.tasks import keep_task
 from src.utils.ratelimit import chat_rate_ok, record_chat
+from src.utils.tasks import keep_task
 
 logger = logging.getLogger(__name__)
 
