@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Optional
 
 from src.db import get_user_supabase
-from src.schema.profile import OnboardingRequest
+from src.schema.profile import OnboardingRequest, ProfileUpdateRequest
 
 
 class DBService:
@@ -55,5 +55,17 @@ class DBService:
         if response.data and len(response.data) > 0:
             return response.data[0]
         return None
+
+    def update_profile(
+        self, user_id: str, data: ProfileUpdateRequest
+    ) -> Optional[dict[str, Any]]:
+        """Change settings on the user's profile. None if there is no profile."""
+        response = (
+            self.supabase.table("profiles")
+            .update(data.model_dump())
+            .eq("id", user_id)
+            .execute()
+        )
+        return response.data[0] if response.data else None
 
     # New workout methods will go here

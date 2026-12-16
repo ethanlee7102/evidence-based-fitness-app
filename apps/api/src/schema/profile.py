@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Gender = Literal["male", "female", "other", "prefer_not_to_say"]
 ExperienceLevel = Literal["beginner", "intermediate", "advanced"]
@@ -24,6 +24,15 @@ class OnboardingRequest(BaseModel):
     workout_days_per_week: int = Field(..., ge=1, le=7)
     preferred_days: Optional[list[DayOfWeek]] = None
     injuries_limitations: Optional[str] = Field(None, max_length=1000)
+
+
+class ProfileUpdateRequest(BaseModel):
+    """Request body for changing settings after onboarding. Only the units for now:
+    unknown fields are rejected rather than silently ignored."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    units_preference: UnitsPreference
 
 
 class ProfileResponse(BaseModel):
