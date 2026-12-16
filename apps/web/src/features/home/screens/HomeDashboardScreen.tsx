@@ -5,7 +5,7 @@ import { useProfile } from '../../onboarding/hooks'
 import { PlateDiagram } from '../../workouts/components/PlateDiagram'
 import { WorkoutDetailModal } from '../../workouts/components/WorkoutDetailModal'
 import { displayWeight, formatVolume, weightUnit } from '../../workouts/utils/unitConversion'
-import { describePlates, describeRounding, loadout } from '../../workouts/utils/plates'
+import { describeLoadLine, loadout } from '../../workouts/utils/plates'
 import { WeeklyVolumeChart } from '../components/WeeklyVolumeChart'
 import { useLatestTopSet, useRecentTraining } from '../hooks'
 import type { TopSet } from '../hooks'
@@ -184,10 +184,7 @@ function TopSetCard({ topSet, units }: { topSet: TopSet; units: Units }) {
       {load && (
         <div className="mt-auto pt-6">
           <PlateDiagram load={load} size="lg" />
-          <p className="mt-2 font-mono text-xs tabular-nums text-fg-3">{describePlates(load)}</p>
-          {!load.exact && (
-            <p className="font-mono text-xs tabular-nums text-fg-3">{describeRounding(load)}</p>
-          )}
+          <p className="mt-2 font-mono text-xs tabular-nums text-fg-3">{describeLoadLine(load)}</p>
         </div>
       )}
     </section>

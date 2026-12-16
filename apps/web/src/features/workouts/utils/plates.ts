@@ -153,11 +153,27 @@ export function loadout(totalKg: number, units: 'metric' | 'imperial'): Loadout 
 
 const fmt = (n: number) => String(Math.round(n * 100) / 100)
 
-/** "25 + 20 kg a side on a 20 kg bar", or "Empty 20 kg bar" */
+/** "25 + 20 kg per side on a 20 kg bar", or "Empty 20 kg bar" */
 export function describePlates(load: Loadout): string {
   const { system, plates } = load
   if (plates.length === 0) return `Empty ${system.bar} ${system.unit} bar`
-  return `${plates.map(fmt).join(' + ')} ${system.unit} a side on a ${system.bar} ${system.unit} bar`
+  return `${plates.map(fmt).join(' + ')} ${system.unit} per side on a ${system.bar} ${system.unit} bar`
+}
+
+/** "25 + 20 per side": the short form under a set's weight field. "Empty bar" with no plates. */
+export function describePlatesShort(load: Loadout): string {
+  if (load.plates.length === 0) return 'Empty bar'
+  return `${load.plates.map(fmt).join(' + ')} per side`
+}
+
+/**
+ * One line beside a featured diagram: "25 + 20 kg per side", plus "· loads 110" when the
+ * weight had to be rounded to something the plates can make. The bar is in the drawing.
+ */
+export function describeLoadLine(load: Loadout): string {
+  const { system, plates } = load
+  const base = plates.length === 0 ? 'Empty bar' : `${plates.map(fmt).join(' + ')} ${system.unit} per side`
+  return load.exact ? base : `${base} · loads ${fmt(load.total)}`
 }
 
 /** null when exact; else "Closest: 225 lb (2 lb under)" */

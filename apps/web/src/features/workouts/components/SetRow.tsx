@@ -2,7 +2,7 @@ import { useCallback, useState, useEffect } from 'react'
 import { Check, Trash2 } from 'lucide-react'
 import type { PreviousSetData, WorkoutSet } from '../types'
 import { displayWeight, inputToKg, weightUnit } from '../utils/unitConversion'
-import { closestLoadout, plateSystem } from '../utils/plates'
+import { closestLoadout, describePlatesShort, plateSystem } from '../utils/plates'
 import { useProfile } from '../../onboarding/hooks/useProfile'
 import { Menu } from '../../../shared/components'
 import { PlateDiagram } from './PlateDiagram'
@@ -146,7 +146,7 @@ export function SetRow({ set, previous, showPlates = false, onUpdate, onDelete }
 
   return (
     <div
-      className={`${SET_ROW_COLUMNS} rounded-lg pt-1.5 text-sm transition-colors ${showPlates ? 'pb-6' : 'pb-1.5'} ${
+      className={`${SET_ROW_COLUMNS} rounded-lg py-1.5 text-sm transition-colors ${
         set.completed ? 'bg-positive/10' : ''
       }`}
     >
@@ -170,7 +170,7 @@ export function SetRow({ set, previous, showPlates = false, onUpdate, onDelete }
         </div>
       )}
 
-      <div className="relative min-w-0">
+      <div className="min-w-0">
         <input
           type="number"
           inputMode="decimal"
@@ -182,12 +182,6 @@ export function SetRow({ set, previous, showPlates = false, onUpdate, onDelete }
           disabled={set.completed}
           className={INPUT}
         />
-        {/* The bar's plates, always in view on a barbell lift; the room is kept so rows stay even */}
-        {showPlates && (
-          <div className="absolute inset-x-0 top-full mt-1 flex h-4 justify-center overflow-hidden">
-            <PlateDiagram load={load} size="xs" className={set.completed ? 'opacity-60' : ''} />
-          </div>
-        )}
       </div>
 
       <div>
@@ -243,6 +237,25 @@ export function SetRow({ set, previous, showPlates = false, onUpdate, onDelete }
           triggerClassName="p-1.5 text-fg-3 hover:text-fg"
         />
       </div>
+
+      {/* A barbell lift's plates, always in view: a second line under weight, reps, RPE and ✓.
+          Kept even when empty, so every barbell row has the same height. */}
+      {showPlates && (
+        <div
+          className={`col-start-2 col-end-6 flex h-4 min-w-0 items-center gap-2 min-[360px]:col-start-3 min-[360px]:col-end-7 ${
+            set.completed ? 'opacity-60' : ''
+          }`}
+        >
+          <PlateDiagram load={load} size="xs" className="shrink-0" />
+          {load && (
+            // The diagram already names the plates for screen readers
+            <span aria-hidden="true" className="truncate font-mono text-[11px] tabular-nums text-fg-3">
+              {describePlatesShort(load)}
+              {!load.exact && ` → ${load.total}`}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   )
 }

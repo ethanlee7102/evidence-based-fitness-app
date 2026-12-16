@@ -6,7 +6,7 @@ import { Loading, ModalDialog, Stat, StatPanel } from '../../../shared/component
 import { workoutDetailQuery } from '../queries'
 import type { Workout, WorkoutExercise } from '../types'
 import { formatDuration, formatVolume, displayWeight, weightUnit } from '../utils/unitConversion'
-import { describePlates, describeRounding, loadout } from '../utils/plates'
+import { describeLoadLine, loadout } from '../utils/plates'
 import { topSetOf } from '../utils/topSet'
 import { useProfile } from '../../onboarding/hooks/useProfile'
 import { SaveAsRoutineModal } from './SaveAsRoutineModal'
@@ -178,7 +178,6 @@ function ExerciseSets({ we, units }: { we: WorkoutExercise; units: Units }) {
   // The signature detail: a barbell lift's top set, with its plates
   const top = we.exercise.equipment === 'barbell' ? topSetOf(we.sets) : null
   const load = top ? loadout(top.weight_kg!, units) : null
-  const rounding = load ? describeRounding(load) : null
 
   return (
     <section className="rounded-xl border border-line bg-surface">
@@ -200,10 +199,7 @@ function ExerciseSets({ we, units }: { we: WorkoutExercise; units: Units }) {
         )}
       </div>
       {load && (
-        <p className="px-4 font-mono text-xs tabular-nums text-fg-3">
-          {describePlates(load)}
-          {rounding && ` · ${rounding}`}
-        </p>
+        <p className="px-4 font-mono text-xs tabular-nums text-fg-3">{describeLoadLine(load)}</p>
       )}
 
       <table className="mt-2 w-full table-fixed text-sm">
