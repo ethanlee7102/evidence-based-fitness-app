@@ -40,7 +40,7 @@ def docs_urls(enabled: bool) -> dict:
 
 
 app = FastAPI(
-    title="Flame Fitness API",
+    title="Load Theory API",
     description="AI-powered workout logging with RAG chatbot",
     version="0.1.0",
     lifespan=lifespan,
@@ -63,4 +63,4 @@ app.include_router(api_router)
 
 @app.get("/")
 async def root():
-    return {"message": "Flame Fitness API", "version": "0.1.0"}
+    return {"message": "Load Theory API", "version": "0.1.0"}
