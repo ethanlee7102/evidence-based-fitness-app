@@ -40,25 +40,33 @@ export function RestTimerBar({
   const mins = Math.floor(remaining / 60)
   const secs = remaining % 60
   const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-  const isAlmostDone = remaining > 0 && remaining <= 3
+  const left = durationSeconds > 0 ? remaining / durationSeconds : 0
 
   return (
-    <div
-      className={`fixed bottom-0 left-0 right-0 z-[55] bg-raised border-t border-line px-4 py-3 flex items-center justify-between ${
-        isAlmostDone ? 'animate-pulse' : ''
-      }`}
-    >
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-fg-2 truncate">Rest &mdash; {exerciseName}</p>
-        <p className="text-2xl font-mono font-medium">{display}</p>
+    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-raised">
+      {/* Rest left, shrinking once a second */}
+      <div className="h-0.5 bg-line" aria-hidden="true">
+        <div
+          className="h-full origin-left bg-accent transition-transform duration-1000 ease-linear"
+          style={{ transform: `scaleX(${left})` }}
+        />
       </div>
-      <button
-        type="button"
-        onClick={onSkip}
-        className="px-4 py-2 text-sm font-medium text-fg-2 hover:text-fg bg-raised hover:bg-raised-2 rounded-lg transition-colors"
-      >
-        Skip
-      </button>
+      <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs text-fg-2">Rest · {exerciseName}</p>
+          <p className="font-mono text-2xl tabular-nums" role="timer">
+            <span className="sr-only">Rest left </span>
+            {display}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onSkip}
+          className="rounded-lg bg-raised-2 px-4 py-2 text-sm font-medium text-fg-2 transition-colors hover:bg-line-strong hover:text-fg"
+        >
+          Skip
+        </button>
+      </div>
     </div>
   )
 }

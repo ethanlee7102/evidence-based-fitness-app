@@ -26,7 +26,8 @@ export function WorkoutTimer({ initialElapsed = 0, elapsedRef }: WorkoutTimerPro
   }, [elapsedRef])
 
   return (
-    <span className="text-lg font-mono tabular-nums text-fg-2">
+    <span className="font-mono text-lg tabular-nums text-fg-2" role="timer">
+      <span className="sr-only">Workout time </span>
       {formatDuration(elapsed)}
     </span>
   )

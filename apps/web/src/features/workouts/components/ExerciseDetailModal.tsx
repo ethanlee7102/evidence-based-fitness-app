@@ -1,6 +1,10 @@
+import { useId } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { useQueryScope } from '../../../shared/query'
+import { Loading, ModalDialog } from '../../../shared/components'
+import { useProfile } from '../../onboarding/hooks/useProfile'
+import { displayWeight, weightUnit } from '../utils/unitConversion'
 import { exerciseDetailQuery, exerciseStatsQuery } from '../queries'
 import {
   ResponsiveContainer,
@@ -36,6 +40,12 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
   const stats = statsQuery.data ?? null
   // Shown once both have arrived, as before; a failure falls through to the empty states
   const isLoading = exerciseQuery.isPending || statsQuery.isPending
+  const { profile } = useProfile()
+  const units = profile?.unitsPreference ?? 'metric'
+  const unit = weightUnit(units)
+  const titleId = useId()
+  // Stats come in kg; show them in the lifter's units (volume is weight x reps, so it converts the same way)
+  const volumeHistory = stats?.volume_history.map((p) => ({ ...p, volume: displayWeight(p.volume, units) })) ?? []
 
   // Group muscles by activation level
   const muscleGroups = exercise
@@ -52,48 +62,47 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
     ? [
         { label: 'Equipment', value: exercise.equipment },
         { label: 'Movement', value: exercise.movement_pattern },
-        { label: 'Body Region', value: exercise.body_region },
-        { label: 'Force Type', value: exercise.force_type },
+        { label: 'Body region', value: exercise.body_region },
+        { label: 'Force type', value: exercise.force_type },
         { label: 'Laterality', value: exercise.laterality },
         { label: 'Type', value: exercise.is_compound ? 'Compound' : 'Isolation' },
       ].filter((item) => item.value != null)
     : []
 
   return (
-    <div className="fixed inset-0 z-[60] bg-canvas/95 flex justify-center">
-      <div className="flex flex-col w-full max-w-2xl">
+    <ModalDialog labelledBy={titleId} onClose={onClose} variant="fullscreen">
+      <div className="mx-auto flex h-full w-full max-w-2xl flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-line">
+        <div className="flex items-center justify-between gap-4 border-b border-line p-4">
           <button
             type="button"
             onClick={onClose}
-            className="text-fg-2 hover:text-fg p-1"
+            aria-label="Close"
+            className="-m-2 rounded-md p-2 text-fg-2 transition-colors hover:text-fg"
           >
-            <X className="w-6 h-6" />
+            <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
-          <h2 className="text-lg font-semibold truncate px-4">
-            {exercise?.name || 'Loading...'}
+          <h2 id={titleId} className="truncate text-lg font-medium">
+            {exercise?.name || (isLoading ? 'Loading…' : 'Exercise')}
           </h2>
-          <div className="w-8" />
+          <div className="w-5" />
         </div>
 
         {/* Content */}
         {isLoading ? (
-          <div className="flex items-center justify-center flex-1">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
-          </div>
+          <Loading className="flex-1" />
         ) : exercise ? (
-          <div className="flex-1 overflow-y-auto p-4 space-y-6 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-raised-2 [&::-webkit-scrollbar-thumb]:rounded-full">
+          <div className="flex-1 space-y-6 overflow-y-auto p-4">
             {/* Metadata grid */}
             {metadataItems.length > 0 && (
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {metadataItems.map((item) => (
                   <div
                     key={item.label}
                     className="bg-surface border border-line rounded-lg p-3"
                   >
                     <p className="text-xs text-fg-3 mb-0.5">{item.label}</p>
-                    <p className="text-sm font-medium capitalize">{item.value}</p>
+                    <p className="text-sm capitalize">{item.value}</p>
                   </div>
                 ))}
               </div>
@@ -102,7 +111,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
             {/* Muscles worked */}
             {muscleGroups.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-fg-2 mb-3">Muscles Worked</h3>
+                <h3 className="text-sm font-medium text-fg-2 mb-3">Muscles worked</h3>
                 <div className="space-y-3">
                   {muscleGroups.map((group) => (
                     <div key={group.level}>
@@ -130,7 +139,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
 
             {/* Instructions */}
             <div>
-              <h3 className="text-sm font-semibold text-fg-2 mb-3">Instructions</h3>
+              <h3 className="text-sm font-medium text-fg-2 mb-3">Instructions</h3>
               {exercise.instructions.length > 0 ? (
                 <div className="space-y-2.5">
                   {exercise.instructions.map((step, i) => (
@@ -143,31 +152,31 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-fg-3">No instructions available.</p>
+                <p className="text-sm text-fg-3">No instructions for this exercise yet</p>
               )}
             </div>
 
             {/* Your Stats */}
             <div>
-              <h3 className="text-sm font-semibold text-fg-2 mb-3">Your Stats</h3>
+              <h3 className="text-sm font-medium text-fg-2 mb-3">Your stats</h3>
 
               {stats && stats.recent_sets.length > 0 ? (
                 <div className="space-y-4">
                   {/* Recent sets table */}
                   <div>
-                    <p className="text-xs text-fg-3 mb-2">Recent Sets</p>
+                    <p className="text-xs text-fg-3 mb-2">Recent sets</p>
                     <div className="bg-surface border border-line rounded-lg overflow-hidden">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b border-line text-xs text-fg-3">
-                            <th className="text-left py-2 px-3 font-medium">Date</th>
-                            <th className="text-right py-2 px-3 font-medium">Weight</th>
-                            <th className="text-right py-2 px-3 font-medium">Reps</th>
-                            <th className="text-right py-2 px-3 font-medium">RPE</th>
-                            <th className="text-right py-2 px-3 font-medium">Volume</th>
+                            <th scope="col" className="text-left py-2 px-3 font-normal">Date</th>
+                            <th scope="col" className="text-right py-2 px-3 font-normal">Weight</th>
+                            <th scope="col" className="text-right py-2 px-3 font-normal">Reps</th>
+                            <th scope="col" className="text-right py-2 px-3 font-normal">RPE</th>
+                            <th scope="col" className="text-right py-2 px-3 font-normal">Volume</th>
                           </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="font-mono tabular-nums">
                           {stats.recent_sets.map((set, i) => (
                             <tr
                               key={i}
@@ -175,7 +184,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                             >
                               <td className="py-2 px-3 text-fg-2">{set.date}</td>
                               <td className="py-2 px-3 text-right text-fg-2">
-                                {set.weight_kg != null ? `${set.weight_kg} kg` : '-'}
+                                {set.weight_kg != null ? `${displayWeight(set.weight_kg, units)} ${unit}` : '-'}
                               </td>
                               <td className="py-2 px-3 text-right text-fg-2">
                                 {set.reps ?? '-'}
@@ -184,7 +193,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                                 {set.rpe ?? '-'}
                               </td>
                               <td className="py-2 px-3 text-right text-fg-2">
-                                {set.volume > 0 ? `${set.volume}` : '-'}
+                                {set.volume > 0 ? displayWeight(set.volume, units).toLocaleString('en-US') : '-'}
                               </td>
                             </tr>
                           ))}
@@ -194,12 +203,12 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                   </div>
 
                   {/* Volume chart */}
-                  {stats.volume_history.length > 1 && (
+                  {volumeHistory.length > 1 && (
                     <div>
                       <p className="text-xs text-fg-3 mb-2">Volume over time</p>
                       <div className="bg-surface border border-line rounded-lg p-3">
                         <ResponsiveContainer width="100%" height={200}>
-                          <LineChart data={stats.volume_history}>
+                          <LineChart data={volumeHistory}>
                             <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
                             <XAxis
                               dataKey="date"
@@ -221,7 +230,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
                                 fontSize: '0.75rem',
                               }}
                               labelStyle={{ color: chartTheme.label }}
-                              formatter={(value) => [`${value} kg`, 'Volume']}
+                              formatter={(value) => [`${Number(value).toLocaleString('en-US')} ${unit}`, 'Volume']}
                             />
                             <Line
                               type="monotone"
@@ -240,7 +249,7 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
               ) : (
                 <div className="bg-surface border border-dashed border-line rounded-xl p-6 text-center">
                   <p className="text-sm text-fg-3">
-                    No stats yet. Start logging this exercise to see your progress.
+                    No stats yet. Log this exercise and your sets and volume show up here.
                   </p>
                 </div>
               )}
@@ -248,10 +257,10 @@ export function ExerciseDetailModal({ exerciseId, onClose }: ExerciseDetailModal
           </div>
         ) : (
           <div className="flex items-center justify-center flex-1">
-            <p className="text-fg-3">Exercise not found.</p>
+            <p role="alert" className="text-fg-3">Exercise not found</p>
           </div>
         )}
       </div>
-    </div>
+    </ModalDialog>
   )
 }

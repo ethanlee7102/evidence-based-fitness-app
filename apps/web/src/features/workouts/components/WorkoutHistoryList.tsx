@@ -4,6 +4,8 @@ import { Button } from '../../../shared/components/Button'
 
 interface WorkoutHistoryListProps {
   workouts: WorkoutSummary[]
+  /** a heading above the list; leave out when the page title already names it */
+  title?: string
   isLoadingMore: boolean
   hasMore: boolean
   onLoadMore: () => void
@@ -14,6 +16,7 @@ interface WorkoutHistoryListProps {
 
 export function WorkoutHistoryList({
   workouts,
+  title,
   isLoadingMore,
   hasMore,
   onLoadMore,
@@ -26,29 +29,22 @@ export function WorkoutHistoryList({
   }
 
   return (
-    <div className="space-y-3">
-      <h2 className="text-lg font-semibold text-fg-2">Workout History</h2>
-      {workouts.map((workout) => (
-        <WorkoutHistoryCard
-          key={workout.id}
-          workout={workout}
-          onView={onView}
-          onResume={onResume}
-          onDelete={onDelete}
-        />
-      ))}
+    <section>
+      {title && <h2 className="mb-3 text-base font-medium text-fg-2">{title}</h2>}
+      <ul className="space-y-3">
+        {workouts.map((workout) => (
+          <li key={workout.id}>
+            <WorkoutHistoryCard workout={workout} onView={onView} onResume={onResume} onDelete={onDelete} />
+          </li>
+        ))}
+      </ul>
       {hasMore && (
-        <div className="text-center pt-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onLoadMore}
-            disabled={isLoadingMore}
-          >
-            {isLoadingMore ? 'Loading...' : 'Load More'}
+        <div className="pt-4 text-center">
+          <Button variant="secondary" size="sm" onClick={onLoadMore} disabled={isLoadingMore}>
+            {isLoadingMore ? 'Loading…' : 'Load more'}
           </Button>
         </div>
       )}
-    </div>
+    </section>
   )
 }

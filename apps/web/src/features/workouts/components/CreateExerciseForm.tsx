@@ -1,11 +1,12 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useId } from 'react'
+import { X } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { currentToken, qk, useQueryScope } from '../../../shared/query'
 import { createExercise, getMuscleGroups } from '../services/workoutService'
 import type { Exercise, MuscleGroup, Equipment } from '../types'
 import { EQUIPMENT_OPTIONS } from '../types'
-import { Button } from '../../../shared/components/Button'
+import { Button, ModalDialog } from '../../../shared/components'
 
 const NO_MUSCLES: MuscleGroup[] = []
 
@@ -79,127 +80,134 @@ export function CreateExerciseForm({ onCreated, onClose }: CreateExerciseFormPro
     {} as Record<string, MuscleGroup[]>,
   )
 
+  const titleId = useId()
+  const chip = (on: boolean) =>
+    `rounded-lg border text-sm transition-colors ${
+      on ? 'border-accent/60 bg-accent/15 text-fg' : 'border-transparent bg-raised text-fg-2 hover:bg-raised-2'
+    }`
+
   return (
-    <div className="fixed inset-0 z-[65] bg-canvas/95 flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-line">
-        <h2 className="text-lg font-semibold">Create Exercise</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-fg-2 hover:text-fg p-1"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-          </svg>
-        </button>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {error && (
-          <div className="bg-negative/10 border border-negative/40 rounded-lg p-3 text-sm text-negative">
-            {error}
-          </div>
-        )}
-
-        {/* Name */}
-        <div>
-          <label className="text-sm text-fg-2 mb-1 block">
-            Exercise Name *
-          </label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Reverse Grip Pulldown"
-            className="w-full bg-raised border border-line rounded-lg px-4 py-2.5 text-sm
-              placeholder-fg-3 focus:outline-none focus:border-accent"
-          />
-        </div>
-
-        {/* Equipment */}
-        <div>
-          <label className="text-sm text-fg-2 mb-1 block">Equipment</label>
-          <select
-            value={equipment}
-            onChange={(e) => setEquipment(e.target.value as Equipment | '')}
-            className="w-full bg-raised border border-line rounded-lg px-3 py-2 text-sm text-fg-2"
+    <ModalDialog labelledBy={titleId} onClose={onClose} variant="fullscreen" dismissible={!isSubmitting}>
+      <form
+        className="mx-auto flex h-full w-full max-w-2xl flex-col"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void handleSubmit()
+        }}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-line p-4">
+          <h2 id={titleId} className="text-lg font-medium">
+            Create exercise
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            aria-label="Close"
+            className="-m-2 rounded-md p-2 text-fg-2 transition-colors hover:text-fg"
           >
-            <option value="">Select equipment</option>
-            {EQUIPMENT_OPTIONS.map((eq) => (
-              <option key={eq} value={eq}>
-                {eq.charAt(0).toUpperCase() + eq.slice(1)}
-              </option>
-            ))}
-          </select>
+            <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Body region */}
-        <div>
-          <label className="text-sm text-fg-2 mb-1 block">
-            Body Region
-          </label>
-          <div className="flex gap-2">
-            {(['upper', 'lower', 'full'] as const).map((region) => (
-              <button
-                key={region}
-                type="button"
-                onClick={() => setBodyRegion(bodyRegion === region ? '' : region)}
-                className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  bodyRegion === region
-                    ? 'bg-accent text-white'
-                    : 'bg-raised text-fg-2 hover:bg-raised-2'
-                }`}
-              >
-                {region.charAt(0).toUpperCase() + region.slice(1)}
-              </button>
-            ))}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {error && (
+            <p role="alert" className="rounded-lg border border-negative/40 bg-negative/10 p-3 text-sm text-negative">
+              {error}
+            </p>
+          )}
+
+          {/* Name */}
+          <div>
+            <label htmlFor={`${titleId}-name`} className="text-sm text-fg-2 mb-1 block">
+              Name
+            </label>
+            <input
+              id={`${titleId}-name`}
+              required
+              data-autofocus
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Reverse-grip pulldown"
+              className="w-full rounded-lg border border-line bg-raised px-4 py-2.5 text-base placeholder-fg-3 focus:border-accent focus:outline-none sm:text-sm"
+            />
           </div>
-        </div>
 
-        {/* Muscle groups */}
-        <div>
-          <label className="text-sm text-fg-2 mb-2 block">
-            Target Muscles (optional)
-          </label>
-          <div className="space-y-3">
-            {Object.entries(musclesByCategory).map(([category, muscles]) => (
-              <div key={category}>
-                <p className="text-xs text-fg-3 font-medium mb-1">
-                  {category}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {muscles.map((mg) => (
-                    <button
-                      key={mg.id}
-                      type="button"
-                      onClick={() => toggleMuscle(mg.id)}
-                      className={`px-2.5 py-1 rounded-full text-xs transition-colors ${
-                        selectedMuscles.has(mg.id)
-                          ? 'bg-accent text-white'
-                          : 'bg-raised text-fg-2 hover:bg-raised-2'
-                      }`}
-                    >
-                      {mg.name}
-                    </button>
-                  ))}
+          {/* Equipment */}
+          <div>
+            <label htmlFor={`${titleId}-equipment`} className="text-sm text-fg-2 mb-1 block">
+              Equipment
+            </label>
+            <select
+              id={`${titleId}-equipment`}
+              value={equipment}
+              onChange={(e) => setEquipment(e.target.value as Equipment | '')}
+              className="w-full rounded-lg border border-line bg-raised px-3 py-2 text-base text-fg-2 sm:text-sm"
+            >
+              <option value="">Choose equipment</option>
+              {EQUIPMENT_OPTIONS.map((eq) => (
+                <option key={eq} value={eq}>
+                  {eq.charAt(0).toUpperCase() + eq.slice(1)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Body region */}
+          <fieldset>
+            <legend className="text-sm text-fg-2 mb-1">Body region</legend>
+            <div className="flex gap-2">
+              {(['upper', 'lower', 'full'] as const).map((region) => (
+                <button
+                  key={region}
+                  type="button"
+                  onClick={() => setBodyRegion(bodyRegion === region ? '' : region)}
+                  aria-pressed={bodyRegion === region}
+                  className={`flex-1 py-2 ${chip(bodyRegion === region)}`}
+                >
+                  {region.charAt(0).toUpperCase() + region.slice(1)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          {/* Muscle groups */}
+          <fieldset>
+            <legend className="text-sm text-fg-2 mb-2">Target muscles (optional)</legend>
+            <div className="space-y-3">
+              {Object.entries(musclesByCategory).map(([category, muscles]) => (
+                <div key={category}>
+                  <p className="text-xs text-fg-3 font-medium mb-1">
+                    {category}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {muscles.map((mg) => (
+                      <button
+                        key={mg.id}
+                        type="button"
+                        onClick={() => toggleMuscle(mg.id)}
+                        aria-pressed={selectedMuscles.has(mg.id)}
+                        className={`px-2.5 py-1 text-xs ${chip(selectedMuscles.has(mg.id))}`}
+                      >
+                        {mg.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </fieldset>
         </div>
-      </div>
 
-      {/* Submit */}
-      <div className="p-4 border-t border-line">
-        <Button
-          className="w-full"
-          onClick={handleSubmit}
-          disabled={!name.trim() || isSubmitting}
-        >
-          {isSubmitting ? 'Creating...' : 'Create Exercise'}
-        </Button>
-      </div>
-    </div>
+        {/* Submit */}
+        <div className="p-4 border-t border-line">
+          <Button type="submit" className="w-full" disabled={!name.trim() || isSubmitting}>
+            {isSubmitting ? 'Creating…' : 'Create exercise'}
+          </Button>
+        </div>
+      </form>
+    </ModalDialog>
   )
 }

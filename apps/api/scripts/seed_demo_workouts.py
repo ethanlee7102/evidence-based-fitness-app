@@ -14,10 +14,15 @@ Design notes:
   at 100 kg for three weeks then breaks through to 112.5, and week 6 is a deload
   (a visible dip in volume). Uses the service-role admin client (bypasses RLS).
 
+- The same split is also written as four template routines (is_demo = true), which
+  migration 034 copies to every guest at sign-up. Idempotent the same way.
+
 Run:  cd apps/api && source venv/bin/activate && python -m scripts.seed_demo_workouts
-Requires migration 017 (is_demo column) to be applied first.
+      (add --routines-only to rewrite just the template routines, not the history)
+Requires migrations 017 (is_demo on workouts) and 034 (is_demo on routines).
 """
 
+import argparse
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -66,6 +71,15 @@ LOWER_B = [
 
 # (weekday, template) - a 4-day upper/lower split (Mon/Tue/Thu/Fri).
 SPLIT = [(0, UPPER_A), (1, LOWER_A), (3, UPPER_B), (4, LOWER_B)]
+
+# The same split as routines, in the order guests see them.
+ROUTINES = [("Upper A", UPPER_A), ("Lower A", LOWER_A), ("Upper B", UPPER_B), ("Lower B", LOWER_B)]
+# Rest between sets in the routines: longer on the heavy compound lifts.
+HEAVY = {
+    "Barbell Bench Press", "Barbell Back Squat", "Deadlift", "Front Squat",
+    "Incline Barbell Bench Press", "Barbell Row", "Overhead Press", "Romanian Deadlift",
+}
+REST_HEAVY, REST_ACCESSORY = 180, 90
 
 
 def _round25(w: float) -> float:
@@ -121,7 +135,64 @@ def exercise_map(admin) -> dict[str, str]:
     return {r["name"]: r["id"] for r in rows}
 
 
+def seed_routines(admin, demo_id: str, ex_ids: dict[str, str]) -> None:
+    """Rewrite the template routines guests get a copy of (migration 034)."""
+    # Idempotent reset: cascades to routine exercises and sets.
+    admin.table("routines").delete().eq("user_id", demo_id).eq("is_demo", True).execute()
+
+    # created_at a second apart so the copies keep this order (034 sorts by it)
+    base = datetime.now(timezone.utc)
+    for i, (name, template) in enumerate(ROUTINES):
+        routine = (
+            admin.table("routines")
+            .insert(
+                {
+                    "user_id": demo_id,
+                    "name": name,
+                    "is_demo": True,
+                    "created_at": (base + timedelta(seconds=i)).isoformat(),
+                }
+            )
+            .execute()
+            .data[0]
+        )
+        for sort_order, (ex_name, sets, _base, _inc, reps) in enumerate(template):
+            re_row = (
+                admin.table("routine_exercises")
+                .insert(
+                    {
+                        "routine_id": routine["id"],
+                        "exercise_id": ex_ids[ex_name],
+                        "sort_order": sort_order,
+                        "rest_timer_seconds": REST_HEAVY if ex_name in HEAVY else REST_ACCESSORY,
+                    }
+                )
+                .execute()
+                .data[0]
+            )
+            admin.table("routine_sets").insert(
+                [
+                    {
+                        "routine_exercise_id": re_row["id"],
+                        "set_number": n + 1,
+                        "target_reps": reps,
+                        "set_type": "normal",
+                    }
+                    for n in range(sets)
+                ]
+            ).execute()
+    print(f"Seeded {len(ROUTINES)} demo routines.")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument(
+        "--routines-only",
+        action="store_true",
+        help="rewrite only the template routines, leaving the demo history as it is",
+    )
+    args = parser.parse_args()
+
     admin = get_admin_supabase()
     demo_id = get_or_create_demo_user(admin)
     ex_ids = exercise_map(admin)
@@ -135,6 +206,10 @@ def main() -> None:
     }
     if missing:
         raise SystemExit(f"Exercises not found in global library: {sorted(missing)}")
+
+    seed_routines(admin, demo_id, ex_ids)
+    if args.routines_only:
+        return
 
     # Idempotent reset: drop prior demo workouts (cascades to exercises + sets).
     admin.table("workouts").delete().eq("user_id", demo_id).eq("is_demo", True).execute()

@@ -5,11 +5,12 @@ import { useProfile } from '../../onboarding/hooks'
 import { PlateDiagram } from '../../workouts/components/PlateDiagram'
 import { WorkoutDetailModal } from '../../workouts/components/WorkoutDetailModal'
 import { displayWeight, formatVolume, weightUnit } from '../../workouts/utils/unitConversion'
-import { loadout } from '../../workouts/utils/plates'
+import { describeLoadLine, loadout } from '../../workouts/utils/plates'
 import { WeeklyVolumeChart } from '../components/WeeklyVolumeChart'
 import { useLatestTopSet, useRecentTraining } from '../hooks'
 import type { TopSet } from '../hooks'
 import { plural, relativeDay, weeklyTotals, WEEKS_SHOWN } from '../utils/weeks'
+import { Stat, StatPanel } from '../../../shared/components'
 
 type Units = 'metric' | 'imperial'
 
@@ -54,8 +55,7 @@ export function HomeDashboardScreen() {
       )}
 
       {/* Compact stats: one panel, four figures */}
-      {/* gap-px over a line-coloured backing draws the hairlines between cells */}
-      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-xl border border-line bg-line">
+      <StatPanel>
         <Stat
           label="Sessions this week"
           value={isLoading ? null : String(thisWeek.sessions)}
@@ -77,7 +77,7 @@ export function HomeDashboardScreen() {
           value={isLoading ? null : formatVolume(totalVolume, units)}
           note={isLoading ? null : plural(workouts.length, 'session')}
         />
-      </dl>
+      </StatPanel>
 
       {/* The one chart */}
       <section className="mt-6 rounded-xl border border-line bg-surface p-5 sm:p-6">
@@ -167,26 +167,6 @@ export function HomeDashboardScreen() {
   )
 }
 
-interface StatProps {
-  label: string
-  value: string | null
-  note: string | null
-  /** figures are set in mono; words like "2 days ago" are not */
-  figure?: boolean
-}
-
-function Stat({ label, value, note, figure = true }: StatProps) {
-  return (
-    <div className="bg-surface p-4 sm:p-5 min-w-0">
-      <dt className="text-sm text-fg-2">{label}</dt>
-      <dd className={`mt-1 h-7 text-xl text-fg truncate ${figure ? 'font-mono tabular-nums' : ''}`}>
-        {value ?? '-'}
-      </dd>
-      <dd className="mt-1 font-mono text-xs tabular-nums text-fg-3 truncate min-h-4">{note}</dd>
-    </div>
-  )
-}
-
 /** The latest barbell top set with its plates: the dashboard's one object */
 function TopSetCard({ topSet, units }: { topSet: TopSet; units: Units }) {
   const date = new Date(topSet.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -203,10 +183,8 @@ function TopSetCard({ topSet, units }: { topSet: TopSet; units: Units }) {
       </p>
       {load && (
         <div className="mt-auto pt-6">
-          <PlateDiagram totalKg={topSet.weightKg} units={units} size="lg" />
-          <p className="mt-2 font-mono text-xs tabular-nums text-fg-3">
-            {load.plates.join(' + ')} {load.system.unit} a side on a {load.system.bar} {load.system.unit} bar
-          </p>
+          <PlateDiagram load={load} size="lg" />
+          <p className="mt-2 font-mono text-xs tabular-nums text-fg-3">{describeLoadLine(load)}</p>
         </div>
       )}
     </section>

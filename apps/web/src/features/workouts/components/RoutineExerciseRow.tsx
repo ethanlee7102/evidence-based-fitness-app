@@ -41,11 +41,11 @@ export function RoutineExerciseRow({
     .slice(0, 3)
 
   return (
-    <div className="bg-surface border border-line rounded-xl overflow-hidden">
+    <div className="bg-surface border border-line rounded-xl">
       {/* Exercise header */}
       <div className="flex items-center justify-between p-3">
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-sm truncate">{exercise.exercise.name}</h3>
+          <h3 className="font-medium truncate">{exercise.exercise.name}</h3>
           {muscles && muscles.length > 0 && (
             <p className="text-xs text-fg-3">{muscles.join(', ')}</p>
           )}
@@ -56,24 +56,27 @@ export function RoutineExerciseRow({
             type="button"
             onClick={onMoveUp}
             disabled={index === 0}
-            className="p-1 text-fg-3 hover:text-fg disabled:opacity-30 disabled:cursor-default"
+            aria-label={`Move ${exercise.exercise.name} up`}
+            className="rounded-md p-2 text-fg-3 transition-colors hover:text-fg disabled:cursor-default disabled:opacity-30"
           >
-            <ChevronUp className="w-4 h-4" />
+            <ChevronUp className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onMoveDown}
             disabled={index === total - 1}
-            className="p-1 text-fg-3 hover:text-fg disabled:opacity-30 disabled:cursor-default"
+            aria-label={`Move ${exercise.exercise.name} down`}
+            className="rounded-md p-2 text-fg-3 transition-colors hover:text-fg disabled:cursor-default disabled:opacity-30"
           >
-            <ChevronDown className="w-4 h-4" />
+            <ChevronDown className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onRemove}
-            className="p-1 text-fg-3 hover:text-negative transition-colors"
+            aria-label={`Remove ${exercise.exercise.name}`}
+            className="rounded-md p-2 text-fg-3 transition-colors hover:text-negative"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -81,7 +84,7 @@ export function RoutineExerciseRow({
       {/* Rest timer */}
       <div className="px-3 pb-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-fg-3">Rest:</span>
+          <span className="text-xs text-fg-3">Rest</span>
           {REST_PRESETS.map((sec) => (
             <button
               key={sec}
@@ -91,10 +94,11 @@ export function RoutineExerciseRow({
                   rest_timer_seconds: exercise.rest_timer_seconds === sec ? null : sec,
                 })
               }
-              className={`text-xs px-2 py-0.5 rounded-full transition-colors ${
+              aria-pressed={exercise.rest_timer_seconds === sec}
+              className={`rounded-md border px-2 py-0.5 font-mono text-xs tabular-nums transition-colors ${
                 exercise.rest_timer_seconds === sec
-                  ? 'bg-accent/20 text-accent-text border border-accent/40'
-                  : 'bg-raised text-fg-2 hover:bg-raised-2'
+                  ? 'border-accent/60 bg-accent/15 text-fg'
+                  : 'border-transparent bg-raised text-fg-2 hover:bg-raised-2'
               }`}
             >
               {formatRest(sec)}
@@ -106,17 +110,17 @@ export function RoutineExerciseRow({
       {/* Sets table */}
       <div className="px-3 pb-3">
         {/* Header */}
-        <div className="flex items-center gap-3 py-1 text-xs text-fg-3 font-medium">
-          <div className="w-8 text-center">SET</div>
-          <div className="flex-1 text-center">TARGET REPS</div>
-          <div className="w-20 text-center">TYPE</div>
-          <div className="w-6" />
+        <div className="flex items-center gap-3 py-1 text-xs text-fg-3" aria-hidden="true">
+          <div className="w-8 text-center">Set</div>
+          <div className="flex-1 text-center">Target reps</div>
+          <div className="w-20 text-center">Type</div>
+          <div className="w-8" />
         </div>
 
         {/* Set rows */}
         {exercise.sets.map((set, setIdx) => (
           <div key={setIdx} className="flex items-center gap-3 py-1.5">
-            <div className="w-8 text-center text-xs text-fg-3 font-medium">
+            <div className="w-8 text-center font-mono text-xs tabular-nums text-fg-3">
               {set.set_type !== 'normal' ? set.set_type.charAt(0).toUpperCase() : set.set_number}
             </div>
             <div className="flex-1 flex justify-center">
@@ -129,27 +133,30 @@ export function RoutineExerciseRow({
                   onUpdateSet(setIdx, { target_reps: val === '' ? null : parseInt(val, 10) })
                 }}
                 placeholder="-"
-                className="w-16 text-center bg-raised border border-line-strong rounded-md px-2 py-1 text-sm focus:outline-none focus:border-accent"
+                aria-label={`Set ${set.set_number} target reps`}
+                className="w-16 rounded-md border border-line-strong bg-raised px-2 py-1 text-center font-mono text-base tabular-nums focus:border-accent focus:outline-none sm:text-sm"
               />
             </div>
             <div className="w-20">
               <select
                 value={set.set_type}
                 onChange={(e) => onUpdateSet(setIdx, { set_type: e.target.value as SetType })}
+                aria-label={`Set ${set.set_number} type`}
                 className="w-full text-xs bg-raised border border-line-strong rounded-md px-1.5 py-1 text-fg-2 focus:outline-none focus:border-accent"
               >
                 <option value="normal">Normal</option>
-                <option value="warmup">Warmup</option>
-                <option value="dropset">Dropset</option>
+                <option value="warmup">Warm-up</option>
+                <option value="dropset">Drop set</option>
                 <option value="failure">Failure</option>
               </select>
             </div>
             <button
               type="button"
               onClick={() => onRemoveSet(setIdx)}
-              className="w-6 text-fg-3 hover:text-negative transition-colors"
+              aria-label={`Remove set ${set.set_number}`}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-fg-3 transition-colors hover:text-negative"
             >
-              <X className="w-3.5 h-3.5 mx-auto" />
+              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
         ))}
@@ -158,10 +165,10 @@ export function RoutineExerciseRow({
         <button
           type="button"
           onClick={onAddSet}
-          className="flex items-center gap-1 text-xs text-accent-text hover:text-accent-text-hover mt-1 px-1 py-0.5"
+          className="mt-1 flex items-center gap-1.5 rounded-md px-1 py-1.5 text-sm text-accent-text transition-colors hover:text-accent-text-hover"
         >
-          <Plus className="w-3 h-3" />
-          Add Set
+          <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          Add set
         </button>
       </div>
     </div>

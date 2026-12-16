@@ -1,7 +1,7 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronLeft, Plus } from 'lucide-react'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { useRoutines } from '../hooks/useRoutines'
 import { RoutineCard } from '../components/RoutineCard'
@@ -11,11 +11,11 @@ import { routineDetailQuery } from '../queries'
 import { useQueryScope } from '../../../shared/query'
 import { ActiveWorkoutModal } from '../components/ActiveWorkoutModal'
 import type { Routine } from '../types'
+import { Button, Loading, useConfirm } from '../../../shared/components'
 
 export function RoutinesScreen() {
   const { session: authSession } = useAuth()
   const token = authSession?.access_token
-  const navigate = useNavigate()
   const client = useQueryClient()
   const { uid } = useQueryScope()
 
@@ -43,11 +43,21 @@ export function RoutinesScreen() {
     }
   }, [token, client, uid])
 
-  const handleDeleteRoutine = useCallback((routineId: string) => {
-    if (window.confirm('Delete this routine? This cannot be undone.')) {
-      deleteRoutine(routineId)
-    }
-  }, [deleteRoutine])
+  const { confirm, dialog: confirmDialog } = useConfirm()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const handleDeleteRoutine = useCallback(async (routineId: string) => {
+    const name = routines.find((r) => r.id === routineId)?.name
+    const ok = await confirm({
+      title: name ? `Delete ${name}?` : 'Delete this routine?',
+      body: 'Workouts you logged from it stay in your history.',
+      confirmLabel: 'Delete routine',
+      destructive: true,
+    })
+    if (!ok) return
+    deleteRoutine(routineId)
+    // The deleted card took the focused menu button with it: land on the page heading
+    requestAnimationFrame(() => headingRef.current?.focus())
+  }, [confirm, deleteRoutine, routines])
 
   const handleStartFromRoutine = useCallback(async (routineId: string) => {
     if (!token) return
@@ -69,43 +79,40 @@ export function RoutinesScreen() {
     setResumeWorkoutId(null)
   }, [])
 
+  const header = (
+    <>
+      <Link to="/dashboard/workouts" className="mb-4 inline-flex items-center text-sm text-fg-2 hover:text-fg">
+        <ChevronLeft className="mr-1 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+        Back to workouts
+      </Link>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 ref={headingRef} tabIndex={-1} className="mb-1 text-3xl font-medium focus:outline-none">Routines</h1>
+          <p className="text-fg-2">Workout templates you can start from</p>
+        </div>
+        {/* The empty state has its own button */}
+        {!isLoading && routines.length > 0 && (
+          <Button onClick={handleNewRoutine} className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            New routine
+          </Button>
+        )}
+      </div>
+    </>
+  )
+
   if (isLoading) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <button type="button" onClick={() => navigate('/dashboard/workouts')} aria-label="Back to workouts" className="p-2 -m-2 text-fg-2 hover:text-fg">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-2xl font-medium">Routines</h1>
-        </div>
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
-        </div>
+        {header}
+        <Loading className="py-12" />
       </div>
     )
   }
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-3 min-w-0">
-          <button type="button" onClick={() => navigate('/dashboard/workouts')} aria-label="Back to workouts" className="p-2 -m-2 text-fg-2 hover:text-fg">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div>
-            <h1 className="text-2xl font-medium">Routines</h1>
-            <p className="text-sm text-fg-2">Create and manage workout templates</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={handleNewRoutine}
-          className="flex items-center gap-2 flex-shrink-0 whitespace-nowrap bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          New Routine
-        </button>
-      </div>
+      {header}
 
       {error && (
         <div className="bg-negative/10 border border-negative/40 rounded-lg p-3 mb-4 text-sm text-negative">
@@ -115,36 +122,33 @@ export function RoutinesScreen() {
 
       {routines.length === 0 ? (
         <div className="bg-surface border border-line rounded-xl p-8 text-center">
-          <h2 className="text-xl font-semibold mb-2">No Routines Yet</h2>
+          <h2 className="text-xl font-medium mb-2">No routines yet</h2>
           <p className="text-fg-2 mb-6">
-            Create a routine to save your favorite workout templates.
+            Save the exercises and sets you repeat, then start a workout from them in one tap.
           </p>
-          <button
-            type="button"
-            onClick={handleNewRoutine}
-            className="bg-accent hover:bg-accent-hover text-white px-6 py-2.5 rounded-lg font-medium transition-colors"
-          >
-            Create Your First Routine
-          </button>
+          <Button size="lg" onClick={handleNewRoutine}>
+            Create your first routine
+          </Button>
         </div>
       ) : (
-        <div className="space-y-3">
+        <ul className="space-y-3">
           {routines.map((r) => (
-            <RoutineCard
-              key={r.id}
-              routine={r}
-              onStart={handleStartFromRoutine}
-              onEdit={handleEditRoutine}
-              onDuplicate={duplicateRoutine}
-              onDelete={handleDeleteRoutine}
-            />
+            <li key={r.id}>
+              <RoutineCard
+                routine={r}
+                onStart={handleStartFromRoutine}
+                onEdit={handleEditRoutine}
+                onDuplicate={duplicateRoutine}
+                onDelete={handleDeleteRoutine}
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {startingRoutineId && (
-        <div className="fixed inset-0 z-40 bg-canvas/60 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-canvas/60">
+          <Loading text="Starting workout…" />
         </div>
       )}
 
@@ -169,6 +173,8 @@ export function RoutinesScreen() {
           onClose={handleWorkoutDone}
         />
       )}
+
+      {confirmDialog}
     </div>
   )
 }

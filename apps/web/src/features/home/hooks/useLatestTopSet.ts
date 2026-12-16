@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { qk, useQueryScope } from '../../../shared/query'
 import { workoutDetailQuery } from '../../workouts/queries'
 import type { Workout, WorkoutSummary } from '../../workouts/types'
+import { topSetOf } from '../../workouts/utils/topSet'
 
 export interface TopSet {
   exerciseName: string
@@ -19,24 +20,20 @@ const LOOKBACK = 3
  * The session's main barbell lift (the first barbell exercise in workout
  * order) and its heaviest completed working set. null if it has none.
  */
-function topSetOf(workout: Workout): TopSet | null {
+function mainLiftTopSet(workout: Workout): TopSet | null {
   const lifts = [...workout.exercises]
     .filter((e) => e.exercise?.equipment === 'barbell')
     .sort((a, b) => a.sort_order - b.sort_order)
   for (const lift of lifts) {
-    let best: TopSet | null = null
-    for (const s of lift.sets) {
-      if (!s.completed || s.set_type === 'warmup' || !s.weight_kg || !s.reps) continue
-      if (!best || s.weight_kg > best.weightKg || (s.weight_kg === best.weightKg && s.reps > best.reps)) {
-        best = {
-          exerciseName: lift.exercise.name,
-          weightKg: s.weight_kg,
-          reps: s.reps,
-          startedAt: workout.started_at,
-        }
+    const best = topSetOf(lift.sets)
+    if (best) {
+      return {
+        exerciseName: lift.exercise.name,
+        weightKg: best.weight_kg!,
+        reps: best.reps!,
+        startedAt: workout.started_at,
       }
     }
-    if (best) return best
   }
   return null
 }
@@ -62,7 +59,7 @@ export function useLatestTopSet(workouts: WorkoutSummary[], ready: boolean) {
     queryKey: qk.workouts.topSet(uid, ids),
     queryFn: async () => {
       for (const id of ids.split(',')) {
-        const found = topSetOf(await client.fetchQuery(workoutDetailQuery(uid, id)))
+        const found = mainLiftTopSet(await client.fetchQuery(workoutDetailQuery(uid, id)))
         if (found) return found
       }
       return null

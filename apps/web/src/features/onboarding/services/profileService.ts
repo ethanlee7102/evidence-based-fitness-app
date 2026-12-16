@@ -72,3 +72,16 @@ export async function completeOnboarding(
   })
   return mapProfileResponse(response)
 }
+
+/** Change the units setting after onboarding; returns the updated profile */
+export async function updateUnits(
+  token: string,
+  units: UserProfile['unitsPreference'],
+): Promise<UserProfile> {
+  const response = await apiRequest<ProfileApiResponse>('/profile/me', {
+    method: 'PATCH',
+    body: JSON.stringify({ units_preference: units }),
+    token,
+  })
+  return mapProfileResponse(response)
+}
