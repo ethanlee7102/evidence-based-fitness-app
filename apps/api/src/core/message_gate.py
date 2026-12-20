@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 Route = Literal["research", "small_talk", "off_topic"]
 
 GATE_SYSTEM = """\
-You sort messages sent to Flame Fitness, a chat assistant that answers questions about \
+You sort messages sent to Load Theory, a chat assistant that answers questions about \
 exercise, training, nutrition, supplements, sleep and recovery from a library of research \
 papers, with citations.
 

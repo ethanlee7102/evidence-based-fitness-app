@@ -67,5 +67,8 @@ jobs:
       - name: Lint
         run: pnpm --filter @flame-fitness/web lint
 
+      - name: Unit tests
+        run: pnpm --filter @flame-fitness/web test
+
       - name: Build
         run: pnpm --filter @flame-fitness/web build

@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 # --- Constants ---
 
 SYSTEM_PROMPT = """\
-You are an exercise science assistant for Flame Fitness. Your job is to answer \
+You are an exercise science assistant for Load Theory. Your job is to answer \
 questions about training, nutrition, and recovery using the provided research sources.
 
 Rules:
