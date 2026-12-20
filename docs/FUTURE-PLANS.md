@@ -1,4 +1,4 @@
-# Flame Fitness — Future Plans
+# Load Theory — Future Plans
 
 ## Immediate Next
 
@@ -87,9 +87,8 @@ Features:
 
 ## Polish (Main App Phase 6)
 
-- [ ] Flame visualization based on consistency
-- [ ] Streak tracking
-- [ ] Mobile-responsive improvements
+- ~~Flame visualization / streak tracking~~ dropped with the rebrand to Load Theory (the plate diagram is the signature detail instead)
+- [x] Mobile-responsive layout (bottom tab bar, phone-width set rows)
 - [ ] Error handling & edge cases
 
 ---

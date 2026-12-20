@@ -1,8 +1,8 @@
-# Evidence-Based Fitness App
+# Load Theory
 
 [![CI](https://github.com/ethanlee7102/evidence-based-fitness-app/actions/workflows/ci.yml/badge.svg)](https://github.com/ethanlee7102/evidence-based-fitness-app/actions/workflows/ci.yml)
 
-A full-stack fitness app with an exercise-science research assistant built in. The assistant answers training and nutrition questions from a library of 768 peer-reviewed papers (24,257 passages) and cites a source for every claim. Most of the engineering went into evaluation: building a way to measure whether the answers are actually correct and useful for real users, checking that the measurement itself can be trusted, and then using it to improve retrieval.
+Load Theory is a full-stack workout logger with an exercise-science research assistant built in. The assistant answers training and nutrition questions from a library of 768 peer-reviewed papers (24,257 passages) and cites a source for every claim. Most of the engineering went into evaluation: building a way to measure whether the answers are actually correct and useful for real users, checking that the measurement itself can be trusted, and then using it to improve retrieval.
 
 The current eval is 100 real questions from fitness communities, each with an answer key that lists every passage in the library stating each expected fact. Since that eval was built, measured changes raised the overall answer score from 53% to 74% (+19.8 points, ±2.5, compared question by question, on a fresh end-to-end run of the live pipeline). The system now includes 68% of the expected facts in its answers (up from 49%) and says "the research doesn't cover this" for 88% of the parts no study answers (up from 62%). The last two changes were shipped for the reader, with their cost measured: a faster writer (the first word arrives about 8 seconds sooner, at equal quality), and a short "Bottom line" summary on top of every answer with the research folded below it (about 2 points of answer score, traded for a 64-word answer most readers will actually read). Every change was tested against the version before it, most were confirmed on questions held out from tuning, and more ideas were rejected than shipped.
 
@@ -42,7 +42,16 @@ App
   React + TypeScript (Vite)  <->  FastAPI  <->  Supabase Postgres (row-level security)
 ```
 
-The RAG assistant lives inside a working product. The app handles auth and onboarding, workout logging, and a 386-exercise library with 2,890 EMG-backed muscle-activation mappings, across 9 related tables and roughly 30 REST endpoints, all protected by row-level security so each user only sees their own data.
+## The app
+
+The research assistant lives inside a working product, with 38 REST endpoints, all behind row-level security so each user only sees their own data.
+
+- **A guest demo with no sign-up.** One click signs a visitor in as a guest with 12 weeks of sample training, four starting routines (an upper/lower split that matches that history) and an example cited conversation. Guests get 10 questions a day, and can keep what they logged by saving with email or Google. Guest data is cleared after 3 days.
+- **Workout logging.** Log from scratch or from a routine. Each set shows what you did last time (tap to copy it in), and checking off a set starts that exercise's rest timer if it has one. Work in progress survives closing the screen. History can be filtered by date, rating and exercise.
+- **Plates on the bar.** For barbell lifts, each set shows the plates to load on each side as you type the weight, in kg or lb. A weight the plates can't make exactly is rounded to the closest one they can, using a fewest-plates search that is unit-tested against a brute-force list of every loadable weight.
+- **A dashboard** with 12 weeks of weekly volume and the latest barbell top set drawn on the bar.
+- **A 386-exercise library** with 2,890 EMG-backed muscle-activation mappings and each user's own stats per exercise.
+- **Units** can be switched between kg and lb at any time. Weights are stored in kg and converted only for display.
 
 ## Evaluation (eval v3)
 
@@ -157,7 +166,8 @@ The guiding rule: use a framework where it solves a problem I would otherwise ha
 - **Eval judge:** Gemini 4 Hydrogen.
 - **Follow-up rewriting and chat titles:** Gemini 3.5 Flash-Lite.
 - **Eval runs:** Gemini's half-price Flex tier.
-- **CI:** GitHub Actions runs linting and the offline test suite on every pull request.
+- **Tests:** pytest for the API (offline suite) and Vitest for the web app's pure logic, such as the plate math.
+- **CI:** GitHub Actions runs on every pull request: API lint and offline tests, then the web app's typecheck, lint, unit tests and build.
 
 ## Licensing of the paper library
 
@@ -205,9 +215,24 @@ VITE_SUPABASE_PUBLISHABLE_KEY=...
 VITE_API_URL=http://localhost:8000
 ```
 
+To fill the exercise library and the guest demo's sample data (both need the service-role key in `apps/api/.env`):
+
+```bash
+cd apps/api
+python -m scripts.seed_exercises        # the 386-exercise library and muscle mappings
+python -m scripts.seed_demo_workouts    # the demo athlete's 12 weeks, plus the routines guests start with
+```
+
 ```bash
 # from the repo root, runs frontend and backend together
 pnpm dev
+```
+
+Tests:
+
+```bash
+cd apps/api && pytest -m "not eval"     # offline API tests (the eval suite makes paid calls)
+cd apps/web && pnpm test                # web unit tests (Vitest)
 ```
 
 Loading the paper corpus is a separate step: the ingestion scripts are in `apps/api/scripts/` (`ingest_paper.py` for one PDF, `ingest_batch.py` for a manifest). To run the eval, see "Running the v3 eval" in the protocol. In short:
